@@ -183,3 +183,43 @@ button.qo:not(:disabled):hover{border-color:var(--gold)}.qo.ok{border-color:var(
 .fopt:nth-child(2){background:linear-gradient(160deg,rgba(255,138,61,.1),rgba(255,255,255,.02))}
 .ph .pn{flex:1;min-width:0}.ph .pn small{display:block;max-width:100%}.ph>.spacer{display:none}.ph .lg{flex:none;padding-left:6px}
 .bandt{stroke-width:2.2px!important;paint-order:stroke}
+
+/* camisas dos jogadores */
+svg.kit{width:1.35em;height:1.35em;display:inline-block;vertical-align:-.32em;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:6px}
+.kits button{aspect-ratio:1;border-radius:12px;border:2px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);padding:5px;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
+.kits button:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.25)}
+.kits button.on{border-color:#f5c84b;background:rgba(245,200,75,.14);box-shadow:0 0 0 3px rgba(245,200,75,.18)}
+.kits button svg.kit{width:100%;height:100%;vertical-align:0}
+i.av svg.kit,.av svg.kit{width:1.25em;height:1.25em}
+/* convite */
+.invwrap{min-height:70vh;display:grid;place-items:center;padding:24px 0}
+.invcard{width:min(520px,100%);gap:14px!important}
+.invcard h2{margin:0;font-size:30px}.invcard h2 b{color:#f5c84b;letter-spacing:.08em}
+.invcard input#nm{font-size:18px;padding:14px}
+.invcard .btn.gold{width:100%;justify-content:center}
+.reveal{animation:pop .35s both}
+.wbox.sm{width:min(170px,46vw)}
+.needbar{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:6px 0}
+.needbar i{font-style:normal;text-align:center;font-weight:900;font-size:13px;padding:5px 0;border-radius:6px;background:rgba(255,77,97,.18);color:#ff9aa6}
+.needbar i.ok{background:rgba(25,195,125,.22);color:#5df0b0}
+.retprz{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.retprz span{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(247,201,72,.12);color:#f7c948}
+.prevres{display:grid;gap:6px;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:rgba(25,195,125,.12)}
+.spinres b.ok{font-size:inherit;color:#5df0b0}.spinres b.bad{font-size:inherit;color:#ff7a8a}
+/* celular: tabuleiro maior, arrasta para o lado */
+@media (max-width:900px){
+  .boardcard:has(.boardbox.tr){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .boardbox.tr{max-width:none!important;width:640px;margin:0}
+  .boardbox.tr .tok{width:26px;height:26px;margin:-21px 0 0 -13px}
+  .boardcard:has(.boardbox.tr)::after{content:"⟷ arraste para ver o tabuleiro todo";display:block;text-align:center;font-size:11px;color:#8d9bb4;padding-top:6px;position:sticky;left:0}
+}
+
+.kitg{display:grid;gap:6px;margin-top:6px}
+.kitl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+.kitg .kits{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
+.kitg .kits button{aspect-ratio:auto;display:grid;justify-items:center;gap:2px;padding:6px 3px 4px}
+.kitg .kits button svg.kit{width:38px;height:38px}
+.kitg .kits button small{font-size:9.5px;line-height:1.1;color:rgba(255,255,255,.7);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kitg .kits button.on small{color:#f5c84b;font-weight:800}
+.kitsel{font-size:12.5px;color:rgba(255,255,255,.75)}.kitsel b{color:#f5c84b}
+.grid2:has(.kitg){grid-template-columns:1fr;align-items:start}.grid2:has(.kitg) label.f{align-content:start}

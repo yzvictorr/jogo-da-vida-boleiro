@@ -1,9 +1,78 @@
+/* não redesenha a tela no meio de um toque/clique (senão o botão some e o clique se perde) */
+const HOLD = { down: false, pend: false, at: 0 };
+function holdRender(fn) { if (HOLD.down && Date.now() - HOLD.at < 1500) { HOLD.pend = fn; return true; } return false; }
+document.addEventListener("pointerdown", () => { HOLD.down = true; HOLD.at = Date.now(); }, true);
+["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => { HOLD.down = false; if (HOLD.pend) { const f = HOLD.pend; HOLD.pend = false; setTimeout(f, 40); } }, true));
 /* ================= Jogo da Vida do Boleiro: telas e rede ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
 const MYPID = store("jv_pid") || (() => { const p = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store("jv_pid", p); return p; })();
-const AVS = ["😎", "🦊", "🐸", "🐼", "🦁", "🐙", "👽", "🤖", "🐯", "🦄", "🐧", "🔥", "⚡", "🎯", "👑", "🐐"];
+/* ---------- camisas (avatar dos jogadores): padrões de clubes de verdade, sem escudo ---------- */
+// [padrão, cor 1, cor 2, cor 3, clube] · v listras verticais, h horizontais, s faixa diagonal, c faixa central, b faixa no peito, m mangas, x metades, p lisa
+const AVKITS = [
+  ["h", "#c8102e", "#111111", "", "Flamengo"], ["p", "#ffffff", "#111111", "", "Corinthians"], ["p", "#006437", "#ffffff", "", "Palmeiras"], ["b", "#ffffff", "#e30613", "#111111", "São Paulo"],
+  ["p", "#ffffff", "#111111", "", "Santos"], ["s", "#111111", "#ffffff", "", "Vasco"], ["v", "#8a1538", "#00613c", "#ffffff", "Fluminense"], ["v", "#111111", "#ffffff", "", "Botafogo"],
+  ["v", "#0d80bf", "#111111", "#ffffff", "Grêmio"], ["p", "#e30613", "#ffffff", "", "Internacional"], ["v", "#ffffff", "#111111", "", "Atlético-MG"], ["p", "#0033a0", "#ffffff", "", "Cruzeiro"],
+  ["b", "#ffffff", "#0055a4", "#e30613", "Bahia"], ["h", "#d0101b", "#0b3d91", "#ffffff", "Fortaleza"], ["h", "#d71920", "#111111", "", "Sport"], ["v", "#c8102e", "#111111", "", "Athletico-PR"],
+  ["v", "#111111", "#ffffff", "", "Ceará"], ["h", "#cc1010", "#111111", "", "Vitória"],
+  ["p", "#ffffff", "#e8c400", "", "Real Madrid"], ["v", "#a50044", "#004d98", "", "Barcelona"], ["p", "#6cabdd", "#ffffff", "", "Manchester City"], ["p", "#c8102e", "#ffffff", "", "Liverpool"],
+  ["p", "#da291c", "#111111", "", "Manchester United"], ["m", "#ef0107", "#ffffff", "", "Arsenal"], ["p", "#034694", "#ffffff", "", "Chelsea"], ["p", "#dc052d", "#ffffff", "", "Bayern"],
+  ["c", "#0a1d4a", "#d0101b", "#ffffff", "PSG"], ["v", "#ffffff", "#111111", "", "Juventus"], ["v", "#d0101b", "#111111", "", "Milan"], ["v", "#0a4aa6", "#111111", "", "Inter de Milão"],
+  ["p", "#fde100", "#111111", "", "Borussia Dortmund"], ["v", "#d0101b", "#ffffff", "", "Atlético de Madrid"], ["p", "#e30613", "#ffffff", "", "Benfica"], ["v", "#1d4fa8", "#ffffff", "", "Porto"]
+];
+const AVKITS_BR = 18; // as 18 primeiras são do Brasil
+function kitIdx(av, name) { const m = /^k(\d+)$/.exec(av || ""); if (m && AVKITS[+m[1]]) return +m[1]; let h = 0; for (const c of String(name || av || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % AVKITS.length; }
+function kitSVG(k, txt) {
+  const [pat, c1, c2, c3x] = AVKITS[k] || AVKITS[0], c3 = c3x || c2, id = "kt" + (kitSVG.n = (kitSVG.n || 0) + 1);
+  const SH = "M30 12 L42 8 Q50 16 58 8 L70 12 L92 26 L82 44 L72 38 L72 92 L28 92 L28 38 L18 44 L8 26 Z";
+  let d = "";
+  if (pat === "v") for (let i = 1; i < 9; i += 2) d += `<rect x="${i * 11.1}" y="0" width="11.1" height="100" fill="${c3x && i % 4 === 3 ? c3 : c2}"/>`;
+  if (pat === "h") for (let i = 1; i < 8; i += 2) d += `<rect x="0" y="${8 + i * 11}" width="100" height="11" fill="${c3x && i % 4 === 3 ? c3 : c2}"/>`;
+  if (pat === "s") d = `<path d="M18 20 L34 8 L86 92 L70 92 Z" fill="${c2}"/>`;
+  if (pat === "c") d = `<rect x="40" y="0" width="20" height="100" fill="${c2}"/>${c3x ? `<rect x="37" y="0" width="3" height="100" fill="${c3}"/><rect x="60" y="0" width="3" height="100" fill="${c3}"/>` : ""}`;
+  if (pat === "b") d = c3x ? `<rect x="0" y="38" width="100" height="7" fill="${c2}"/><rect x="0" y="45" width="100" height="4" fill="#ffffff"/><rect x="0" y="49" width="100" height="7" fill="${c3}"/>` : `<rect x="0" y="40" width="100" height="16" fill="${c2}"/>`;
+  if (pat === "m") d = `<path d="M70 12 L92 26 L82 44 L72 38 Z M30 12 L8 26 L18 44 L28 38 Z" fill="${c2}"/>`;
+  if (pat === "x") d = `<rect x="50" y="0" width="50" height="100" fill="${c2}"/>`;
+  const light = pat === "p" && /^#(f|e|6c|fd)/i.test(c1);
+  const t = txt ? `<text x="50" y="75" text-anchor="middle" font-family="Archivo, Inter, sans-serif" font-weight="900" font-size="32" fill="${light ? "#111" : "#fff"}" stroke="rgba(0,0,0,.5)" stroke-width="${light ? 0 : 1.2}">${String(txt).replace(/[<>&"]/g, "")}</text>` : "";
+  return `<svg class="kit" viewBox="4 4 92 92" aria-hidden="true"><defs><clipPath id="${id}"><path d="${SH}"/></clipPath></defs><path d="${SH}" fill="${c1}"/><g clip-path="url(#${id})">${d}</g><path d="M44 8 Q50 16 56 8 L58 9 Q50 22 42 9Z" fill="${pat === "p" ? c2 : "#fff"}"/><path d="${SH}" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2.5"/>${t}</svg>`;
+}
+function kitIni(name) { const w = String(name || "?").trim().split(/\s+/); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase(); }
+/* camisa de um jogador da sala (p = {av, name}) */
+function AV(p) { return p ? kitSVG(kitIdx(p.av, p.name), kitIni(p.name)) : kitSVG(0, "?"); }
+/* seletor de camisa da tela inicial: Brasil e Europa */
+const KSHORT = { "Manchester City": "Man. City", "Manchester United": "Man. United", "Inter de Milão": "Inter", "Borussia Dortmund": "Dortmund", "Atlético de Madrid": "Atl. Madrid", "Internacional": "Inter-RS", "Athletico-PR": "Athletico" };
+function kitPicker(cur, name) {
+  const k = /^k\d+$/.test(cur || "") ? kitIdx(cur, name) : -1, ini = kitIni(name || "?");
+  const b = i => `<button type="button" class="${i === k ? "on" : ""}" data-a="av" data-k="k${i}" title="${AVKITS[i][4]}" aria-label="Camisa do ${AVKITS[i][4]}">${kitSVG(i, ini)}<small>${KSHORT[AVKITS[i][4]] || AVKITS[i][4]}</small></button>`;
+  const all = AVKITS.map((_, i) => i);
+  return `<div class="kitg"><span class="kitl">🇧🇷 Brasil</span><div class="kits">${all.slice(0, AVKITS_BR).map(b).join("")}</div><span class="kitl">🇪🇺 Europa</span><div class="kits">${all.slice(AVKITS_BR).map(b).join("")}</div>${k >= 0 ? `<span class="kitsel">Você vai jogar com a camisa do <b>${AVKITS[k][4]}</b></span>` : ""}</div>`;
+}
+
+/* ---------- troca a tela sem derrubar o campo em que a pessoa está digitando ---------- */
+function setApp(html, root) {
+  root = root || document.getElementById("app");
+  const ae = document.activeElement;
+  const typing = ae && ae.id && root.contains(ae) && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && /^(text|search|email|tel|url|password|)$/.test(ae.type || "")));
+  if (!typing) { root.innerHTML = html; return; }
+  const tmp = root.cloneNode(false); tmp.innerHTML = html;
+  const nw = tmp.querySelector("#" + (window.CSS && CSS.escape ? CSS.escape(ae.id) : ae.id));
+  if (!nw || nw.tagName !== ae.tagName) { root.innerHTML = html; return; }
+  const sync = (o, n) => { for (const a of [...o.attributes]) if (!n.hasAttribute(a.name) && a.name !== "value") o.removeAttribute(a.name); for (const a of [...n.attributes]) if (a.name !== "value" && o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value); };
+  const walk = (o, n) => {
+    if (o === ae) { sync(o, n); return true; }
+    const nk = [...n.childNodes], ki = nk.findIndex(c => c === nw || (c.contains && c.contains(nw)));
+    const ok = [...o.childNodes].find(c => c === ae || (c.contains && c.contains(ae)));
+    if (ki < 0 || !ok || ok.nodeName !== nk[ki].nodeName) return false;
+    for (const c of [...o.childNodes]) if (c !== ok) o.removeChild(c);
+    nk.forEach((c, i) => { if (i < ki) o.insertBefore(c, ok); else if (i > ki) o.appendChild(c); });
+    if (o !== root) sync(o, n);
+    return walk(ok, nk[ki]);
+  };
+  if (!walk(root, tmp)) root.innerHTML = html;
+}
+
 const HOP = 300, SPIN = 1900;
 let S = null;
 const UI = { name: store("jv_name") || "", err: "", invite: "", rules: false, mute: !!store("jv_mute"), leaveAsk: false, tab: "mesa", fxSeen: 0 };
@@ -16,9 +85,12 @@ function pl(pid) { return (S && S.players.find(p => p.pid === pid)) || { name: "
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
 function isMobile() { return window.innerWidth < 900; }
 function online(pid) { return !S.on || S.on[pid] !== 0; }
-function tag(pid, extra) { const p = pl(pid); return `<span class="tagw" style="--c:${p.color}">${p.av ? `<i class="av">${esc(p.av)}</i>` : `<span class="dot"></span>`}${esc(p.name)}${extra || ""}</span>`; }
+function tag(pid, extra) { const p = pl(pid); return `<span class="tagw" style="--c:${p.color}"><i class="av">${AV(p)}</i>${esc(p.name)}${extra || ""}</span>`; }
 function dlEl(d) { return d ? `<b class="clock num" data-dl="${d}">–</b>` : ""; }
 function animDelay(t0) { return `animation-delay:${-Math.max(0, now() - t0)}ms`; }
+// aparece só quando chegar a hora t1 (ex.: quando a roleta parar)
+function revealAt(t1) { return `animation-delay:${Math.round(t1 - now())}ms`; }
+function syncTy() { if (!S || !S.g || !S.g.ty) return; BOARD.N.forEach(n => { if (n.t0 === undefined) n.t0 = n.t; n.t = S.g.ty[n.id] || n.t0; }); }
 function seg(key, cur, opts, dis) { return `<div class="seg">${opts.map(([v, t]) => `<button data-a="set" data-k="${key}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}" ${dis ? "disabled" : ""}>${t}</button>`).join("")}</div>`; }
 function crest(cid, cls, fb) { return `<span class="crw ${cls || ""}">${fb ? `<span class="crf" style="--a:${fb[0]};--b:${fb[1]}">${esc(fb[2])}</span>` : ""}${cid ? `<img src="https://tmssl.akamaized.net/images/wappen/head/${cid}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`; }
 function money(v) { const a = Math.abs(v), s = v < 0 ? "−" : ""; return a >= 1000 ? `${s}R$ ${String(Math.round(a / 100) / 10).replace(".", ",")} mi` : `${s}R$ ${Math.round(a)} mil`; }
@@ -54,7 +126,7 @@ function onSrv(m) {
 }
 function rooms() { try { return JSON.parse(store("jv_rooms") || "[]").filter(r => Date.now() - r.t < 2 * 864e5); } catch (e) { return []; } }
 function rememberRoom() { if (!S || !me()) return; const L = rooms().filter(r => r.code !== S.code); L.unshift({ code: S.code, t: Date.now() }); store("jv_rooms", JSON.stringify(L.slice(0, 4))); }
-function leaveRoom() { if (NET.ws && S && S.phase === "lobby" && me()) act({ t: "leave" }); if (NET.ws) { srvSend({ t: "bye" }); try { NET.ws.close(); } catch (e) { } } NET.ws = null; NET.code = null; NET.joined = false; NET.queue = []; S = null; store("jv_last", null); history.replaceState(null, "", location.pathname); render(); }
+function leaveRoom() { UI.invite = ""; if (NET.ws && S && S.phase === "lobby" && me()) act({ t: "leave" }); if (NET.ws) { srvSend({ t: "bye" }); try { NET.ws.close(); } catch (e) { } } NET.ws = null; NET.code = null; NET.joined = false; NET.queue = []; S = null; store("jv_last", null); history.replaceState(null, "", location.pathname); render(); }
 function newCode() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ"; let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)]; return c; }
 function roomLink(code) { return location.origin + location.pathname + "?sala=" + code; }
 async function copyLink() { const url = roomLink(S.code); if (navigator.share && isMobile()) { try { await navigator.share({ title: "Jogo da Vida do Boleiro", text: "Bora jogar! Sala " + S.code, url }); return; } catch (e) { } } try { await navigator.clipboard.writeText(url); toast("Link da sala copiado! Manda pros amigos."); } catch (e) { toast(url); } }
@@ -76,10 +148,12 @@ const LOGO = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradien
 
 /* ---------- moldura ---------- */
 function render() {
+  if (holdRender(render)) return;
+  syncTy();
   const ae = document.activeElement, keep = ae && ae.id ? { id: ae.id, s: ae.selectionStart } : null;
   const key = S ? S.phase : "home"; const changed = key !== render.key, sy = changed ? 0 : window.scrollY; render.key = key;
   const ch = document.querySelector(".chat .msgs"), atBottom = !ch || ch.scrollHeight - ch.scrollTop - ch.clientHeight < 40;
-  $("#app").innerHTML = topBar() + `<main class="wrap ${changed ? "enter" : ""}">${S ? room() : homeView()}</main>` + (UI.rules ? rulesModal() : "") + (UI.qr ? qrModal() : "") + (UI.who ? whoModal() : "");
+  setApp(topBar() + `<main class="wrap ${changed ? "enter" : ""}">${S ? room() : homeView()}</main>` + (UI.rules ? rulesModal() : "") + (UI.qr ? qrModal() : "") + (UI.who ? whoModal() : ""));
   if (UI.qr) drawQR();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); if (keep.s != null && el.setSelectionRange) try { el.setSelectionRange(keep.s, keep.s); } catch (e) { } } }
   window.scrollTo(0, sy);
@@ -104,7 +178,11 @@ function chatBox() { return `<div class="card chat col"><h3>Resenha</h3><div cla
 
 /* ---------- início ---------- */
 const PHASES = [["🌱", "12 anos", "Escolinha"], ["📚", "15", "Base: estudo ou só bola?"], ["❤️", "19", "Coração ou rival?"], ["✈️", "25", "Europa ou Brasil?"], ["🐪", "31", "Arábia ou elite?"], ["🏖️", "38", "Aposentadoria"]];
+function inviteView() {
+  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${esc(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
+}
 function homeView() {
+  if (UI.invite && !NET.code) return inviteView();
   return `<section class="hero5"><div class="hcol">
     <span class="kick">De 2 a 8 jogadores · online</span>
     <h1>Da escolinha<br>à <em>aposentadoria.</em></h1>
@@ -117,7 +195,7 @@ function homeView() {
   <div class="card col play" id="jogar" style="margin-top:22px">
     <div class="row"><span class="pi">🌐</span><div><h3>Jogar online</h3><span class="muted small">Crie uma sala e mande o link para os amigos. Cada um joga no próprio celular.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
-    <div class="f">Seu ícone<div class="avs">${AVS.map(a => `<button class="${(store("jv_av") || "") === a ? "on" : ""}" data-a="av" data-k="${a}">${a}</button>`).join("")}</div></div></div>
+    <div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div></div>
     ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="text" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
     ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${esc(r.code)}</button>`).join("")}</div>` : ""}`
     : `<div class="warn">O servidor das salas ainda não foi configurado nesta versão (arquivo <b>config.js</b>).</div>`}
@@ -200,7 +278,7 @@ function placeTokens() {
     const c = boardXY(BOARD.N[+pos], tr), off = L.length > 1 ? (k - (L.length - 1) / 2) * (tr ? 1.6 : 1.1) : 0;
     el.style.left = (c.x + (tr ? 0 : off)) + "%"; el.style.top = (c.y + (tr ? off : 0) - (L.length > 1 ? 0 : 0)) + "%";
     el.style.setProperty("--c", p.color); el.classList.toggle("turn", S.g.turn === p.pid); el.classList.toggle("ret", !!p.ret);
-    const inner = `<span>${esc(p.av || p.name[0])}</span>`; if (el.innerHTML !== inner) el.innerHTML = inner;
+    const inner = `<span>${AV(p)}</span>`; if (el.innerHTML !== inner) el.innerHTML = inner;
   }));
   UI.tokL.querySelectorAll(".tok").forEach(el => { if (!seen.has(el.dataset.p)) el.remove(); });
 }
@@ -269,12 +347,17 @@ function actionPanel() {
   if (G.step === "spin" || G.step === "move") {
     const mv = G.step === "move" && G.mv, spinning = !!mv;
     return `<div class="card col apanel">${head}<div class="wbox">${wheel(mv ? G.spinV : 0, mv ? mv.t : 0, spinning)}</div>
-      ${G.step === "spin" ? (mine ? `<button class="btn gold big" data-a="spin">🎡 Girar a roleta</button>` : `<div class="flash small center">${esc(tp.name)} vai girar a roleta…</div>`) : `<div class="spinres" style="${animDelay(mv.t + SPIN - 200)}"><b class="num">${G.spinV}</b><span>${esc(tp.name)} anda ${mv.path.length} ${mv.path.length === 1 ? "casa" : "casas"}${mv.path.length < G.spinV ? " (parou na decisão)" : ""}</span></div>`}</div>`;
+      ${G.step === "spin" ? (mine ? `<button class="btn gold big" data-a="spin">🎡 Girar a roleta</button>` : `<div class="flash small center">${esc(tp.name)} vai girar a roleta…</div>`) : `<div class="spinres" style="${revealAt(mv.t + SPIN)}"><b class="num">${G.spinV}</b><span>${esc(tp.name)} anda ${mv.path.length} ${mv.path.length === 1 ? "casa" : "casas"}${mv.path.length < G.spinV ? " (parou na decisão)" : ""}</span></div>`}</div>`;
   }
   if (!X) return `<div class="card apanel">${head}</div>`;
   const amA = X.pid === MYPID;
   if (X.k === "card") {
     let body = `<p class="gtx">${esc(X.txt || "")}</p>`;
+    if (X.spin) {
+      const tEnd = X.spin.t + SPIN;
+      body = `<div class="wbox sm">${wheel(X.spin.v, X.spin.t, true)}</div><div class="spinres" style="${revealAt(tEnd)}"><b class="num">${X.spin.v}</b><span>${X.need ? `precisava de ${X.need}: <b class="${X.ok ? "ok" : "bad"}">${X.ok ? "deu!" : "não deu"}</b>` : "na roleta"}</span></div><div class="reveal" style="${revealAt(tEnd + 250)}">${body}${(X.d || []).map(dlt).join("")}</div>`;
+      return `<div class="card col apanel">${head}${cardFace(X, body)}${amA ? `<button class="btn gold big reveal" style="${revealAt(tEnd + 400)}" data-a="ok">Continuar</button>` : `<span class="small muted center">Esperando ${esc(pl(X.pid).name)} continuar…</span>`}</div>`;
+    }
     if (X.dice) body += `<div class="dice">${X.dice.map(v => `<span class="die">${v}</span>`).join("")}${X.bonus ? `<span class="pill">+${X.bonus} fama</span>` : ""}${X.need ? `<span class="small muted">precisava de ${X.need}</span>` : ""}</div>`;
     if (X.duel) { const D = X.duel; body += `<div class="duel">${[["a", D.ra, D.ba], ["b", D.rb, D.bb]].map(([k, r, b]) => `<div class="${D.w === D[k] ? "w" : ""}">${tag(D[k])}<span class="die">${r}</span>${b ? `<small>+${b} fama</small>` : ""}<b class="num">${r + b}</b></div>`).join(`<span class="vs">x</span>`)}</div>`; }
     if (X.pens) body += `<div class="pensum">${[X.pens.a, X.pens.b].map(pid => `<div>${tag(pid)}<span class="pdots">${penDots(X.pens, pid)}</span></div>`).join("")}</div>`;
@@ -282,6 +365,12 @@ function actionPanel() {
     if (X.bids) body += `<div class="bids">${Object.entries(X.bids).sort((a, b) => b[1] - a[1]).map(([pid, v]) => `<span>${tag(pid)} <b>${v ? money(v) : "passou"}</b></span>`).join("")}</div>`;
     body += (X.d || []).map(dlt).join("");
     return `<div class="card col apanel">${head}${cardFace(X, body)}${amA ? `<button class="btn gold big" data-a="ok">Continuar</button>` : `<span class="small muted center">Esperando ${esc(pl(X.pid).name)} continuar…</span>`}</div>`;
+  }
+  if (X.k === "need") {
+    const pv = X.prev ? `<div class="prevres"><span>🇧🇷 Convocado! Tirou <b>${X.prev.spin.v}</b> (precisava de ${X.prev.need})</span>${dlt(X.prev.d)}</div>` : "";
+    const fresh = X.prev ? `style="${revealAt(X.prev.spin.t + SPIN + 300)}"` : "";
+    return `<div class="card col apanel">${head}${X.prev ? `<div class="wbox sm">${wheel(X.prev.spin.v, X.prev.spin.t, true)}</div>` : `<div class="wbox sm">${wheel(0, 0, false)}</div>`}<div class="${X.prev ? "reveal" : ""}" ${fresh}>${pv}${cardFace({ ic: X.ic, deck: X.kind === "ret" ? "E" : X.kind, n: X.n, kick: X.kind === "ret" ? "Roleta da Aposentadoria" : "Gire a roleta" }, `<p class="gtx">${esc(X.txt)}</p>${X.need ? `<div class="needbar">${Array.from({ length: 10 }, (_, i) => `<i class="${i + 1 >= X.need ? "ok" : ""}">${i + 1}</i>`).join("")}</div>` : X.kind === "ret" ? `<div class="retprz">${["⭐ Fama", "❤️ Idolatria", "💰 Dinheiro", "🏛️ Hall da Fama", "🎬 Documentário", "👑 Lenda eterna"].map(x => `<span>${x}</span>`).join("")}</div>` : ""}${X.d0 ? dlt(X.d0) : ""}`)}
+      ${amA ? `<button class="btn gold big" data-a="need">🎡 Girar a roleta</button>` : `<span class="small muted center">Esperando ${esc(pl(X.pid).name)} girar…</span>`}</div></div>`;
   }
   if (X.k === "fork") return `<div class="card col apanel">${head}<div class="forkh"><span>🔀</span><div><span class="kick">Decisão de carreira</span><h3>${esc(X.n)}</h3></div></div><div class="forkopts">${X.opts.map((o, i) => `<button class="fopt" data-a="fork" data-i="${i}" ${amA ? "" : "disabled"}><b>${esc(o.n)}</b><span>${esc(o.d)}</span></button>`).join("")}</div>${amA ? "" : `<span class="small muted center">${esc(pl(X.pid).name)} está decidindo…</span>`}</div>`;
   if (X.k === "choice") return `<div class="card col apanel">${head}${cardFace({ ic: "✍️", deck: "z", n: X.n }, `<p class="gtx">${esc(X.txt)}</p>${X.emp ? `<span class="pill ok">💼 Empresário top: +50% no dinheiro</span>` : ""}`)}<div class="forkopts">${X.opts.map((o, i) => `<button class="fopt" data-a="choice" data-i="${i}" ${amA ? "" : "disabled"}><b>${esc(o.n)}</b><span>${effPreview(o.e)}</span></button>`).join("")}</div></div>`;
@@ -311,7 +400,7 @@ function actionPanel() {
 /* ---------- fim ---------- */
 function finalView() {
   const w = S.win, R = w.rank, W = pl(w.pid);
-  return `<section class="champ2" style="--c:${W.color}"><div class="trophy2">${ic("trophy")}</div><span class="kick">Maior legado</span><h1>${esc(W.av || "")} ${esc(W.name)}</h1><p>${esc(w.reason)}</p></section>
+  return `<section class="champ2" style="--c:${W.color}"><div class="trophy2">${ic("trophy")}</div><span class="kick">Maior legado</span><h1>${AV(W)} ${esc(W.name)}</h1><p>${esc(w.reason)}</p></section>
   <div class="card col"><h3>As carreiras</h3><div class="scroll"><table class="tbl rank2"><tr><th>#</th><th>Jogador</th><th>Último clube</th><th>Caminho</th><th>💰</th><th>⭐</th><th>🏆</th><th>❤️</th><th>Legado</th></tr>
   ${R.map((r, k) => { const p = pl(r.pid); return `<tr class="${r.pid === MYPID ? "hum" : ""}"><td class="num">${k + 1}</td><td>${tag(r.pid)}</td><td><span class="row nowrap">${r.cid ? crest(r.cid, "sm") : ""}${esc(r.club || "")}</span></td><td class="small">${(r.hist || []).map(h => SEGS[h].n).join(" → ")}</td><td class="num">${money(r.money)}</td><td class="num">${r.fama}</td><td class="num">${r.tit}</td><td class="num">${r.idol}</td><td class="num"><b>${r.leg}</b></td></tr>`; }).join("")}</table></div>
   <span class="small muted">Legado = dinheiro ÷ 40 mil + fama + 10 por título + idolatria.</span></div>
@@ -354,7 +443,7 @@ function effects(prev) {
     setTimeout(() => {
       if (f.k === "pay") { SFX.coin(); banner(`💰 ${esc(p.name)} +${money(f.v)}`, "pay"); }
       if (f.k === "nopay") { SFX.bad(); banner(`😬 ${esc(p.name)} ficou sem salário`, "bad"); }
-      if (f.k === "title") { SFX.win(); confetti(f.copa ? 160 : 70); banner(f.copa ? `🌎 ${esc(p.name)} CAMPEÃO DO MUNDO!` : `🏆 ${esc(p.name)} é campeão!`, "gold"); }
+      if (f.k === "title") setTimeout(() => { SFX.win(); confetti(f.copa ? 160 : 70); banner(f.copa ? `🌎 ${esc(p.name)} CAMPEÃO DO MUNDO!` : `🏆 ${esc(p.name)} é campeão!`, "gold"); }, Math.max(0, (f.wait || 0) - (now() - f.t)));
       if (f.k === "ret") { SFX.win(); banner(`🏖️ ${esc(p.name)} pendurou as chuteiras (${f.n}º)`, "gold"); }
       if (f.k === "fork") banner(`🔀 ${esc(p.name)}: ${esc(SEGS[f.seg].n)}`);
       if (f.k === "skip") { SFX.bad(); banner(`🩹 ${esc(p.name)} está no departamento médico`, "bad"); }
@@ -380,6 +469,7 @@ document.addEventListener("click", e => {
     case "mute": UI.mute = !UI.mute; store("jv_mute", UI.mute ? "1" : null); return r();
     case "copy": return copyLink();
     case "tab": UI.tab = k; return r();
+    case "noinv": UI.invite = ""; UI.err = ""; history.replaceState(null, "", location.pathname); return render();
     case "av": store("jv_av", k); if (S && me()) act({ t: "avatar", av: k }); return r();
     case "create": case "join": case "rejoin": {
       const n = ($("#nm") && $("#nm").value.trim()) || UI.name; if (!n) { UI.err = "Coloque seu nome."; return r(); }
@@ -399,6 +489,7 @@ document.addEventListener("click", e => {
     case "again": return act({ t: "again" });
     case "chat": { const i = $("#chatin"); if (i && i.value.trim()) { act({ t: "chat", txt: i.value }); i.value = ""; } return; }
     case "spin": return act({ t: "spin" });
+    case "need": return act({ t: "need" });
     case "ok": return act({ t: "ok" });
     case "fork": return act({ t: "fork", i: +el.dataset.i });
     case "choice": return act({ t: "choice", i: +el.dataset.i });
@@ -414,8 +505,12 @@ document.addEventListener("keydown", e => {
 });
 let rsz = 0; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if (UI.tokL) UI.tokL.innerHTML = ""; render(); }, 150); });
 (function boot() {
+  if (!/^k\d+$/.test(store("jv_av") || "")) store("jv_av", "k" + Math.floor(Math.random() * AVKITS.length));
   const q = new URLSearchParams(location.search).get("sala");
-  if (q && /^[A-Za-z]{4}$/.test(q)) { UI.invite = q.toUpperCase(); if (UI.name && store("jv_last") === UI.invite) srvConnect(UI.invite, false); }
+  if (q && /^[A-Za-z]{4}$/.test(q)) { UI.invite = q.toUpperCase(); if (UI.name) srvConnect(UI.invite, false); }
   render();
   if (UI.invite && !NET.code) setTimeout(() => { const el = $("#jogar"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 200);
 })();
+
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nm" && !S) { e.preventDefault(); const b = document.querySelector(UI.invite ? '[data-a="join"]' : '[data-a="create"]'); if (b) b.click(); } });
+document.addEventListener("input", e => { if (e.target && e.target.id === "nm") document.querySelectorAll(".kits text").forEach(x => { x.textContent = kitIni(e.target.value || "?"); }); });

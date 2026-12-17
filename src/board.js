@@ -18,7 +18,7 @@ const SEGS = {
   H1: { n: "Arábia", sc: 18, sal: 900, age: [31, 34], lane: 1 }, H2: { n: "Elite até o fim", sc: 12, sal: 320, age: [31, 34], lane: 1 },
   I: { n: "Fim de carreira", sc: 6, sal: 120, age: [34, 38] }
 };
-const SEG_SQ = { A: "cotpxqck", B1: "qpkoqc", B2: "cxtpc", C: "xcpztq", D1: "tcpxot", D2: "zcpxlc", E: "csxpctqo", F1: "zclpsxcp", F2: "tcpstxo", G: "xcspztlc", H1: "pcpoz", H2: "tsxpctc", I: "xcpoqx" };
+const SEG_SQ = { A: "cotpxqckoc", B1: "qpkoqcxo", B2: "cxtpcol", C: "xcpztqco", D1: "tcpxotkc", D2: "zcpxlcot", E: "csxpctqoxk", F1: "zclpsxcpo", F2: "tcpstxoc", G: "xcspztlcqo", H1: "pcpozco", H2: "tsxpctcq", I: "xcpoqxcz" };
 const FORKS = {
   1: { n: "Escola ou só bola?", a: ["B1", "📚 Faculdade / plano B", "Salário menor, mais quiz e uma reserva garantida na aposentadoria."], b: ["B2", "⚽ Foco total", "Mais finais e mais fama logo cedo. Sem plano B."] },
   2: { n: "Primeiro contrato grande", a: ["D1", "❤️ Clube do coração", "+15 de idolatria. Salário menor, a torcida te adora."], b: ["D2", "💸 Rival que paga mais", "+R$ 150 mil de luvas e o dobro de salário. A torcida antiga te vaia."] },

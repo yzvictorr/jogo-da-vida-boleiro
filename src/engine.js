@@ -14,6 +14,14 @@ function addLog(S, txt, t) { S.log.push({ txt, t: t || 0 }); if (S.log.length > 
 function fx(S, o, t) { S.fxN = (S.fxN || 0) + 1; S.fxl = (S.fxl || []).concat([Object.assign({ id: S.fxN, t }, o)]).slice(-8); }
 function dl(S, t, sec) { return t + (sec || 25) * 1000; }
 function nd(id) { return BOARD.N[id]; }
+// as casas mudam de lugar a cada partida (o desenho do caminho é o mesmo, o que tem em cada casa é sorteado)
+function tyOf(S, id) { return (S.g && S.g.ty && S.g.ty[id]) || BOARD.N[id].t; }
+function makeTypes() {
+  const ty = {}, bySeg = {};
+  BOARD.N.forEach(n => { if (!"SFE".includes(n.t)) (bySeg[n.seg] = bySeg[n.seg] || []).push(n); });
+  Object.values(bySeg).forEach(L => { const ts = shuffle(L.map(n => n.t)); for (let k = 1; k < ts.length; k++) if (ts[k] === ts[k - 1] && ts[k] !== "c") { const j = (k + 2) % ts.length; [ts[k], ts[j]] = [ts[j], ts[k]]; } L.forEach((n, k) => { ty[n.id] = ts[k]; }); });
+  return ty;
+}
 function segOf(p) { return SEGS[nd(p.pos).seg] || SEGS.A; }
 function legado(p) { return Math.round(p.money / 40 + p.fama + p.tit * 10 + p.idol); }
 function ageOf(p) { const n = nd(p.pos), s = SEGS[n.seg] || SEGS.A, L = BOARD.N.filter(x => x.seg === n.seg && x.t !== "F"); const k = Math.max(0, L.findIndex(x => x.id === n.id)); return n.t === "E" ? 38 : n.t === "S" ? 12 : Math.round(s.age[0] + (s.age[1] - s.age[0]) * k / Math.max(1, L.length)); }
@@ -78,7 +86,7 @@ function spin(S, t) {
     const n = nd(pos); if (!n.next.length) break;
     pos = n.t === "F" ? n.next[p.lane[n.fork]] : n.next[0];
     path.push(pos); const m = nd(pos);
-    if (m.t === "p" && k < v - 1) pays.push(pos);
+    if (tyOf(S, pos) === "p" && k < v - 1) pays.push(pos);
     if (m.t === "F" || m.t === "E") break;
   }
   p.pos = pos; G.mv = { pid: p.pid, from: path.length ? (BOARD.N.find(n => n.next.includes(path[0])) || {}).id : pos, path, v, t };
@@ -93,9 +101,9 @@ function payday(S, p, id, t, passing) {
   p.money += v; fx(S, { k: "pay", pid: p.pid, v, sq: id }, t);
   return v;
 }
-function card(S, p, o, t) { S.g.pend = Object.assign({ k: "card", pid: p.pid, d: [] }, o); S.g.step = "act"; S.g.dl = dl(S, t, Math.min(S.settings.tTurn, 14)); }
+function card(S, p, o, t, extra) { S.g.pend = Object.assign({ k: "card", pid: p.pid, d: [] }, o); S.g.step = "act"; S.g.dl = (extra || 0) + dl(S, t, Math.min(S.settings.tTurn, 14)); }
 function land(S, t) {
-  const G = S.g, p = P(S, G.turn), n = nd(p.pos), sc = segOf(p).sc;
+  const G = S.g, p = P(S, G.turn), n = Object.assign({}, nd(p.pos), { t: tyOf(S, p.pos) }), sc = segOf(p).sc;
   G.mv = null;
   switch (n.t) {
     case "F": { const F = FORKS[n.fork]; G.pend = { k: "fork", pid: p.pid, f: n.fork, n: F.n, opts: [F.a, F.b].map(x => ({ seg: x[0], n: x[1], d: x[2] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
@@ -104,18 +112,13 @@ function land(S, t) {
     case "c": case "o": { const C = pick(n.t === "c" ? CARDS_C : CARDS_O); const d = apply(S, p, C[2], t); addLog(S, `${p.name}: ${C[0]}`, t); return card(S, p, { ic: SQ[n.t].ic, deck: n.t, n: C[0], txt: C[1], d: [d] }, t); }
     case "l": { const d = apply(S, p, { skip: 1, inj: 1, m: -5 }, t); return card(S, p, { ic: "🩹", deck: "l", n: d.saved ? "Lesão evitada!" : "Lesão muscular", txt: d.saved ? "O fisioterapeuta particular salvou você. Segue jogando." : "Departamento médico: perde a próxima vez e paga o tratamento.", d: [d] }, t); }
     case "k": { const opts = Object.keys(KEEP).filter(k => !p.cards.includes(k)); if (!opts.length) { const d = apply(S, p, { m: 10 }, t); return card(S, p, { ic: "🎴", n: "Bônus", txt: "Você já tem todas as cartas guardadas. Leve um bônus.", d: [d] }, t); } const k = pick(opts); p.cards.push(k); return card(S, p, { ic: KEEP[k].ic, deck: "k", n: KEEP[k].n, txt: KEEP[k].d + " Fica guardada com você.", d: [] }, t); }
-    case "t": { // final: dado + bônus
-      const bonus = { B2: 2, D1: 1, F2: 2, H2: 2, I: 0, F1: 1 }[n.seg] || 0, r = 1 + rnd(10), win = r + bonus >= 6;
-      const d = apply(S, p, win ? { t: 1, f: 5, i: 4, m: 15 } : { f: -2 }, t);
-      if (win) fx(S, { k: "title", pid: p.pid }, t);
-      addLog(S, `${p.name} ${win ? "foi campeão!" : "perdeu a final"}`, t);
-      return card(S, p, { ic: "🏆", deck: "t", n: win ? "Campeão!" : "Vice-campeão", txt: win ? "Levantou a taça! Título, bicho e festa com a torcida." : "Bateu na trave. Medalha de prata no peito.", dice: [r], need: 6 - bonus, d: [d] }, t);
+    case "t": { // final: o jogador gira a roleta
+      const bonus = { B2: 2, D1: 1, F2: 2, H2: 2, I: 0, F1: 1 }[n.seg] || 0;
+      return needRoll(S, p, { kind: "t", ic: "🏆", n: "É final!", txt: `Decisão de campeonato. Gire a roleta: precisa tirar ${6 - bonus} ou mais para levantar a taça.`, need: 6 - bonus }, t);
     }
     case "s": { // seleção
-      const r = 1 + rnd(10), score = r + Math.floor(p.fama / 15), ok = score >= 7, copa = ok && ["G", "H2", "F2", "F1"].includes(n.seg) && 1 + rnd(10) >= 6;
-      const d = apply(S, p, ok ? (copa ? { t: 1, f: 15, i: 6, m: 20 } : { f: 6, m: 8 }) : { f: -2 }, t);
-      if (copa) fx(S, { k: "title", pid: p.pid, copa: 1 }, t);
-      return card(S, p, { ic: "🇧🇷", deck: "s", n: copa ? "CAMPEÃO DO MUNDO!" : ok ? "Convocado!" : "Fora da lista", txt: copa ? "Convocado e campeão da Copa! O país inteiro parou." : ok ? "Seu nome saiu na lista da seleção. Fama e bônus." : `O técnico preferiu outro. Precisava de ${7} (dado + fama/15).`, dice: [r], bonus: Math.floor(p.fama / 15), need: 7, d: [d] }, t);
+      const need = Math.max(2, 7 - Math.floor(p.fama / 15));
+      return needRoll(S, p, { kind: "s", ic: "🇧🇷", n: "Lista da seleção", txt: `O técnico vai anunciar os convocados. Gire a roleta: precisa de ${need} ou mais (quanto mais fama, mais fácil).`, need, copa: ["G", "H2", "F2", "F1"].includes(n.seg) }, t);
     }
     case "q": { const Q = quiz(); G.pend = { k: "quiz", pid: p.pid, q: Q.q, opts: Q.opts, ans: Q.ans, pick: null }; G.step = "act"; G.dl = dl(S, t, 15); return; }
     case "z": { const Z = pick(CARDS_Z), emp = p.cards.includes("emp"); G.pend = { k: "choice", pid: p.pid, n: Z[0], txt: Z[1], emp, opts: Z[2].map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
@@ -217,11 +220,43 @@ function chooseFork(S, i, t) {
   addLog(S, `${p.name} escolheu: ${F.opts[i].n}`, t);
   card(S, p, { ic: "🔀", deck: "F", n: F.opts[i].n, txt: SEGS[seg].n + ": " + F.opts[i].d + (p.club ? ` Novo clube: ${p.club}.` : ""), d: d.filter(nonzero) }, t);
 }
+function needRoll(S, p, o, t) { S.g.pend = Object.assign({ k: "need", pid: p.pid }, o); S.g.step = "act"; S.g.dl = dl(S, t, S.settings.tTurn); }
+const RET_WHEEL = [[null], ["Homenagem no estádio", "+10 de fama", { f: 10 }], ["Homenagem no estádio", "+10 de fama", { f: 10 }], ["Estátua na porta do clube", "+15 de idolatria", { i: 15 }], ["Estátua na porta do clube", "+15 de idolatria", { i: 15 }], ["Vira comentarista de TV", "+R$ 200 mil", { M: 200 }], ["Vira comentarista de TV", "+R$ 200 mil", { M: 200 }], ["Hall da Fama", "+1 título honorário e +10 de fama", { t: 1, f: 10 }], ["Hall da Fama", "+1 título honorário e +10 de fama", { t: 1, f: 10 }], ["Documentário da sua carreira", "+25 de fama e +15 de idolatria", { f: 25, i: 15 }], ["LENDA ETERNA", "+2 títulos honorários e +20 de idolatria", { t: 2, i: 20 }]];
+function resolveNeed(S, t) {
+  const G = S.g, X = G.pend, p = P(S, X.pid), r = 1 + rnd(10), spin = { v: r, t };
+  if (X.kind === "t") {
+    const win = r >= X.need, d = apply(S, p, win ? { t: 1, f: 5, i: 4, m: 15 } : { f: -2 }, t);
+    if (win) fx(S, { k: "title", pid: p.pid, wait: SPIN }, t);
+    addLog(S, `${p.name} tirou ${r} e ${win ? "foi campeão!" : "perdeu a final"}`, t);
+    return card(S, p, { ic: "🏆", deck: "t", n: win ? "Campeão!" : "Vice-campeão", txt: win ? "Levantou a taça! Título, bicho e festa com a torcida." : "Bateu na trave. Medalha de prata no peito.", spin, need: X.need, ok: win, d: [d] }, t, SPIN);
+  }
+  if (X.kind === "s") {
+    const ok = r >= X.need;
+    addLog(S, `${p.name} tirou ${r} ${ok ? "e foi convocado" : "e ficou fora da seleção"}`, t);
+    if (ok && X.copa) { const d = apply(S, p, { f: 6, m: 8 }, t); G.pend = { k: "need", kind: "copa", pid: p.pid, ic: "🏆", n: "Convocado! Agora é Copa do Mundo", txt: "Você foi para a Copa. Gire de novo: com 6 ou mais o Brasil é campeão.", need: 6, prev: { spin, need: X.need, d } }; G.dl = dl(S, t, S.settings.tTurn) + SPIN; return; }
+    const d = apply(S, p, ok ? { f: 6, m: 8 } : { f: -2 }, t);
+    return card(S, p, { ic: "🇧🇷", deck: "s", n: ok ? "Convocado!" : "Fora da lista", txt: ok ? "Seu nome saiu na lista da seleção. Fama e bônus." : "O técnico preferiu outro. Fica para a próxima.", spin, need: X.need, ok, d: [d] }, t, SPIN);
+  }
+  if (X.kind === "copa") {
+    const win = r >= 6, d = apply(S, p, win ? { t: 1, f: 15, i: 6, m: 20 } : { f: 2 }, t);
+    if (win) fx(S, { k: "title", pid: p.pid, copa: 1, wait: SPIN }, t);
+    addLog(S, `${p.name} ${win ? "foi CAMPEÃO DO MUNDO!" : "caiu na Copa"}`, t);
+    return card(S, p, { ic: "🇧🇷", deck: "s", n: win ? "CAMPEÃO DO MUNDO!" : "Eliminado na Copa", txt: win ? "O país inteiro parou. Você é campeão do mundo!" : "Doeu, mas jogar uma Copa já entra para a história.", spin, need: 6, ok: win, d: [d] }, t, SPIN);
+  }
+  if (X.kind === "ret") {
+    const W = RET_WHEEL[r], f = X.mult || 1, e = {};
+    Object.entries(W[2]).forEach(([k, v]) => { e[k] = k === "t" ? v : Math.round(v * f); });
+    const d = apply(S, p, e, t);
+    addLog(S, `${p.name} girou a roleta da aposentadoria: ${W[0]}`, t);
+    return card(S, p, { ic: "🎡", deck: "E", n: W[0], txt: `Prêmio da aposentadoria: ${W[1]}${f > 1 ? ` (×${String(f).replace(".", ",")} por pendurar as chuteiras em ${p.ret}º)` : ""}.`, spin, ok: true, d: [d] }, t, SPIN);
+  }
+}
 function retire(S, p, t) {
   const k = S.players.filter(x => x.ret).length; p.ret = k + 1;
   const bonus = RETIRE_BONUS[k] || 100, d = apply(S, p, { M: bonus + (p.plan ? 300 : 0) }, t);
   fx(S, { k: "ret", pid: p.pid, n: p.ret }, t); addLog(S, `${p.name} se aposentou (${p.ret}º)`, t);
-  card(S, p, { ic: "🏖️", deck: "E", n: `Aposentado! ${p.ret}º a pendurar as chuteiras`, txt: `Jogo de despedida com estádio lotado: R$ ${bonus} mil${p.plan ? " + R$ 300 mil do plano B (diploma)" : ""}.`, d: [d] }, t);
+  const mult = [1.6, 1.3, 1.15][k] || 1;
+  needRoll(S, p, { kind: "ret", ic: "🏖️", n: `Aposentado! ${p.ret}º a pendurar as chuteiras`, txt: `Jogo de despedida com estádio lotado: R$ ${bonus} mil${p.plan ? " + R$ 300 mil do plano B (diploma)" : ""}. Agora gire a Roleta da Aposentadoria${mult > 1 ? `: quem para primeiro ganha prêmio maior (×${String(mult).replace(".", ",")})` : ""}.`, need: 0, mult, d0: d }, t);
 }
 function endAct(S, t) { S.g.pend = null; if (alive(S).length === 0) return finish(S, t); nextTurn(S, t); }
 function finish(S, t, reason) {
@@ -249,7 +284,7 @@ function applyAction(S, a, pid, t) {
       if (!host || S.players.length < 2) return false;
       S.players.forEach(resetPlayer); S.log = []; S.win = null; S.phase = "game"; S.startT = t;
       const order = shuffle(S.players.map(x => x.pid));
-      S.g = { order, turn: order[order.length - 1], round: 0, step: "spin", pend: null, mv: null, dl: 0 };
+      S.g = { order, turn: order[order.length - 1], round: 0, step: "spin", pend: null, mv: null, dl: 0, ty: makeTypes() };
       addLog(S, "Começou a carreira! Todo mundo com 12 anos na escolinha.", t);
       nextTurn(S, t); S.g.round = 1; return true;
     }
@@ -260,6 +295,7 @@ function applyAction(S, a, pid, t) {
   if (a.t === "endgame" && host) { finish(S, t, "O anfitrião encerrou: maior legado até aqui"); return true; }
   if (a.t === "spin" && G.step === "spin" && pid === G.turn) { spin(S, t); return true; }
   const X = G.pend; if (G.step !== "act" || !X) return false;
+  if (X.k === "need" && a.t === "need" && pid === X.pid) { resolveNeed(S, t); return true; }
   if (X.k === "card" && a.t === "ok" && pid === X.pid) { endAct(S, t); return true; }
   if (X.k === "fork" && a.t === "fork" && pid === X.pid && [0, 1].includes(+a.i)) { chooseFork(S, +a.i, t); return true; }
   if (X.k === "choice" && a.t === "choice" && pid === X.pid && X.opts[+a.i]) {
@@ -300,6 +336,7 @@ function gameTick(S, t) {
   if (off && X.k !== "pen" && X.k !== "auc" && G.dl - t > 3000) { G.dl = t + 3000; return true; }
   if (t < G.dl) return false;
   if (X.k === "card") { endAct(S, t); return true; }
+  if (X.k === "need") { resolveNeed(S, t); return true; }
   if (X.k === "fork") { chooseFork(S, rnd(2), t); return true; }
   if (X.k === "choice") return applyAction(S, { t: "choice", i: rnd(X.opts.length) }, X.pid, t) || (endAct(S, t), true);
   if (X.k === "quiz") { applyAction(S, { t: "quiz", i: -1 }, X.pid, t); return true; }
