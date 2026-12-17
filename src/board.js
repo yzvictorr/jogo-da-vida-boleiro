@@ -1,0 +1,138 @@
+/* ===== Jogo da Vida do Boleiro: tabuleiro, clubes e cartas ===== */
+// tipos de casa
+const SQ = {
+  c: { n: "Carreira", ic: "⚽", col: "#3fa9f5" }, o: { n: "Fora de campo", ic: "📱", col: "#a98bff" }, x: { n: "Interação", ic: "🤝", col: "#ff8a3d" },
+  p: { n: "Dia de pagamento", ic: "💰", col: "#19c37d" }, l: { n: "Lesão", ic: "🩹", col: "#ff4d61" }, t: { n: "Final", ic: "🏆", col: "#f7c948" },
+  s: { n: "Seleção", ic: "🇧🇷", col: "#2fe0c0" }, q: { n: "Quiz relâmpago", ic: "❓", col: "#8b9dff" }, k: { n: "Carta guardada", ic: "🎴", col: "#ff9ecb" },
+  z: { n: "Proposta", ic: "✍️", col: "#ffb86b" }, F: { n: "Decisão", ic: "🔀", col: "#ffffff" }, S: { n: "Início", ic: "🌱", col: "#19c37d" }, E: { n: "Aposentadoria", ic: "🏖️", col: "#f7c948" }
+};
+// fases: escala do dinheiro, salário (R$ mil por pagamento) e idade
+const SEGS = {
+  A: { n: "Categorias de base", sc: 1, sal: 3, age: [12, 15] },
+  B1: { n: "Faculdade + base", sc: 1, sal: 2, age: [15, 17], lane: 1 }, B2: { n: "Foco total", sc: 1, sal: 4, age: [15, 17], lane: 1 },
+  C: { n: "Estreia no profissional", sc: 3, sal: 30, age: [17, 19] },
+  D1: { n: "Clube do coração", sc: 4, sal: 45, age: [19, 22], lane: 1 }, D2: { n: "Rival que paga mais", sc: 5, sal: 90, age: [19, 22], lane: 1 },
+  E: { n: "Titular absoluto", sc: 6, sal: 90, age: [22, 25] },
+  F1: { n: "Europa cedo", sc: 10, sal: 260, age: [25, 28], lane: 1 }, F2: { n: "Craque no Brasil", sc: 6, sal: 140, age: [25, 28], lane: 1 },
+  G: { n: "Auge da carreira", sc: 10, sal: 220, age: [28, 31] },
+  H1: { n: "Arábia", sc: 18, sal: 900, age: [31, 34], lane: 1 }, H2: { n: "Elite até o fim", sc: 12, sal: 320, age: [31, 34], lane: 1 },
+  I: { n: "Fim de carreira", sc: 6, sal: 120, age: [34, 38] }
+};
+const SEG_SQ = { A: "cotpxqck", B1: "qpkoqc", B2: "cxtpc", C: "xcpztq", D1: "tcpxot", D2: "zcpxlc", E: "csxpctqo", F1: "zclpsxcp", F2: "tcpstxo", G: "xcspztlc", H1: "pcpoz", H2: "tsxpctc", I: "xcpoqx" };
+const FORKS = {
+  1: { n: "Escola ou só bola?", a: ["B1", "📚 Faculdade / plano B", "Salário menor, mais quiz e uma reserva garantida na aposentadoria."], b: ["B2", "⚽ Foco total", "Mais finais e mais fama logo cedo. Sem plano B."] },
+  2: { n: "Primeiro contrato grande", a: ["D1", "❤️ Clube do coração", "+15 de idolatria. Salário menor, a torcida te adora."], b: ["D2", "💸 Rival que paga mais", "+R$ 150 mil de luvas e o dobro de salário. A torcida antiga te vaia."] },
+  3: { n: "Hora de sair do Brasil?", a: ["F1", "✈️ Europa cedo", "Salário em euro e muita fama, mas adaptação e lesões pesam."], b: ["F2", "🇧🇷 Ficar no Brasil", "Mais finais, mais convocações e +10 de idolatria."] },
+  4: { n: "A proposta milionária", a: ["H1", "🐪 Arábia", "Salário absurdo... e a fama zera. Ninguém vê os jogos."], b: ["H2", "🏆 Seguir na elite", "Mais títulos, seleção e jogos grandes até o fim."] }
+};
+// linhas do tabuleiro (serpentina): blocos em ordem
+const ROWS = [[["S"], ["A"], ["F", 1], ["B1", "B2"]], [["C"], ["F", 2], ["D1", "D2"]], [["E"], ["F", 3], ["F1", "F2"]], [["G"], ["F", 4], ["H1", "H2"]], [["I"], ["END"]]];
+
+function buildBoard() {
+  const N = []; let prevEnds = [];
+  const add = (t, seg, x, y, extra) => { const n = Object.assign({ id: N.length, t, seg, x, y, next: [] }, extra || {}); N.push(n); prevEnds.forEach(e => N[e].next.push(n.id)); prevEnds = [n.id]; return n; };
+  let rowW = 0; const rowsX = [];
+  ROWS.forEach(r => { let w = 0; r.forEach(b => { w += b[0] === "S" || b[0] === "F" || b[0] === "END" ? 1 : b.length === 2 ? Math.max(SEG_SQ[b[0]].length, SEG_SQ[b[1]].length) : SEG_SQ[b[0]].length; }); rowsX.push(w); rowW = Math.max(rowW, w); });
+  ROWS.forEach((r, ri) => {
+    const dir = ri % 2 ? -1 : 1, y0 = ri * 3 + 1; let col = 0;
+    const X = c => dir > 0 ? c : rowW - 1 - c;
+    r.forEach(b => {
+      if (b[0] === "S") { add("S", "A", X(col), y0); col++; return; }
+      if (b[0] === "END") { add("E", "I", X(col), y0); col++; return; }
+      if (b[0] === "F") { add("F", ri < 1 ? "A" : ["A", "C", "E", "G"][b[1] - 1], X(col), y0, { fork: b[1] }); col++; return; }
+      if (b.length === 1) { const s = SEG_SQ[b[0]]; for (let i = 0; i < s.length; i++) add(s[i], b[0], X(col + i), y0); col += s.length; return; }
+      const start = prevEnds.slice(), ends = [], w = Math.max(SEG_SQ[b[0]].length, SEG_SQ[b[1]].length);
+      b.forEach((seg, li) => {
+        prevEnds = start.slice(); const s = SEG_SQ[seg];
+        for (let i = 0; i < s.length; i++) { const n = add(s[i], seg, X(col + (i + 0.5) * w / s.length - 0.5), y0 + (li ? 0.85 : -0.85)); if (i === 0) n.laneStart = li; }
+        ends.push(prevEnds[0]);
+      });
+      prevEnds = ends; col += w;
+    });
+  });
+  return { N, W: rowW, H: ROWS.length * 3 - 1 };
+}
+const BOARD = buildBoard();
+
+// clubes do coração (Brasil) e rivais; Europa e Arábia
+const CLUBS_BR = [["Flamengo", 614, "#c8102e", "#151515", "Fluminense"], ["Palmeiras", 1023, "#006437", "#ffffff", "Corinthians"], ["Corinthians", 199, "#151515", "#ffffff", "Palmeiras"], ["São Paulo", 585, "#e30613", "#151515", "Corinthians"], ["Santos", 221, "#ffffff", "#151515", "Corinthians"], ["Fluminense", 2462, "#8a1538", "#00613c", "Flamengo"], ["Vasco", 978, "#151515", "#d6001c", "Flamengo"], ["Botafogo", 537, "#151515", "#ffffff", "Flamengo"], ["Grêmio", 210, "#0d80bf", "#151515", "Internacional"], ["Internacional", 6600, "#e30613", "#ffffff", "Grêmio"], ["Atlético-MG", 330, "#151515", "#ffffff", "Cruzeiro"], ["Cruzeiro", 609, "#0033a0", "#ffffff", "Atlético-MG"], ["Bahia", 10010, "#0055a4", "#e30613", "Vitória"], ["Vitória", 2125, "#d6001c", "#151515", "Bahia"], ["Athletico-PR", 679, "#c8102e", "#151515", "Coritiba"], ["Coritiba", 776, "#00543a", "#ffffff", "Athletico-PR"], ["Fortaleza", 10870, "#0b3d91", "#e30613", "Ceará"], ["Ceará", 2029, "#151515", "#ffffff", "Fortaleza"], ["Sport", 8718, "#d71920", "#151515", "Náutico"], ["Náutico", 2646, "#e30613", "#ffffff", "Sport"]];
+const CLUBS_EU = [["Real Madrid", 418], ["Barcelona", 131], ["Manchester City", 281], ["Liverpool", 31], ["Arsenal", 11], ["Chelsea", 631], ["Manchester United", 985], ["Paris Saint-Germain", 583], ["Bayern de Munique", 27], ["Borussia Dortmund", 16], ["Juventus", 506], ["Inter de Milão", 46], ["Milan", 5], ["Atlético de Madrid", 13], ["Napoli", 6195], ["Benfica", 294], ["Porto", 720], ["Sporting", 336], ["Tottenham", 148], ["Bayer Leverkusen", 15]];
+const CLUBS_AR = [["Al-Hilal", 1114], ["Al-Nassr", 18544], ["Al-Ahli", 18487], ["Al-Qadsiah", 26069]];
+const KEEP = { fisio: { n: "Fisioterapeuta particular", ic: "🩺", d: "Anula a próxima lesão." }, assess: { n: "Assessoria de imprensa", ic: "🎙️", d: "Anula a próxima perda de fama." }, emp: { n: "Empresário top", ic: "💼", d: "A próxima proposta vale 50% a mais." } };
+
+// efeitos: m = dinheiro (× escala da fase, em R$ mil), M = dinheiro fixo, f = fama, t = títulos, i = idolatria, skip = perde a vez, back/fwd = casas
+const CARDS_C = [
+  ["Hat-trick no clássico", "Três gols e o estádio inteiro gritando seu nome.", { f: 8, i: 6, m: 10 }],
+  ["Gol de bicicleta", "O lance rodou o mundo. Até a gringa repostou.", { f: 10, m: 5 }],
+  ["Gol contra no último minuto", "Escorregou na área e mandou para a própria rede.", { f: -6, i: -5 }],
+  ["Pênalti perdido na decisão", "Isolou a bola na arquibancada.", { f: -5, i: -4 }],
+  ["Artilheiro do campeonato", "Bola de ouro do campeonato e bônus no contrato.", { f: 9, m: 25 }],
+  ["Assistência de letra", "O passe mais bonito da rodada.", { f: 5, m: 5 }],
+  ["Expulso por reclamação", "Gancho de três jogos e multa do clube.", { f: -3, m: -10 }],
+  ["Seleção da rodada", "Nota 10 de todos os jornais.", { f: 4, m: 8 }],
+  ["Banco de reservas", "O técnico novo não foi com a sua cara.", { f: -4, m: -5 }],
+  ["Técnico novo te bancou", "Virou peça-chave do time.", { f: 5, i: 3, m: 8 }],
+  ["Gol olímpico", "Direto do escanteio. Golaço histórico.", { f: 8, i: 4 }],
+  ["Frango ao vivo", "Até o goleiro reserva riu.", { f: -5 }],
+  ["Craque do jogo", "Ganhou o troféu e o prêmio em dinheiro.", { f: 4, m: 12 }],
+  ["Bicho dobrado", "A diretoria pagou dobrado pela vitória.", { m: 20 }],
+  ["Salário atrasado", "O clube está em crise. Três meses sem pagar.", { m: -15, i: 2 }],
+  ["Gol de placa", "Driblou o time inteiro antes de tocar para o gol.", { f: 9, i: 5, m: 5 }],
+  ["Virou capitão", "A faixa é sua. Respeito no vestiário.", { i: 8, f: 3 }],
+  ["Contrato renovado com aumento", "Bônus de assinatura na conta.", { m: 30, i: 3 }],
+  ["Briga com a torcida", "Fez o gesto errado na comemoração.", { i: -8, f: 2 }],
+  ["Recorde do clube", "Entrou para a história como maior artilheiro.", { i: 10, f: 6 }],
+  ["Pré-temporada nos EUA", "Amistosos e bônus de patrocinador.", { m: 15, f: 2 }],
+  ["Joelho estalou no treino", "Tratamento caro e um mês parado.", { m: -10, skip: 1 }],
+  ["Rebaixado", "O time caiu e você estava em campo.", { i: -6, f: -4, m: -10 }],
+  ["Dribles no Instagram", "O vídeo do seu elástico viralizou.", { f: 6 }]
+];
+const CARDS_O = [
+  ["Comercial de chuteira", "Virou garoto-propaganda da marca.", { m: 25, f: 4 }],
+  ["Balada antes do jogo", "Foi flagrado às 4 da manhã. Multa e bronca.", { m: -15, f: -4, i: -5 }],
+  ["Lançou um podcast", "Muita resenha e muitos seguidores.", { f: 6, m: 5 }],
+  ["Comprou casa para a mãe", "O sonho de criança realizado.", { m: -30, i: 8 }],
+  ["Investiu em criptomoeda", "A moeda derreteu em uma semana.", { m: -25 }],
+  ["Investiu em imóveis", "O aluguel garante uma renda boa.", { m: 20 }],
+  ["Música com MC famoso", "O clipe bombou no streaming.", { f: 7, m: 10 }],
+  ["Polêmica no X", "Postou o que não devia.", { f: -6 }],
+  ["Ação social na comunidade", "Escolinha gratuita no seu bairro.", { i: 9, m: -10, f: 3 }],
+  ["Carro importado", "Gastou uma fortuna na máquina.", { m: -20, f: 2 }],
+  ["Tatuagem do escudo", "A torcida pirou.", { i: 6 }],
+  ["Abriu um restaurante", "Virou point dos jogadores.", { m: 15, f: 2 }],
+  ["Golpe do empresário falso", "Assinou o papel errado.", { m: -30 }],
+  ["Entrevista sincera", "Falou tudo o que pensa do técnico.", { f: 4, i: -3 }],
+  ["Virou capa de game", "Seu rosto na capa do jogo de futebol.", { f: 10, m: 20 }],
+  ["Festa de aniversário gigante", "Show, fogos e muita gente.", { m: -15, f: 3 }],
+  ["Doou para o hospital da cidade", "Gesto lindo que comoveu o país.", { i: 7, f: 4, m: -10 }],
+  ["Teve um filho", "Comemoração do gol embalando o bebê.", { i: 5, f: 3, m: -5 }]
+];
+// propostas (escolha entre duas)
+const CARDS_Z = [
+  ["Proposta da China", "Um clube chinês oferece um caminhão de dinheiro por um ano.", [["Aceitar", { m: 60, f: -8, i: -6 }], ["Recusar", { i: 6, f: 2 }]]],
+  ["Patrocínio de casa de aposta", "Dinheiro alto, mas a imagem pode sujar.", [["Assinar", { m: 40, f: -3 }], ["Recusar", { i: 4, f: 2 }]]],
+  ["Empréstimo para jogar mais", "Um time menor quer você como titular.", [["Ir", { f: 6, m: -5 }], ["Ficar e brigar", { i: 4, m: 5 }]]],
+  ["Clube rico do mesmo país", "Oferecem o dobro do salário.", [["Trocar de clube", { m: 45, i: -8 }], ["Ficar", { i: 8 }]]],
+  ["Reality show", "Querem você confinado num programa de TV nas férias.", [["Participar", { f: 10, m: 15, i: -4 }], ["Descansar", { skip: 0, i: 2 }]]],
+  ["Renovar ou testar o mercado", "O contrato está acabando.", [["Renovar já", { m: 20, i: 5 }], ["Esperar propostas", { m: 50, i: -6, f: 3 }]]],
+  ["Convite para a MLS", "Os EUA querem você para promover a liga.", [["Ir para os EUA", { m: 50, f: 4, i: -5 }], ["Ficar", { i: 5 }]]]
+];
+// cartas de interação (escolhe um adversário, ou envolve todos)
+const INTER = [
+  { k: "pen", n: "Disputa de pênaltis", d: "Escolha um adversário. Cinco cobranças para cada: quem chuta escolhe o canto em segredo, quem defende escolhe para onde pular. Quem vencer leva dinheiro e fama do outro." },
+  { k: "cav", n: "Cavadinha", d: "Uma cobrança só, com o dobro em jogo. Você bate e o adversário que você escolher defende." },
+  { k: "duel", n: "Clássico", d: "Seu time contra o do adversário. Dado + fama: quem vencer ganha fama e idolatria, quem perder sai vaiado.", win: { f: 8, i: 5 }, lose: { f: -4, i: -3 } },
+  { k: "duel", n: "Treta nas redes", d: "Discussão pública com um adversário. Quem perder o duelo de dados perde fama.", win: { f: 4 }, lose: { f: -8 } },
+  { k: "duel", n: "Convocação disputada", d: "Só uma vaga na seleção. Dado + fama: quem vencer é convocado.", win: { f: 10, m: 10 }, lose: { f: -2 } },
+  { k: "duel", n: "Peneira rival", d: "Os dois disputam a mesma vaga. Quem perder volta 3 casas.", win: { f: 3 }, lose: { back: 3 } },
+  { k: "both", n: "Troca de camisa", d: "Escolha um adversário: os dois trocam camisas no fim do jogo e ganham fama.", a: { f: 3, i: 2 }, b: { f: 3 } },
+  { k: "both", n: "Dupla de ataque", d: "Escolha um parceiro: a dupla faz chover. Os dois ganham dinheiro e fama.", a: { m: 15, f: 4 }, b: { m: 15, f: 4 } },
+  { k: "both", n: "Briga no vestiário", d: "Você e o adversário escolhido saem no soco. Os dois pagam multa e perdem fama.", a: { m: -8, f: -3 }, b: { m: -8, f: -3, skip: 1 } },
+  { k: "both", n: "Padrinho", d: "Você apadrinha um adversário: paga as chuteiras dele. Ele ganha fama, você ganha idolatria.", a: { m: -8, i: 8 }, b: { f: 6, m: 8 } },
+  { k: "both", n: "Roubou a vaga", d: "Você tomou a vaga de titular de um adversário.", a: { f: 6, m: 5 }, b: { f: -6, skipPay: 1 } },
+  { k: "emp", n: "Empresário em comum", d: "Vocês têm o mesmo empresário. Ele cobra 10% do adversário escolhido e repassa para você (até R$ 30 mil × fase)." },
+  { k: "img", n: "Contrato de imagem", d: "Campanha conjunta com um adversário. O dinheiro é dividido: quem tiver mais fama leva 2/3." },
+  { k: "fare", n: "Jogo de despedida", d: "Você organiza um jogo beneficente. Todos os outros pagam o ingresso para você e a sua idolatria sobe." },
+  { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
+];
+if (typeof module !== "undefined") module.exports = { SQ, SEGS, SEG_SQ, FORKS, ROWS, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_O, CARDS_Z, INTER };

@@ -1,0 +1,36 @@
+// partidas automáticas do Jogo da Vida do Boleiro
+const B = require("../src/board.js"); Object.assign(global, B, require("../src/craques.js"));
+const E = require("../src/engine.js");
+let games = 0, stats = { turns: 0, ends: {}, kinds: {}, segs: {} }, legs = [];
+for (let g = 0; g < 200; g++) {
+  const S = E.newGame("TEST", "p0", "Ana"); const n = 2 + (g % 7);
+  for (let i = 1; i < n; i++) E.applyAction(S, { t: "join", name: "J" + i }, "p" + i, 0);
+  if (!E.applyAction(S, { t: "start" }, "p0", 0)) throw "nao comecou";
+  let t = 1000, guard = 0;
+  while (S.phase === "game" && guard++ < 20000) {
+    const G = S.g, X = G.pend;
+    if (X) stats.kinds[X.k] = (stats.kinds[X.k] || 0) + 1;
+    if (G.step === "spin") { if (Math.random() < 0.9) E.applyAction(S, { t: "spin" }, G.turn, t); stats.turns++; }
+    else if (G.step === "act" && X) {
+      const r = Math.random();
+      if (r < 0.15) { t = G.dl + 1; E.gameTick(S, t); continue; }
+      if (X.k === "card") E.applyAction(S, { t: "ok" }, X.pid, t);
+      if (X.k === "fork") E.applyAction(S, { t: "fork", i: Math.random() < .5 ? 0 : 1 }, X.pid, t);
+      if (X.k === "choice") E.applyAction(S, { t: "choice", i: 0 }, X.pid, t);
+      if (X.k === "quiz") E.applyAction(S, { t: "quiz", i: Math.floor(Math.random() * 4) }, X.pid, t);
+      if (X.k === "target") E.applyAction(S, { t: "target", pid: X.opts[0] }, X.pid, t);
+      if (X.k === "auc") X.who.forEach(w => E.applyAction(S, { t: "bid", v: [0, 1, 2, 4, 8][Math.floor(Math.random() * 5)] }, w, t));
+      if (X.k === "pen") { if (X.cur) { E.applyAction(S, { t: "kick", v: Math.floor(Math.random() * 3) }, X.cur.kicker, t); if (S.g.pend && S.g.pend.cur) E.applyAction(S, { t: "dive", v: Math.floor(Math.random() * 3) }, X.cur.keeper, t); } else { t = G.dl + 1; E.gameTick(S, t); } }
+    } else { t = Math.max(t, G.dl) + 1; E.gameTick(S, t); }
+    // invariantes
+    S.players.forEach(p => { if (!(p.pos >= 0 && p.pos < E.BOARD.N.length)) throw "pos ruim " + p.pos; if (isNaN(p.money) || isNaN(p.fama)) throw "NaN"; if (p.fama < 0 || p.fama > 100) throw "fama"; });
+    const v = E.view(S, "p1"); JSON.stringify(v);
+    t += 50;
+  }
+  if (S.phase !== "final") throw "nao terminou " + guard + " " + JSON.stringify(S.g.step) + JSON.stringify(S.g.pend);
+  games++; S.win.rank.forEach(r => { legs.push(r.leg); (r.hist || []).forEach(h => { stats.segs[h] = stats.segs[h] || []; stats.segs[h].push(r.leg); }); });
+}
+const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
+console.log("ok:", games, "partidas, rodadas médias por jogador", Math.round(stats.turns / games / 5), "legado médio", avg(legs));
+console.log(Object.entries(stats.segs).map(([k, v]) => k + ":" + avg(v)).join("  "));
+console.log(stats.kinds);
