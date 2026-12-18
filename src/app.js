@@ -75,7 +75,9 @@ function setApp(html, root) {
 
 const HOP = 300, SPIN = 1900;
 let S = null;
-const UI = { name: store("jv_name") || "", err: "", invite: "", rules: false, mute: !!store("jv_mute"), leaveAsk: false, tab: "mesa", fxSeen: 0 };
+// modo streamer: esconde o código da sala na tela
+function codeTxt(c) { return UI.streamer ? "••••" : esc(c); }
+const UI = { streamer: !!store("jv_streamer"), name: store("jv_name") || "", err: "", invite: "", rules: false, mute: !!store("jv_mute"), leaveAsk: false, tab: "mesa", fxSeen: 0 };
 const NET = { ws: null, code: null, seq: Date.now(), queue: [], tries: 0, hb: null, off: 0, joined: false };
 
 function me() { return S ? S.players.find(p => p.pid === MYPID) : null; }
@@ -124,8 +126,9 @@ function onSrv(m) {
     rememberRoom(); render(); effects(prev);
   }
 }
-function rooms() { try { return JSON.parse(store("jv_rooms") || "[]").filter(r => Date.now() - r.t < 2 * 864e5); } catch (e) { return []; } }
-function rememberRoom() { if (!S || !me()) return; const L = rooms().filter(r => r.code !== S.code); L.unshift({ code: S.code, t: Date.now() }); store("jv_rooms", JSON.stringify(L.slice(0, 4))); }
+function rooms() { try { return JSON.parse(store("jv_rooms") || "[]").filter(r => Date.now() - r.t < 864e5).slice(0, 1); } catch (e) { return []; } }
+// só guarda a sala que ainda está rolando; partida encerrada sai da lista de "voltar"
+function rememberRoom() { if (!S || !me()) return; if (S.phase === "final") { if (rooms().some(r => r.code === S.code)) store("jv_rooms", JSON.stringify(rooms().filter(r => r.code !== S.code))); return; } store("jv_rooms", JSON.stringify([{ code: S.code, t: Date.now() }])); }
 function leaveRoom() { UI.invite = ""; if (NET.ws && S && S.phase === "lobby" && me()) act({ t: "leave" }); if (NET.ws) { srvSend({ t: "bye" }); try { NET.ws.close(); } catch (e) { } } NET.ws = null; NET.code = null; NET.joined = false; NET.queue = []; S = null; store("jv_last", null); history.replaceState(null, "", location.pathname); render(); }
 function newCode() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ"; let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)]; return c; }
 function roomLink(code) { return location.origin + location.pathname + "?sala=" + code; }
@@ -162,10 +165,10 @@ function render() {
 }
 function topBar() {
   const mob = isMobile();
-  const code = S ? `<span class="chip">${mob ? "" : "Sala "}<b>${esc(S.code)}</b>${mob ? "" : `<button class="btn sm ghost icb" data-a="copy">${ic("link")} Link</button>`}</span>` : "";
+  const code = S ? `<span class="chip">${mob ? "" : "Sala "}<b>${codeTxt(S.code)}</b>${mob ? "" : `<button class="btn sm ghost icb" data-a="copy">${ic("link")} Link</button>`}</span>` : "";
   const rd = S && S.phase === "game" ? `<span class="chip">Rodada <b class="num">${S.g.round}</b></span>` : "";
   return `<header class="top"><div class="wrap"><div class="brand" data-a="home">${LOGO}${S && mob ? "" : `<span>Jogo da Vida <b>do Boleiro</b></span>`}</div>${code}${mob ? "" : rd}<span class="spacer"></span>
-    <button class="btn sm ghost icb" data-a="mute">${ic(UI.mute ? "mute" : "sound")}</button><button class="btn sm ghost icb" data-a="rules">${ic("help")}${mob ? "" : " Regras"}</button>
+    <button class="btn sm ghost icb ${UI.streamer ? "on" : ""}" data-a="streamer" title="Modo streamer (esconde o código da sala)">${ico(UI.streamer ? "olhox" : "olho")}</button><button class="btn sm ghost icb" data-a="mute">${ic(UI.mute ? "mute" : "sound")}</button><button class="btn sm ghost icb" data-a="rules">${ic("help")}${mob ? "" : " Regras"}</button>
     ${S ? `<button class="btn sm ${UI.leaveAsk ? "red" : "ghost"} icb" data-a="leave">${ic("exit")}${UI.leaveAsk ? " Sair mesmo?" : mob ? "" : " Sair"}</button>` : ""}</div></header>`;
 }
 function room() {
@@ -179,7 +182,7 @@ function chatBox() { return `<div class="card chat col"><h3>Resenha</h3><div cla
 /* ---------- início ---------- */
 const PHASES = [["🌱", "12 anos", "Escolinha"], ["📚", "15", "Base: estudo ou só bola?"], ["❤️", "19", "Coração ou rival?"], ["✈️", "25", "Europa ou Brasil?"], ["🐪", "31", "Arábia ou elite?"], ["🏖️", "38", "Aposentadoria"]];
 function inviteView() {
-  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${esc(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
+  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${codeTxt(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
 }
 function homeView() {
   if (UI.invite && !NET.code) return inviteView();
@@ -191,13 +194,13 @@ function homeView() {
     <div class="hpath" aria-hidden="true"><svg class="hroad" viewBox="0 0 400 420" preserveAspectRatio="none"><path d="M40 390 C 160 390 60 300 200 300 S 340 220 220 190 S 60 120 200 90 S 360 40 360 30" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="34" stroke-linecap="round"/><path d="M40 390 C 160 390 60 300 200 300 S 340 220 220 190 S 60 120 200 90 S 360 40 360 30" fill="none" stroke="#f7c948" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" class="hdash"/></svg>
       ${PHASES.map((ph, i) => `<div class="hstop s${i}" style="animation-delay:${i * 0.12}s"><i>${ph[0]}</i><div><b>${ph[1]}</b><span>${ph[2]}</span></div></div>`).join("")}</div></section>
   <div class="feat4">${[[ico("bifurca"), "4 decisões de carreira", "Cada escolha muda o salário, a fama, a torcida e o tipo de casa que você vai encontrar."], [ico("cartas"), "Mais de 70 cartas", "Hat-trick no clássico, golpe do empresário falso, capa de game, reality show, proposta da China..."], [ico("bola"), "Pênaltis contra os amigos", "Quem bate escolhe o canto em segredo, quem defende escolhe o pulo. E ainda tem cavadinha, clássico e leilão relâmpago."], [ico("coroa"), "Legado", "Dinheiro + fama + títulos + idolatria. Dá para vencer rico na Arábia ou como ídolo eterno do clube do coração."]].map(f => `<div class="ft"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></div>`).join("")}</div>
-  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">${ico("casa")} Você foi convidado para a sala <b>${esc(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
+  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">${ico("casa")} Você foi convidado para a sala <b>${codeTxt(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
   <div class="card col play" id="jogar" style="margin-top:22px">
     <div class="row"><span class="pi">${ico("grupo")}</span><div><h3>Jogar online</h3><span class="muted small">Crie uma sala e mande o link para os amigos. Cada um joga no próprio celular.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
     <div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div></div>
-    ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="text" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
-    ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${esc(r.code)}</button>`).join("")}</div>` : ""}`
+    ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="${UI.streamer ? "password" : "text"}" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
+    ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${codeTxt(r.code)}</button>`).join("")}</div>` : ""}`
     : `<div class="warn">O servidor das salas ainda não foi configurado nesta versão (arquivo <b>config.js</b>).</div>`}
     <div class="err">${esc(UI.err)}</div></div>`;
 }
@@ -206,7 +209,7 @@ function homeView() {
 function lobbyView() {
   const st = S.settings, h = isHost(), dis = !h, my = me();
   const taken = {}; S.players.forEach(p => taken[p.heart] = p.pid);
-  return `<section class="banner"><div><span class="kick">Sala de espera</span><h2>Sala ${esc(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/8 jogadores</span></div></section>${dicaBox()}
+  return `<section class="banner"><div><span class="kick">Sala de espera</span><h2>Sala ${codeTxt(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/8 jogadores</span></div></section>${dicaBox()}
   <div class="side"><div class="col">
     ${my ? `<div class="card col"><h3>Seu clube do coração</h3><span class="small muted">É o clube onde você começa na base. O rival dele vai te oferecer mais dinheiro lá na frente.</span>
       <div class="hearts">${CLUBS_BR.map((c, i) => { const by = taken[i], mine = by === MYPID; return `<button class="hrt ${mine ? "on" : ""}" data-a="heart" data-v="${i}" ${by && !mine ? "disabled" : ""} style="--a:${c[2]};--b:${c[3]}">${crest(c[1], "md", [c[2], c[3], sigla(c[0])])}<span>${esc(c[0])}</span>${by && !mine ? `<em>${esc(pl(by).name)}</em>` : ""}</button>`; }).join("")}</div></div>` : ""}
@@ -315,7 +318,7 @@ function gameView() {
   const host = isHost() ? `<div class="row"><button class="btn sm ghost" data-a="endgame">${UI.endAsk ? "Encerrar mesmo?" : "Encerrar partida"}</button></div>` : "";
   const log = `<div class="card col"><h3>Lance a lance</h3><div class="log">${S.log.slice(-14).reverse().map(l => `<div>${esc(l.txt)}</div>`).join("")}</div></div>`;
   if (mob) {
-    const tabs = `<div class="tabs3">${[["mesa", "🎲 Jogada"], ["tab", "🗺️ Tabuleiro"], ["jog", "👥 Carreiras"]].map(([k, n]) => `<button class="${UI.tab === k ? "on" : ""}" data-a="tab" data-k="${k}">${n}</button>`).join("")}</div>`;
+    const tabs = `<nav class="bnav">${[["mesa", "Jogada", "dado"], ["tab", "Tabuleiro", "mapa"], ["jog", "Carreiras", "grupo"]].map(([k, n, i]) => `<button class="${UI.tab === k ? "on" : ""}" data-a="tab" data-k="${k}">${ico(i)}<span>${n}</span></button>`).join("")}</nav>`;
     return tabs + (UI.tab === "mesa" ? panel + miniMe() + board : UI.tab === "tab" ? board : players + log + chatBox() + host);
   }
   return `<div class="gview"><div class="col">${board}${players}</div><aside class="col">${panel}${log}${chatBox()}${host}</aside></div>`;
@@ -439,7 +442,7 @@ function rulesModal() {
     <h4>Cartas guardadas</h4><p>🩺 Fisioterapeuta anula uma lesão, 🎙️ Assessoria de imprensa anula uma perda de fama, 💼 Empresário top aumenta em 50% a próxima proposta.</p>
     <h4>Como ganhar</h4><p>Quando todo mundo se aposentar, vence o maior <b>legado</b>: dinheiro ÷ 40 mil + fama + 10 por título + idolatria. Quem se aposenta primeiro ganha uma despedida mais gorda.</p></div></div>`;
 }
-function qrModal() { return `<div class="modal" data-a="qrclose"><div class="mbox qrbox" data-stop="1"><button class="btn sm ghost mx" data-a="qrclose">${ic("x")}</button><h3>Aponte a câmera</h3><div id="qrc" class="qrc"><span class="muted">Gerando…</span></div><b class="qrcode num">${esc(S.code)}</b></div></div>`; }
+function qrModal() { return `<div class="modal" data-a="qrclose"><div class="mbox qrbox" data-stop="1"><button class="btn sm ghost mx" data-a="qrclose">${ic("x")}</button><h3>Aponte a câmera</h3><div id="qrc" class="qrc"><span class="muted">Gerando…</span></div><b class="qrcode num">${codeTxt(S.code)}</b></div></div>`; }
 function whoModal() { return ""; }
 function drawQR() {
   const go = () => { const el = $("#qrc"); if (!el || !window.qrcode) return; const q = qrcode(0, "M"); q.addData(roomLink(S.code)); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); };
@@ -488,9 +491,10 @@ document.addEventListener("click", e => {
     case "home": return;
     case "rules": UI.rules = true; return r(); case "rulesclose": UI.rules = false; return r();
     case "qr": UI.qr = true; return r(); case "qrclose": UI.qr = false; return r();
+    case "streamer": UI.streamer = !UI.streamer; store("jv_streamer", UI.streamer ? "1" : null); toast(UI.streamer ? "Modo streamer ligado: o código da sala fica escondido." : "Modo streamer desligado."); render(); break;
     case "mute": UI.mute = !UI.mute; store("jv_mute", UI.mute ? "1" : null); return r();
     case "copy": return copyLink();
-    case "tab": UI.tab = k; return r();
+    case "tab": UI.tab = k; window.scrollTo({ top: 0 }); return r();
     case "noinv": UI.invite = ""; UI.err = ""; history.replaceState(null, "", location.pathname); return render();
     case "av": store("jv_av", k); if (S && me()) act({ t: "avatar", av: k }); return r();
     case "create": case "join": case "rejoin": {
