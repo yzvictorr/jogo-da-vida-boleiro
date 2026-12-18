@@ -6,7 +6,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgv%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237ef0b8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2319a96b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%22104%22%20height%3D%22104%22%20rx%3D%2226%22%20fill%3D%22%230b1426%22%20stroke%3D%22url%28%23lgv%29%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M26%2092%20C40%2092%2040%2070%2056%2070%20S72%2048%2088%2048%20S94%2030%2094%2028%22%20fill%3D%22none%22%20stroke%3D%22%23f7c948%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%221%2013%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2292%22%20r%3D%229%22%20fill%3D%22%2319c37d%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2270%22%20r%3D%227%22%20fill%3D%22%233fa9f5%22%2F%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%2248%22%20r%3D%227%22%20fill%3D%22%23ff8a3d%22%2F%3E%3Cpath%20d%3D%22M94%2016v18%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M94%2017h16l-4%205%204%205H94z%22%20fill%3D%22%23ff4d61%22%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#060a12">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
 <style>:root{
   /* noite de estádio: azul-noite, gramado, refletores; ouro/prata/bronze das prateleiras; veterano/auge/promessa */
   --bg:#060a12;--bg2:#0b1220;--surface:#0f1726;--surface2:#152036;--line:#21304a;--ink:#eef3fb;--muted:#8d9bb4;
@@ -936,6 +936,168 @@ i.av svg.kit,.av svg.kit{width:1.25em;height:1.25em}
 .kitg .kits button.on small{color:#f5c84b;font-weight:800}
 .kitsel{font-size:12.5px;color:rgba(255,255,255,.75)}.kitsel b{color:#f5c84b}
 .grid2:has(.kitg){grid-template-columns:1fr;align-items:start}.grid2:has(.kitg) label.f{align-content:start}
+
+/* ==================== VISUAL "DIA DE JOGO" ====================
+   Camada de design comum a todos os jogos. Cada jogo só define as cores
+   (--acc, --acc2) e o texto da faixa que corre no topo (--tick).          */
+:root{
+  --ink:#f4f1ea; --paper:#0c0d10; --panel:#14161c; --panel2:#1b1e26; --edge:rgba(255,255,255,.09); --hard:#000;
+  --acc:#2fd16a; --acc2:#ffd23f; --on-acc:#0c0d10;
+  --display:"Anton","Big Shoulders Display","Oswald",Impact,sans-serif; --num:"Big Shoulders Display","Anton",sans-serif; --body:"Archivo",system-ui,sans-serif;
+}
+html,body{background:var(--paper)!important;color:var(--ink);overflow-x:clip!important}
+.top,header.top{overflow-x:clip}
+body{font-family:var(--body);counter-reset:sec;background:
+  radial-gradient(1100px 520px at 0% -10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 65%),
+  radial-gradient(900px 520px at 100% 0%,color-mix(in srgb,var(--acc2) 14%,transparent),transparent 60%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 90px,transparent 90px 180px),
+  var(--paper)!important;background-attachment:fixed!important}
+/* granulado de papel + feixes de refletor que se mexem devagar */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;left:-20vw;right:-20vw;top:-30vh;height:110vh;z-index:0;pointer-events:none;opacity:.55;
+  background:conic-gradient(from 200deg at 15% 0%,transparent 0 8deg,color-mix(in srgb,var(--acc) 16%,transparent) 11deg,transparent 15deg 360deg),
+             conic-gradient(from 150deg at 85% 0%,transparent 0 6deg,color-mix(in srgb,var(--acc2) 12%,transparent) 9deg,transparent 13deg 360deg);
+  animation:beams 16s ease-in-out infinite alternate}
+@keyframes beams{to{transform:translateX(4vw) rotate(1.5deg)}}
+#app,.wrap,main{position:relative;z-index:1}
+h1,h2,h3{font-family:var(--display)!important;font-weight:400!important;letter-spacing:.012em!important;text-transform:uppercase}
+.num,.hstats b,.hstats .num{font-family:var(--num)!important}
+
+/* ---------- topo: placar de TV + faixa que corre ---------- */
+.top,header.top{background:rgba(10,11,14,.92)!important;border-bottom:0!important;box-shadow:0 1px 0 var(--edge);backdrop-filter:blur(12px)}
+.top::before{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--acc) 0 40%,var(--acc2) 40% 70%,var(--ink) 70%)}
+.top::after{content:var(--tick);position:absolute;left:0;top:100%;margin-top:3px;width:max-content;height:24px;white-space:nowrap;
+  font:800 12.5px/24px var(--num);letter-spacing:.16em;text-transform:uppercase;color:var(--on-acc);background:var(--acc);padding:0 14px;
+  animation:tick 60s linear infinite;pointer-events:none}
+@keyframes tick{to{transform:translateX(-50%)}}
+.top+*,.top~main{margin-top:30px}
+.brand{font-family:var(--display)!important;font-weight:400!important;font-size:25px!important;letter-spacing:.02em!important}
+.brand b,.brand em{color:var(--acc)!important;font-style:normal}
+
+/* ---------- capa ---------- */
+[class^="hero"],[class*=" hero"]{position:relative}
+[class^="hero"] h1,[class*=" hero"] h1{font-size:clamp(48px,6vw,92px)!important;line-height:.9!important;letter-spacing:.01em!important;text-shadow:4px 4px 0 rgba(0,0,0,.55)}
+[class^="hero"] h1 b,[class^="hero"] h1 em,[class*=" hero"] h1 b,[class*=" hero"] h1 em{color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;background:none!important;font-style:normal}
+[class^="hero"] p,[class*=" hero"] p{font-size:17px!important;color:#cfcabd!important;max-width:54ch}
+[class^="hero"]>*,[class*=" hero"]>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+[class^="hero"]>*:nth-child(2),[class*=" hero"]>*:nth-child(2){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.kick,.eyebrow{display:inline-block!important;font:800 12px/1 var(--num)!important;letter-spacing:.2em!important;text-transform:uppercase;color:var(--on-acc)!important;background:var(--acc2);
+  padding:7px 10px 6px!important;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--hard);border-radius:2px;width:max-content}
+.hstats{gap:0!important;border:1.5px solid var(--edge);border-radius:10px;overflow:hidden;background:rgba(0,0,0,.25);width:max-content;max-width:100%}
+.hstats>*{padding:12px 20px!important;border-right:1.5px solid var(--edge);background:none!important;border-radius:0!important;box-shadow:none!important}
+.hstats>*:last-child{border-right:0}
+.hstats b,.hstats .num{font-size:46px!important;color:var(--acc)!important;line-height:.9!important;display:block}
+.hstats span,.hstats small{font-size:10.5px!important;letter-spacing:.16em!important;text-transform:uppercase;color:#a9a397!important}
+
+/* ---------- botões: peças grossas com sombra dura ---------- */
+.btn{border-radius:8px!important;border:2px solid rgba(255,255,255,.14)!important;background:var(--panel2)!important;color:var(--ink)!important;font-weight:800!important;letter-spacing:.01em;
+  box-shadow:3px 3px 0 var(--hard)!important;transition:transform .12s,box-shadow .12s,background .15s!important}
+.btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--hard)!important;background:#242833!important}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 var(--hard)!important}
+.btn.gold{background:var(--acc)!important;color:var(--on-acc)!important;border-color:var(--hard)!important;text-transform:uppercase;font-family:var(--num)!important;font-size:18px!important;letter-spacing:.06em}
+.btn.gold:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 85%,#fff)!important}
+.btn.gold.big,.btn.big{font-size:21px!important;padding:14px 26px!important}
+.btn.ghost{background:transparent!important}
+.btn.sm{box-shadow:2px 2px 0 var(--hard)!important;font-size:13px!important}
+
+/* ---------- cartões ---------- */
+.card{border-radius:12px!important;border:1.5px solid var(--edge)!important;
+  background:linear-gradient(90deg,var(--acc) 0 56px,var(--acc2) 56px 84px,transparent 84px) top left/100% 3px no-repeat,
+             linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--panel)!important;
+  box-shadow:0 18px 40px rgba(0,0,0,.35)!important}
+.sec{align-items:center!important}
+.sec h2{font-size:clamp(30px,4vw,46px)!important}
+.sec h2::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);font:900 .5em/1 var(--num);color:var(--on-acc);background:var(--acc);padding:4px 6px 3px;margin-right:12px;vertical-align:.45em;border-radius:3px}
+.pill,.chip{border-radius:5px!important;border:1.5px solid var(--edge)!important;background:rgba(255,255,255,.04)!important;font-weight:700}
+.chip b{color:var(--acc)!important;font-family:var(--num)!important}
+label.f{font-size:11.5px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a9a397!important}
+:where(label.f,.f,.play,.invcard,.chat,.chatbox,.card.col,.lobby) :is(input[type=text],input:not([type]),select,textarea){background:#0f1015!important;border:2px solid #2a2d36!important;border-radius:8px!important;color:var(--ink)!important;font-size:17px!important;text-transform:none;letter-spacing:0;font-weight:600}
+:where(label.f,.f,.play,.invcard,.chat,.chatbox,.card.col,.lobby) :is(input,select,textarea):focus{border-color:var(--acc)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)!important;outline:none}
+/* camisas no seletor */
+.kits button{border-radius:8px!important;background:#101217!important;border:2px solid #23262e!important}
+.kits button.on{border-color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 14%,#101217)!important;box-shadow:3px 3px 0 var(--hard)!important;transform:translate(-1px,-1px)}
+.kits button.on small,.kitsel b{color:var(--acc)!important}
+/* barra de rolagem e seleção */
+::selection{background:var(--acc);color:var(--on-acc)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a2d36;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+@media (max-width:760px){
+  [class^="hero"] h1,[class*=" hero"] h1{font-size:clamp(48px,15vw,76px)!important}
+  .hstats b,.hstats .num{font-size:34px!important}.hstats>*{padding:10px 12px!important}
+  .top::after{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){body::after,.top::after,[class^="hero"]>*{animation:none!important}}
+
+/* ---------- movimento ---------- */
+[class^="hero"]>*:last-child,[class*=" hero"]>*:last-child{animation:rise .8s .15s cubic-bezier(.2,.8,.2,1) both,bob 7s 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.btn.gold{position:relative;overflow:hidden}
+.btn.gold::after{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.8s 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,62%{left:-60%}100%{left:130%}}
+.card{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
+.wrap .card:hover{border-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
+@supports (animation-timeline: view()){
+  .wrap>section .card,.wrap>.grid2>.card,.wrap>.grid3>.card,[class*="feat"]>*,[class*="poster"]{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
+}
+
+/* ---------- v2: cartaz ---------- */
+/* nome do jogo gigante, só o contorno, atrás da capa */
+#app::before{content:var(--wm);position:absolute;z-index:-1;top:40px;left:-1vw;right:-1vw;white-space:nowrap;overflow:hidden;pointer-events:none;
+  font:400 clamp(120px,19vw,300px)/.8 var(--display);text-transform:uppercase;letter-spacing:-.01em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.1);
+  animation:wm 40s linear infinite alternate}
+@keyframes wm{to{transform:translateX(-6vw)}}
+/* bloco inclinado na cor do jogo, com retícula de pontos, atrás da ilustração */
+#app::after{content:"";position:absolute;z-index:-1;top:96px;right:-4vw;width:min(48vw,720px);height:560px;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,transparent) 1.4px,transparent 1.8px) 0 0/14px 14px,
+             linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,transparent),color-mix(in srgb,var(--acc2) 12%,transparent));
+  clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);opacity:.8;-webkit-mask:linear-gradient(180deg,#000 55%,transparent)}
+/* títulos de seção: número grande vazado */
+.sec h2::before{content:counter(sec,decimal-leading-zero)!important;background:none!important;color:transparent!important;-webkit-text-stroke:1.5px var(--acc);font:400 1.5em/1 var(--display)!important;padding:0!important;vertical-align:-.12em!important;margin-right:14px!important}
+/* faixas diagonais no rodapé dos cartões grandes */
+.card.play,.card.col.play{background:
+  linear-gradient(90deg,var(--acc) 0 56px,var(--acc2) 56px 84px,transparent 84px) top left/100% 3px no-repeat,
+  repeating-linear-gradient(-45deg,transparent 0 14px,rgba(255,255,255,.02) 14px 28px),var(--panel)!important}
+/* etiqueta com recorte de ingresso */
+.kick,.eyebrow{-webkit-mask:radial-gradient(circle 4px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+/* números do placar: sempre alinhados, também no celular */
+.hstats{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+@media (max-width:760px){
+  .hstats{width:100%;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hstats>*{border-bottom:1.5px solid var(--edge)}
+  #app::after{width:90vw;top:60px;height:420px;opacity:.35}
+  #app::before{font-size:34vw;top:70px}
+}
+
+/* ---------- vinheta de campeão ---------- */
+.vinheta{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;cursor:pointer;overflow:hidden;
+  background:radial-gradient(60vmax 60vmax at 50% 45%,color-mix(in srgb,var(--acc) 35%,rgba(6,7,10,.92)),rgba(6,7,10,.96));animation:vinIn .45s both}
+.vinheta.out{animation:vinOut .45s both}
+@keyframes vinIn{from{opacity:0}}@keyframes vinOut{to{opacity:0;transform:scale(1.04)}}
+.vinheta::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.06) 0 8deg,transparent 8deg 20deg);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.vin-in{position:relative;display:grid;justify-items:center;gap:10px;text-align:center;padding:24px}
+.vin-k{font:800 14px/1 var(--num);letter-spacing:.3em;text-transform:uppercase;color:var(--on-acc);background:var(--acc2);padding:8px 12px;transform:rotate(-3deg);box-shadow:4px 4px 0 #000;animation:pop .5s .1s both}
+.vin-kit{width:min(150px,36vw);height:min(150px,36vw);display:grid;place-items:center;font-size:96px;animation:kitIn .8s .2s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.vin-kit svg.kit{width:100%!important;height:100%!important}
+@keyframes kitIn{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+.vin-n{font:400 clamp(48px,11vw,120px)/.9 var(--display);text-transform:uppercase;color:var(--ink);text-shadow:5px 5px 0 #000;animation:rise .6s .35s both}
+.vin-r{font-size:17px;color:#e8e2d4;max-width:40ch;animation:rise .6s .5s both}
+.vin-tap{font-size:12px;color:#a9a397;letter-spacing:.1em;text-transform:uppercase;margin-top:12px;animation:rise .6s 1.2s both}
+.vin-conf i{position:absolute;top:-20px;height:14px;border-radius:2px;animation:fall linear both}
+@keyframes fall{to{transform:translateY(110vh) rotate(var(--r))}}
+@keyframes pop{from{transform:scale(.4) rotate(-3deg);opacity:0}}
+
+/* tarja de TV */
+.tarja{position:fixed;left:0;bottom:12vh;z-index:9998;display:grid;pointer-events:none;padding:12px 28px 12px 22px;background:var(--acc);color:var(--on-acc);
+  clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tarjaIn .45s cubic-bezier(.2,.9,.2,1) both}
+.tarja::after{content:"";position:absolute;left:0;right:18px;bottom:0;height:4px;background:var(--acc2)}
+.tarja b{font:400 clamp(30px,6vw,52px)/1 var(--display);text-transform:uppercase}
+.tarja span{font:800 12px/1.2 var(--num);letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.tarja.out{animation:tarjaOut .4s both}
+@keyframes tarjaIn{from{transform:translateX(-105%)}}@keyframes tarjaOut{to{transform:translateX(-105%)}}
+
+:root{--acc:#ff8a3d;--acc2:#2ec4b6;--tick:"JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ ";--wm:"BOLEIRO"}
 </style></head><body>
 <div id="app"><div class="boot"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" xmlns:c2pa="http://c2pa.org/manifest"><defs><linearGradient id="lgv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef0b8"/><stop offset="1" stop-color="#19a96b"/></linearGradient></defs><rect x="8" y="8" width="104" height="104" rx="26" fill="#0b1426" stroke="url(#lgv)" stroke-width="5"/><path d="M26 92 C40 92 40 70 56 70 S72 48 88 48 S94 30 94 28" fill="none" stroke="#f7c948" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 13"/><circle cx="26" cy="92" r="9" fill="#19c37d"/><circle cx="56" cy="70" r="7" fill="#3fa9f5"/><circle cx="88" cy="48" r="7" fill="#ff8a3d"/><path d="M94 16v18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M94 17h16l-4 5 4 5H94z" fill="#ff4d61"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowN2Y4NTAxNS1lMzZhLTQ1NjQtYmNlMy1jY2JlNzA2OGYzMjUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaFAxHatuATzEs4L5gVpd5SAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozMjA5MDE1Yi0xZmI5LTQwZjYtYjFlNS1lODM1MWI2MWE2MjRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoxm+mf0OieOy/5N0PfKBJXgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggVQQZ9o/XzvQFLfSjddlLcozNeiIw0pjeQwwN0o0mMTakZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKSK7iZoLN6WVkQcFiOYpmwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHNjz9BU44dQ8LiPDgG2P1zASyRanUrjw+weO+8BgGpBZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQMnZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjA3Zjg1MDE1LWUzNmEtNDU2NC1iY2UzLWNjYmU3MDY4ZjMyNS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQ2ZmM3MDBlLWM4OWUtNDBkOS1iMDlhLWFjMzNkNGI3NTY0MnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBVBBn2j9fO9AUt9KN12UtyjM16IjDSmN5DDA3SjSYxNqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggbwHm7hw/6eV1WxUr5qRIOtvwyR23Es48agBZPjLz5/+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggyeSiJVNtnB45I+x8qt1O+Smno7TDRgzXTorAVxfe5JZ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBHCdT4Kk/u2CYFDFXEnvZW/FCRqaxQnfp7AOvO8Lex/zOdoHi2D9Ay2Aw+A5WibqYtiqP8khHOzjgNesIKw4zQ=</c2pa:manifest></metadata></svg><b>JOGO DA VIDA <i>DO BOLEIRO</i></b><div class="bar"><i></i></div><small>Calçando as chuteiras...</small></div></div></div><div id="toast" class="toast" role="status"></div>
 <script src="config.js"></script>
@@ -1595,5 +1757,43 @@ let rsz = 0; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = 
 
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nm" && !S) { e.preventDefault(); const b = document.querySelector(UI.invite ? '[data-a="join"]' : '[data-a="create"]'); if (b) b.click(); } });
 document.addEventListener("input", e => { if (e.target && e.target.id === "nm") document.querySelectorAll(".kits text").forEach(x => { x.textContent = kitIni(e.target.value || "?"); }); });
+
+/* ---------- vibração no celular (segue o botão de som) e vinheta de campeão ---------- */
+function buzz(p) { try { if (!UI.mute && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
+(function () {
+  if (typeof SFX === "undefined") return;
+  const W = { turn: [70, 50, 70], round: [60], win: [120, 60, 120, 60, 240], goal: [90, 40, 90], bad: [180], take: [60, 30, 60] };
+  Object.keys(W).forEach(k => { const f = SFX[k]; if (typeof f === "function") SFX[k] = function () { buzz(W[k]); return f.apply(this, arguments); }; });
+})();
+const VIN = { seen: null };
+function vinheta() {
+  if (typeof S === "undefined" || !S || S.phase !== "final" || !S.win) return;
+  const w = S.win, key = (S.code || "") + ":" + (w.t || w.reason || "");
+  if (VIN.seen === key) return; VIN.seen = key;
+  if (w.t && Date.now() - w.t > 20000) return; // quem chegou depois não vê a vinheta
+  const p = w.pid && S.players ? S.players.find(x => x.pid === w.pid) : null;
+  const team = w.team != null && typeof TEAM !== "undefined" ? TEAM[w.team] : null;
+  const mine = (p && p.pid === MYPID) || (team && S.players && S.players.some(x => x.pid === MYPID && x.team === w.team));
+  const name = p ? p.name : team ? "Time " + team.n : "Fim de jogo";
+  const cols = ["var(--acc)", "var(--acc2)", "#ffffff", "var(--acc)"];
+  let conf = ""; for (let i = 0; i < 70; i++) conf += `<i style="left:${Math.random() * 100}%;background:${cols[i % 4]};animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.2 + Math.random() * 1.6).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;width:${6 + Math.round(Math.random() * 6)}px"></i>`;
+  const el = document.createElement("div"); el.className = "vinheta";
+  el.innerHTML = `<div class="vin-conf">${conf}</div><div class="vin-in"><span class="vin-k">${mine ? "Você é o campeão!" : "Fim de jogo"}</span><div class="vin-kit">${p && typeof AV === "function" ? AV(p) : "🏆"}</div><b class="vin-n">${esc(name)}</b><span class="vin-r">${esc(w.reason || "")}</span><span class="vin-tap">toque para ver o resultado</span></div>`;
+  document.body.appendChild(el);
+  buzz([120, 60, 120, 60, 300]);
+  const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 500); };
+  el.onclick = close; setTimeout(close, 4200);
+}
+setInterval(vinheta, 400);
+
+/* tarja de TV: "sua vez", "começou" */
+function tarja(txt, sub) {
+  const el = document.createElement("div"); el.className = "tarja";
+  el.innerHTML = `<b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}`;
+  document.body.appendChild(el); setTimeout(() => el.classList.add("out"), 1700); setTimeout(() => el.remove(), 2200);
+}
+(function () { if (typeof SFX === "undefined" || typeof SFX.turn !== "function") return; const f = SFX.turn; SFX.turn = function () { tarja("Sua vez!", "o jogo está esperando você"); return f.apply(this, arguments); }; })();
+const PHW = { last: null };
+setInterval(() => { if (typeof S === "undefined" || !S) { PHW.last = null; return; } if (PHW.last === "lobby" && S.phase !== "lobby" && S.phase !== "final") tarja("Bola rolando!", "a partida começou"); PHW.last = S.phase; }, 300);
 
 </script></body></html>

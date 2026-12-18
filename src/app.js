@@ -514,3 +514,41 @@ let rsz = 0; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = 
 
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nm" && !S) { e.preventDefault(); const b = document.querySelector(UI.invite ? '[data-a="join"]' : '[data-a="create"]'); if (b) b.click(); } });
 document.addEventListener("input", e => { if (e.target && e.target.id === "nm") document.querySelectorAll(".kits text").forEach(x => { x.textContent = kitIni(e.target.value || "?"); }); });
+
+/* ---------- vibração no celular (segue o botão de som) e vinheta de campeão ---------- */
+function buzz(p) { try { if (!UI.mute && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
+(function () {
+  if (typeof SFX === "undefined") return;
+  const W = { turn: [70, 50, 70], round: [60], win: [120, 60, 120, 60, 240], goal: [90, 40, 90], bad: [180], take: [60, 30, 60] };
+  Object.keys(W).forEach(k => { const f = SFX[k]; if (typeof f === "function") SFX[k] = function () { buzz(W[k]); return f.apply(this, arguments); }; });
+})();
+const VIN = { seen: null };
+function vinheta() {
+  if (typeof S === "undefined" || !S || S.phase !== "final" || !S.win) return;
+  const w = S.win, key = (S.code || "") + ":" + (w.t || w.reason || "");
+  if (VIN.seen === key) return; VIN.seen = key;
+  if (w.t && Date.now() - w.t > 20000) return; // quem chegou depois não vê a vinheta
+  const p = w.pid && S.players ? S.players.find(x => x.pid === w.pid) : null;
+  const team = w.team != null && typeof TEAM !== "undefined" ? TEAM[w.team] : null;
+  const mine = (p && p.pid === MYPID) || (team && S.players && S.players.some(x => x.pid === MYPID && x.team === w.team));
+  const name = p ? p.name : team ? "Time " + team.n : "Fim de jogo";
+  const cols = ["var(--acc)", "var(--acc2)", "#ffffff", "var(--acc)"];
+  let conf = ""; for (let i = 0; i < 70; i++) conf += `<i style="left:${Math.random() * 100}%;background:${cols[i % 4]};animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.2 + Math.random() * 1.6).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;width:${6 + Math.round(Math.random() * 6)}px"></i>`;
+  const el = document.createElement("div"); el.className = "vinheta";
+  el.innerHTML = `<div class="vin-conf">${conf}</div><div class="vin-in"><span class="vin-k">${mine ? "Você é o campeão!" : "Fim de jogo"}</span><div class="vin-kit">${p && typeof AV === "function" ? AV(p) : "🏆"}</div><b class="vin-n">${esc(name)}</b><span class="vin-r">${esc(w.reason || "")}</span><span class="vin-tap">toque para ver o resultado</span></div>`;
+  document.body.appendChild(el);
+  buzz([120, 60, 120, 60, 300]);
+  const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 500); };
+  el.onclick = close; setTimeout(close, 4200);
+}
+setInterval(vinheta, 400);
+
+/* tarja de TV: "sua vez", "começou" */
+function tarja(txt, sub) {
+  const el = document.createElement("div"); el.className = "tarja";
+  el.innerHTML = `<b>${esc(txt)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}`;
+  document.body.appendChild(el); setTimeout(() => el.classList.add("out"), 1700); setTimeout(() => el.remove(), 2200);
+}
+(function () { if (typeof SFX === "undefined" || typeof SFX.turn !== "function") return; const f = SFX.turn; SFX.turn = function () { tarja("Sua vez!", "o jogo está esperando você"); return f.apply(this, arguments); }; })();
+const PHW = { last: null };
+setInterval(() => { if (typeof S === "undefined" || !S) { PHW.last = null; return; } if (PHW.last === "lobby" && S.phase !== "lobby" && S.phase !== "final") tarja("Bola rolando!", "a partida começou"); PHW.last = S.phase; }, 300);
