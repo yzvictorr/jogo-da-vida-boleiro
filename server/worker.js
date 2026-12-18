@@ -9,10 +9,10 @@ if (false) module.exports = { CRAQUES, NOMES, CLUBES_MUNDO, PAISES };
 /* ===== Jogo da Vida do Boleiro: tabuleiro, clubes e cartas ===== */
 // tipos de casa
 const SQ = {
-  c: { n: "Carreira", ic: "⚽", col: "#3fa9f5" }, o: { n: "Fora de campo", ic: "📱", col: "#a98bff" }, x: { n: "Interação", ic: "🤝", col: "#ff8a3d" },
-  p: { n: "Dia de pagamento", ic: "💰", col: "#19c37d" }, l: { n: "Lesão", ic: "🩹", col: "#ff4d61" }, t: { n: "Final", ic: "🏆", col: "#f7c948" },
-  s: { n: "Seleção", ic: "🇧🇷", col: "#2fe0c0" }, q: { n: "Quiz relâmpago", ic: "❓", col: "#8b9dff" }, k: { n: "Carta guardada", ic: "🎴", col: "#ff9ecb" },
-  z: { n: "Proposta", ic: "✍️", col: "#ffb86b" }, F: { n: "Decisão", ic: "🔀", col: "#ffffff" }, S: { n: "Início", ic: "🌱", col: "#19c37d" }, E: { n: "Aposentadoria", ic: "🏖️", col: "#f7c948" }
+  c: { n: "Carreira", i: "chuteira", ic: "⚽", col: "#3fa9f5" }, o: { n: "Fora de campo", i: "celular", ic: "📱", col: "#a98bff" }, x: { n: "Interação", i: "dupla", ic: "🤝", col: "#ff8a3d" },
+  p: { n: "Dia de pagamento", i: "moeda", ic: "💰", col: "#19c37d" }, l: { n: "Lesão", i: "lesao", ic: "🩹", col: "#ff4d61" }, t: { n: "Final", i: "taca", ic: "🏆", col: "#f7c948" },
+  s: { n: "Seleção", i: "estrela", ic: "🇧🇷", col: "#2fe0c0" }, q: { n: "Quiz relâmpago", i: "quiz", ic: "❓", col: "#8b9dff" }, k: { n: "Carta guardada", i: "cartas", ic: "🎴", col: "#ff9ecb" },
+  z: { n: "Proposta", i: "contrato", ic: "✍️", col: "#ffb86b" }, F: { n: "Decisão", i: "bifurca", ic: "🔀", col: "#ffffff" }, S: { n: "Início", i: "broto", ic: "🌱", col: "#19c37d" }, E: { n: "Aposentadoria", i: "guardasol", ic: "🏖️", col: "#f7c948" }
 };
 // fases: escala do dinheiro, salário (R$ mil por pagamento) e idade
 const SEGS = {

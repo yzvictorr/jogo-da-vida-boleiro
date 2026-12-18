@@ -186,14 +186,14 @@ function homeView() {
   return `<section class="hero5"><div class="hcol">
     <span class="kick">De 2 a 8 jogadores · online</span>
     <h1>Da escolinha<br>à <em>aposentadoria.</em></h1>
-    <p>Gire a roleta, viva a carreira de um jogador dos 12 aos 38 anos e tome as decisões que mudam tudo: clube do coração ou rival, Europa ou Brasil, Arábia ou elite. Cartas de carreira, polêmicas fora de campo, disputa de pênaltis contra os amigos e, no fim, vence quem deixar o maior <b>legado</b>.</p>
+    <p>Você começa na peneira com 12 anos e só para aos 38. No caminho aparece proposta do rival, empresário picareta, lesão na hora errada e aquela oferta da Arábia que ninguém recusa. Quem chegar no fim com o maior <b>legado</b> leva.</p>
     <div class="row hcta"><a class="btn gold big" href="#jogar">Jogar agora</a><button class="btn big" data-a="rules">Como funciona</button></div></div>
     <div class="hpath" aria-hidden="true"><svg class="hroad" viewBox="0 0 400 420" preserveAspectRatio="none"><path d="M40 390 C 160 390 60 300 200 300 S 340 220 220 190 S 60 120 200 90 S 360 40 360 30" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="34" stroke-linecap="round"/><path d="M40 390 C 160 390 60 300 200 300 S 340 220 220 190 S 60 120 200 90 S 360 40 360 30" fill="none" stroke="#f7c948" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" class="hdash"/></svg>
       ${PHASES.map((ph, i) => `<div class="hstop s${i}" style="animation-delay:${i * 0.12}s"><i>${ph[0]}</i><div><b>${ph[1]}</b><span>${ph[2]}</span></div></div>`).join("")}</div></section>
-  <div class="feat4">${[["🔀", "4 decisões de carreira", "Cada escolha muda o salário, a fama, a torcida e o tipo de casa que você vai encontrar."], ["🎴", "Mais de 70 cartas", "Hat-trick no clássico, golpe do empresário falso, capa de game, reality show, proposta da China..."], ["🥅", "Pênaltis contra os amigos", "Quem bate escolhe o canto em segredo, quem defende escolhe o pulo. E ainda tem cavadinha, clássico e leilão relâmpago."], ["🏛️", "Legado", "Dinheiro + fama + títulos + idolatria. Dá para vencer rico na Arábia ou como ídolo eterno do clube do coração."]].map(f => `<div class="ft"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></div>`).join("")}</div>
-  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">🎟️ Você foi convidado para a sala <b>${esc(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
+  <div class="feat4">${[[ico("bifurca"), "4 decisões de carreira", "Cada escolha muda o salário, a fama, a torcida e o tipo de casa que você vai encontrar."], [ico("cartas"), "Mais de 70 cartas", "Hat-trick no clássico, golpe do empresário falso, capa de game, reality show, proposta da China..."], [ico("bola"), "Pênaltis contra os amigos", "Quem bate escolhe o canto em segredo, quem defende escolhe o pulo. E ainda tem cavadinha, clássico e leilão relâmpago."], [ico("coroa"), "Legado", "Dinheiro + fama + títulos + idolatria. Dá para vencer rico na Arábia ou como ídolo eterno do clube do coração."]].map(f => `<div class="ft"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></div>`).join("")}</div>
+  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">${ico("casa")} Você foi convidado para a sala <b>${esc(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
   <div class="card col play" id="jogar" style="margin-top:22px">
-    <div class="row"><span class="pi">🌐</span><div><h3>Jogar online</h3><span class="muted small">Crie uma sala e mande o link para os amigos. Cada um joga no próprio celular.</span></div></div>
+    <div class="row"><span class="pi">${ico("grupo")}</span><div><h3>Jogar online</h3><span class="muted small">Crie uma sala e mande o link para os amigos. Cada um joga no próprio celular.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
     <div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div></div>
     ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="text" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
@@ -206,7 +206,7 @@ function homeView() {
 function lobbyView() {
   const st = S.settings, h = isHost(), dis = !h, my = me();
   const taken = {}; S.players.forEach(p => taken[p.heart] = p.pid);
-  return `<section class="banner"><div><span class="kick">Sala de espera</span><h2>Sala ${esc(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/8 jogadores</span></div></section>
+  return `<section class="banner"><div><span class="kick">Sala de espera</span><h2>Sala ${esc(S.code)}</h2><p>Manda o link pros amigos: quem abrir entra direto na sala.</p></div><div class="row bx"><button class="btn sm gold icb" data-a="copy">${ic("link")} ${isMobile() ? "Enviar link" : "Copiar link da sala"}</button><button class="btn sm icb" data-a="qr">${ic("qr")} QR code</button><span class="pill">${S.players.length}/8 jogadores</span></div></section>${dicaBox()}
   <div class="side"><div class="col">
     ${my ? `<div class="card col"><h3>Seu clube do coração</h3><span class="small muted">É o clube onde você começa na base. O rival dele vai te oferecer mais dinheiro lá na frente.</span>
       <div class="hearts">${CLUBS_BR.map((c, i) => { const by = taken[i], mine = by === MYPID; return `<button class="hrt ${mine ? "on" : ""}" data-a="heart" data-v="${i}" ${by && !mine ? "disabled" : ""} style="--a:${c[2]};--b:${c[3]}">${crest(c[1], "md", [c[2], c[3], sigla(c[0])])}<span>${esc(c[0])}</span>${by && !mine ? `<em>${esc(pl(by).name)}</em>` : ""}</button>`; }).join("")}</div></div>` : ""}
@@ -224,7 +224,8 @@ function lobbyView() {
 /* ---------- tabuleiro ---------- */
 function boardXY(n, tr) { const pad = 0.8, W = BOARD.W - 1 + pad * 2, H = BOARD.H - 0.3 + pad * 2; const x = n.x + pad, y = n.y + pad; return tr ? { x: y / H * 100, y: x / W * 100, W: H, H: W } : { x: x / W * 100, y: y / H * 100, W, H }; }
 function boardSVG(tr) {
-  if (boardSVG.c && boardSVG.c.tr === tr) return boardSVG.c.s;
+  const tyk = S && S.g && S.g.ty ? Object.values(S.g.ty).join("") : "";
+  if (boardSVG.c && boardSVG.c.tr === tr && boardSVG.c.tyk === tyk) return boardSVG.c.s;
   const U = 10, pad = 0.8, W = BOARD.W - 1 + pad * 2, H = BOARD.H - 0.3 + pad * 2, VW = (tr ? H : W) * U, VH = (tr ? W : H) * U;
   const P = n => { const x = (n.x + pad) * U, y = (n.y + pad) * U; return tr ? [y, x] : [x, y]; };
   let road = "", tiles = "", bands = "", labels = "", deco = "";
@@ -235,13 +236,12 @@ function boardSVG(tr) {
     const rect = tr ? `x="${y0 - 1.55 * U}" y="2" width="${3.1 * U}" height="${VH - 4}"` : `x="2" y="${y0 - 1.55 * U}" width="${VW - 4}" height="${3.1 * U}"`;
     bands += `<rect class="band b${ri}" ${rect} rx="${U * 0.9}" fill="url(#bg${ri})"/><rect class="bandp" ${rect} rx="${U * 0.9}" fill="url(#pt${ri})"/>`;
     labels += `<text class="bandt" ${tr ? `transform="translate(${y0 - 1.25 * U} ${VH - 8}) rotate(-90)"` : `x="${U * 0.5}" y="${y0 - 1.15 * U}"`}>${bandN[ri]}</text>`;
-    SCN[ri].forEach((e, k) => { const along = [0.12, 0.5, 0.88][k] * (tr ? VH : VW), off = (k === 1 ? 1.05 : -1.05) * U; deco += `<text class="scn" ${tr ? `x="${y0 + off}" y="${along}"` : `x="${along}" y="${y0 + off + 2.2}"`}>${e}</text>`; });
   });
   BOARD.N.forEach(n => n.next.forEach(m => { const a = P(n), b = P(BOARD.N[m]); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; road += `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${(tr ? a[0] : mx).toFixed(1)} ${(tr ? my : a[1]).toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)} T${b[0].toFixed(1)} ${b[1].toFixed(1)} `; }));
   BOARD.N.forEach(n => {
     const [x, y] = P(n), T = SQ[n.t], big = n.t === "F" || n.t === "S" || n.t === "E", r = big ? 4.4 : 3.4;
     tiles += `<g class="sq t-${n.t}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" style="--c:${T.col}"><title>${esc(T.n)}${n.seg && SEGS[n.seg] ? " · " + SEGS[n.seg].n : ""}</title>
-      ${big ? `<circle r="${r + 1.8}" class="halo"/>` : ""}<rect class="sh" x="${-r}" y="${-r + 0.9}" width="${r * 2}" height="${r * 2}" rx="${big ? r : 1.8}"/><rect class="tl" x="${-r}" y="${-r}" width="${r * 2}" height="${r * 2}" rx="${big ? r : 1.8}"/><rect class="gl" x="${-r + 0.6}" y="${-r + 0.5}" width="${r * 2 - 1.2}" height="${r * 0.9}" rx="${big ? r : 1.3}"/><text y="${big ? 1.6 : 1.25}" font-size="${big ? 4.6 : 3.4}">${T.ic}</text>
+      ${big ? `<circle r="${r + 1.8}" class="halo"/>` : ""}<rect class="sh" x="${-r}" y="${-r + 2.1}" width="${r * 2}" height="${r * 2}" rx="${big ? r : 1.8}"/><rect class="tl" x="${-r}" y="${-r}" width="${r * 2}" height="${r * 2}" rx="${big ? r : 1.8}"/><rect class="gl" x="${-r + 0.6}" y="${-r + 0.5}" width="${r * 2 - 1.2}" height="${r * 0.9}" rx="${big ? r : 1.3}"/><g class="ti" transform="translate(${big ? -3.3 : -2.55} ${big ? -3.3 : -2.55}) scale(${big ? 0.275 : 0.2125})" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICO[T.i] || ""}</g>
       ${n.t === "F" ? `<text class="fkn" y="${-r - 2.2}">DECISÃO</text>` : n.t === "S" ? `<text class="fkn" y="${-r - 2.2}">INÍCIO</text>` : n.t === "E" ? `<text class="fkn" y="${-r - 2.2}">FIM</text>` : ""}</g>`;
   });
   const G1 = [["#1d6b3f", "#0f3d25"], ["#1a3466", "#0e1d3d"], ["#3b2a6b", "#1d1540"], ["#6b5212", "#3a2c08"], ["#1f6a80", "#c9a76a"]];
@@ -253,7 +253,7 @@ function boardSVG(tr) {
     <pattern id="pt4" width="14" height="6" patternUnits="userSpaceOnUse"><path d="M0 3 Q3.5 0 7 3 T14 3" fill="none" stroke="rgba(255,255,255,.07)" stroke-width=".6"/></pattern>
     <filter id="tsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy=".8" stdDeviation=".8" flood-opacity=".55"/></filter></defs>`;
   const s = `<svg class="bsvg" viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}" preserveAspectRatio="xMidYMid meet">${defs}${bands}${deco}<path d="${road}" class="roade"/><path d="${road}" class="road"/><path d="${road}" class="roadc"/>${labels}${tiles}</svg>`;
-  boardSVG.c = { tr, s }; return s;
+  boardSVG.c = { tr, s, tyk }; return s;
 }
 function tokPos(p) {
   const G = S.g; if (G && G.mv && G.mv.pid === p.pid && G.step === "move") {
@@ -263,7 +263,7 @@ function tokPos(p) {
   return p.pos;
 }
 function mountTokens() {
-  const host = document.querySelector(".boardbox"); if (!host || !S || !S.g) return;
+  const host = document.querySelector(".boardbox .plane") || document.querySelector(".boardbox"); if (!host || !S || !S.g) return;
   if (!UI.tokL) { UI.tokL = document.createElement("div"); UI.tokL.className = "toks"; }
   if (UI.tokL.parentNode !== host) host.appendChild(UI.tokL);
   placeTokens();
@@ -278,16 +278,38 @@ function placeTokens() {
     const c = boardXY(BOARD.N[+pos], tr), off = L.length > 1 ? (k - (L.length - 1) / 2) * (tr ? 1.6 : 1.1) : 0;
     el.style.left = (c.x + (tr ? 0 : off)) + "%"; el.style.top = (c.y + (tr ? off : 0) - (L.length > 1 ? 0 : 0)) + "%";
     el.style.setProperty("--c", p.color); el.classList.toggle("turn", S.g.turn === p.pid); el.classList.toggle("ret", !!p.ret);
-    const inner = `<span>${AV(p)}</span>`; if (el.innerHTML !== inner) el.innerHTML = inner;
+    const inner = `<i class="tk"><span>${AV(p)}</span></i>`; if (el.innerHTML !== inner) el.innerHTML = inner;
+    const G = S.g; el.classList.toggle("hop", !!(G.mv && G.mv.pid === p.pid && G.step === "move" && now() - G.mv.t > SPIN && now() - G.mv.t < SPIN + G.mv.path.length * HOP));
   }));
   UI.tokL.querySelectorAll(".tok").forEach(el => { if (!seen.has(el.dataset.p)) el.remove(); });
+  camera(tr);
+}
+/* câmera: segue o peão da vez (ou mostra o tabuleiro todo) */
+function camera(tr) {
+  const pl3 = document.querySelector(".boardbox .plane"); if (!pl3 || !S || !S.g) return;
+  const follow = (UI.cam || store("jv_cam") || "seguir") === "seguir", p = S.players.find(x => x.pid === S.g.turn) || S.players[0];
+  if (!follow || !p || p.pos == null) { pl3.style.setProperty("--dx", "0%"); pl3.style.setProperty("--dy", "0%"); pl3.style.setProperty("--z", "1"); return; }
+  // em vez de ampliar a imagem (fica borrada), o tabuleiro é desenhado maior e desliza até o peão
+  const c = boardXY(BOARD.N[tokPos(p)], tr), z = tr ? 1.75 : 1.5;
+  const lim = v => Math.max(100 / z - 100, Math.min(0, v));
+  pl3.style.setProperty("--dx", lim(50 / z - c.x).toFixed(2) + "%"); pl3.style.setProperty("--dy", lim(50 / z - c.y).toFixed(2) + "%"); pl3.style.setProperty("--z", z);
+}
+function sceneHTML(tr) {
+  const pad = 0.8, W = BOARD.W - 1 + pad * 2, H = BOARD.H - 0.3 + pad * 2; let h = "";
+  CENA.forEach((row, ri) => row.forEach(([k, along, side]) => {
+    const yy = (ri * 3 + 1 + pad + side * 1.18) / H * 100, xx = along * 100;
+    const [l, t] = tr ? [yy, xx] : [xx, yy];
+    h += `<i class="prop" style="left:${l.toFixed(2)}%;top:${t.toFixed(2)}%">${propSVG(k)}</i>`;
+  }));
+  return `<div class="props">${h}</div>`;
 }
 setInterval(() => { if (S && S.g && S.g.step === "move") placeTokens(); }, 80);
 
 /* ---------- jogo ---------- */
 function gameView() {
   const G = S.g, mob = isMobile();
-  const board = `<div class="card boardcard"><div class="boardbox ${mob ? "tr" : ""}">${boardSVG(mob)}</div><div class="legend">${["c", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `<span><i style="--c:${SQ[k].col}">${SQ[k].ic}</i>${SQ[k].n}</span>`).join("")}</div></div>`;
+  const follow = (UI.cam || store("jv_cam") || "seguir") === "seguir";
+  const board = `<div class="card boardcard"><div class="camrow"><span class="small muted">Câmera</span><button class="btn sm ${follow ? "gold" : ""}" data-a="cam" data-k="seguir">Seguir o peão</button><button class="btn sm ${follow ? "" : "gold"}" data-a="cam" data-k="todo">Tabuleiro todo</button></div><div class="stage3d ${mob ? "tr" : ""}"><div class="boardbox b3d ${mob ? "tr" : ""}"><div class="plane">${boardSVG(mob)}${sceneHTML(mob)}</div></div></div><div class="legend">${["c", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `<span><i style="--c:${SQ[k].col}">${ico(SQ[k].i)}</i>${SQ[k].n}</span>`).join("")}</div></div>`;
   const panel = actionPanel();
   const players = `<div class="pcards">${G.order.map(pid => playerCard(P2(pid))).join("")}</div>`;
   const host = isHost() ? `<div class="row"><button class="btn sm ghost" data-a="endgame">${UI.endAsk ? "Encerrar mesmo?" : "Encerrar partida"}</button></div>` : "";
@@ -490,6 +512,7 @@ document.addEventListener("click", e => {
     case "chat": { const i = $("#chatin"); if (i && i.value.trim()) { act({ t: "chat", txt: i.value }); i.value = ""; } return; }
     case "spin": return act({ t: "spin" });
     case "need": return act({ t: "need" });
+    case "cam": UI.cam = el.dataset.k; store("jv_cam", UI.cam); render(); return;
     case "ok": return act({ t: "ok" });
     case "fork": return act({ t: "fork", i: +el.dataset.i });
     case "choice": return act({ t: "choice", i: +el.dataset.i });
@@ -515,6 +538,37 @@ let rsz = 0; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = 
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "nm" && !S) { e.preventDefault(); const b = document.querySelector(UI.invite ? '[data-a="join"]' : '[data-a="create"]'); if (b) b.click(); } });
 document.addEventListener("input", e => { if (e.target && e.target.id === "nm") document.querySelectorAll(".kits text").forEach(x => { x.textContent = kitIni(e.target.value || "?"); }); });
 
+/* ---------- sons de estádio (ruído filtrado: torcida, apito de verdade, rede, dado) ---------- */
+const SOM = {
+  ctx() { if (UI.mute) return null; try { const A = UI.ac || (UI.ac = new (window.AudioContext || window.webkitAudioContext)()); if (A.state === "suspended") A.resume(); return A; } catch (e) { return null; } },
+  buf(A) { if (SOM._b && SOM._b.sampleRate === A.sampleRate) return SOM._b; const n = A.sampleRate * 2, b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return SOM._b = b; },
+  noise(dur, freq, vol, when, q, type, sweep) {
+    const A = SOM.ctx(); if (!A) return; const t = A.currentTime + (when || 0);
+    const s = A.createBufferSource(); s.buffer = SOM.buf(A); s.loop = true;
+    const f = A.createBiquadFilter(); f.type = type || "bandpass"; f.frequency.setValueAtTime(freq, t); if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + dur); f.Q.value = q || 1;
+    const g = A.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.25, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(A.destination); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+  },
+  trill(f0, dur, vol, when) { // apito com "pea" vibrando
+    const A = SOM.ctx(); if (!A) return; const t = A.currentTime + (when || 0);
+    const o = A.createOscillator(), l = A.createOscillator(), lg = A.createGain(), g = A.createGain();
+    o.type = "sine"; o.frequency.value = f0; l.frequency.value = 38; lg.gain.value = f0 * 0.06; l.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.setValueAtTime(vol, t + dur - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(A.destination); o.start(t); l.start(t); o.stop(t + dur + 0.02); l.stop(t + dur + 0.02);
+    SOM.noise(dur, f0, vol * 0.5, when, 6);
+  }
+};
+if (typeof SFX !== "undefined") {
+  const old = Object.assign({}, SFX);
+  SFX.whistle = () => { SOM.trill(2650, 0.22, 0.09); SOM.trill(2650, 0.5, 0.09, 0.3); };
+  SFX.goal = () => { SOM.noise(0.12, 900, 0.25, 0, 1.5, "lowpass"); SOM.noise(2.4, 700, 0.22, 0.05, 0.6); SOM.noise(2.2, 1600, 0.08, 0.15, 0.8); if (old.goal) old.goal(); };
+  SFX.bad = () => { SOM.noise(1.1, 520, 0.16, 0, 1.2, "bandpass", 260); if (old.bad) old.bad(); };
+  SFX.dice = () => { for (let k = 0; k < 7; k++) SOM.noise(0.045, 2200 + Math.random() * 1800, 0.22, k * 0.065 + Math.random() * 0.02, 3); };
+  SFX.cash = () => { SOM.noise(0.06, 5200, 0.12, 0, 4); if (old.cash) old.cash(); };
+  SFX.card = () => { SOM.noise(0.12, 3000, 0.1, 0, 0.8, "highpass", 6000); };
+  SFX.turn = () => { SOM.trill(2650, 0.16, 0.06); if (old.turn) setTimeout(old.turn, 120); };
+  if (old.win) SFX.win = () => { SOM.noise(3.2, 650, 0.2, 0, 0.5); SOM.trill(2650, 0.25, 0.08, 0.1); SOM.trill(2650, 0.25, 0.08, 0.45); SOM.trill(2650, 0.8, 0.08, 0.8); old.win(); };
+}
 /* ---------- vibração no celular (segue o botão de som) e vinheta de campeão ---------- */
 function buzz(p) { try { if (!UI.mute && navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
 (function () {
@@ -552,3 +606,9 @@ function tarja(txt, sub) {
 (function () { if (typeof SFX === "undefined" || typeof SFX.turn !== "function") return; const f = SFX.turn; SFX.turn = function () { tarja("Sua vez!", "o jogo está esperando você"); return f.apply(this, arguments); }; })();
 const PHW = { last: null };
 setInterval(() => { if (typeof S === "undefined" || !S) { PHW.last = null; return; } if (PHW.last === "lobby" && S.phase !== "lobby" && S.phase !== "final") tarja("Bola rolando!", "a partida começou"); PHW.last = S.phase; }, 300);
+
+/* ---------- dicas na sala de espera ---------- */
+const DICAS = ["Legado é dinheiro + fama + títulos + idolatria. Dá pra vencer pobre e ídolo.", "Na bifurcação, o caminho mais curto quase sempre paga menos.", "Pênalti: quem bate escolhe o canto em segredo, o goleiro escolhe o pulo.", "A proposta da Arábia rende muito dinheiro e quase nenhuma idolatria."];
+function dicaTxt() { return DICAS[Math.floor(Date.now() / 7000) % DICAS.length]; }
+function dicaBox() { return `<div class="dica" aria-live="polite"><span class="ld"><i></i><i></i><i></i></span><b>Enquanto a galera chega</b><span class="tx">${dicaTxt()}</span></div>`; }
+setInterval(() => { const t = document.querySelector(".dica .tx"); if (t && t.textContent !== dicaTxt()) { t.textContent = dicaTxt(); t.classList.remove("in"); void t.offsetWidth; t.classList.add("in"); } }, 1000);

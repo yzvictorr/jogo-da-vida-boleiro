@@ -383,5 +383,78 @@ label.f{font-size:11.5px!important;font-weight:800;letter-spacing:.12em;text-tra
 .tarja span{font:800 12px/1.2 var(--num);letter-spacing:.18em;text-transform:uppercase;opacity:.8}
 .tarja.out{animation:tarjaOut .4s both}
 @keyframes tarjaIn{from{transform:translateX(-105%)}}@keyframes tarjaOut{to{transform:translateX(-105%)}}
+/* ícones desenhados */
+svg.ico{width:1.2em;height:1.2em;vertical-align:-.22em;flex:none;color:var(--acc);stroke-width:1.9}
+.ft>i svg.ico,.pi svg.ico,[class*="feat"] i svg.ico{width:28px;height:28px}
+.btn svg.ico{color:currentColor}
+/* layout editorial: o primeiro destaque é maior, quebra a grade */
+@media (min-width:821px){
+ .feats>div:first-child{grid-column:span 2;grid-row:span 2;align-content:end;font-size:40px;padding:22px;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 22%,var(--surface)),var(--surface) 70%)}
+ .feats>div:first-child b{font-size:1.25rem}
+ .feat4{grid-template-columns:1.6fr 1fr 1fr}
+ .feat4>.ft:first-child{grid-row:span 2;align-content:end;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,var(--surface)),var(--surface) 70%)}
+ .feat4>.ft:first-child b{font-size:1.35rem}
+ .feat4>.ft:first-child i svg.ico{width:44px;height:44px}
+ .feat4>.ft:nth-child(4){grid-column:span 2}
+ .wins{grid-template-columns:1.4fr 1fr 1fr 1fr}
+ .sec h2{max-width:22ch}
+}
+@media (min-width:821px){
+ .feats>div:first-child{grid-template-columns:1fr;gap:8px}
+ .feats>div:first-child>svg{width:52px;height:52px}
+ .feats>div:first-child span{font-size:1rem;max-width:36ch}
+}
+/* dica na sala de espera */
+.dica{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:10px 0 4px;padding:12px 16px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 7%,transparent);font-size:.92rem}
+.dica>b{font-family:"Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;color:var(--acc)}
+.dica .tx{flex:1 1 240px;opacity:.92}
+.dica .tx.in{animation:dicain .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes dicain{from{opacity:0;transform:translateY(6px)}to{opacity:.92;transform:none}}
+.dica .ld{display:inline-flex;gap:4px}
+.dica .ld i{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:ldp 1.2s infinite}
+.dica .ld i:nth-child(2){animation-delay:.15s}.dica .ld i:nth-child(3){animation-delay:.3s}
+@keyframes ldp{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.dica .ld i,.dica .tx.in{animation:none}}
 
 :root{--acc:#ff8a3d;--acc2:#2ec4b6;--tick:"JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ JOGO DA VIDA DO BOLEIRO ★ DA PENEIRA À APOSENTADORIA ★ GIRE A ROLETA ★ ESCOLHA A CARREIRA ★ ";--wm:"BOLEIRO"}
+
+/* ===== tabuleiro 3D ===== */
+.camrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.stage3d{--tilt:46deg;position:relative;perspective:1500px;perspective-origin:50% 0%;overflow:hidden;border-radius:12px;margin:0 -4px;padding:6% 0 2%;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.06),transparent 60%),linear-gradient(180deg,#0b1a2a,#070d16)}
+.stage3d.tr{--tilt:30deg;padding:4% 0 0}
+.boardbox.b3d{max-width:none!important;width:100%!important;margin:0!important;transform-style:preserve-3d}
+.plane{position:relative;transform-style:preserve-3d;transform-origin:50% 50%;
+  width:calc(var(--z,1) * 100%);transform:rotateX(var(--tilt)) translate(var(--dx,0%),var(--dy,0%));transition:transform .9s cubic-bezier(.25,.8,.25,1),width .9s cubic-bezier(.25,.8,.25,1)}
+.stage3d>.boardbox.b3d{overflow:visible}
+.stage3d .plane{margin-top:-9%;margin-bottom:-6%}
+.stage3d.tr .plane{margin-top:-4%;margin-bottom:-10%}
+.plane .bsvg{filter:drop-shadow(0 30px 24px rgba(0,0,0,.55))}
+.sq .sh{fill:color-mix(in srgb,var(--c) 40%,#000)!important}
+.sq .tl{fill:color-mix(in srgb,var(--c) 38%,#101a2c)!important}
+.sq .ti{filter:drop-shadow(0 .3px .2px rgba(0,0,0,.6))}
+/* peças em pé (cenário e peões) */
+.props{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d}
+.prop{position:absolute;width:6.6%;aspect-ratio:1;transform:translate(-50%,-92%) rotateX(calc(-1 * var(--tilt)));transform-origin:50% 92%}
+.stage3d.tr .prop{width:11%}
+.prop svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+.plane .toks{position:absolute;inset:0;transform-style:preserve-3d}
+.plane .tok{transform:rotateX(calc(-1 * var(--tilt)));transform-origin:50% 100%;animation:none!important;filter:none;transition:left .26s cubic-bezier(.3,.8,.4,1),top .26s cubic-bezier(.3,.8,.4,1)}
+.plane .tok::after{content:"";position:absolute;left:12%;right:12%;bottom:-10%;height:28%;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(2px);transform:rotateX(var(--tilt));z-index:-1}
+.plane .tok .tk{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+.plane .tok.turn .tk{animation:tbob 1s ease-in-out infinite}
+.plane .tok.hop .tk{animation:thop .3s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes tbob{50%{transform:translateY(-14%)}}
+@keyframes thop{0%,100%{transform:translateY(0) scaleY(.92)}45%{transform:translateY(-70%) scaleY(1.04)}}
+.boardbox.b3d .tok{width:34px;height:34px;margin:-30px 0 0 -17px}
+.boardbox.b3d.tr .tok{width:28px;height:28px;margin:-25px 0 0 -14px}
+.boardcard:has(.stage3d)::after{display:none!important}
+.boardcard:has(.stage3d){overflow:visible}
+/* legenda com ícones desenhados */
+.legend i svg.ico{width:15px;height:15px;color:#fff}
+svg.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+/* roleta com volume */
+.wbox{perspective:800px}
+.wheel{border-radius:50%;box-shadow:0 10px 0 #8a6410,0 22px 30px rgba(0,0,0,.55)}
+.wbox .wheel{transform-style:preserve-3d}
+.wbox:has(.wheel){transform:rotateX(18deg)}
