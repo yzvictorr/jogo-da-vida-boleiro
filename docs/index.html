@@ -1858,7 +1858,7 @@ function kitPicker(cur, name) {
   const S = (club, pat, c1, c2, c3, o) => { let r = AVKITS.find(x => x[4] === club); if (!r) { r = [pat, c1, c2, c3 || "", club, {}]; AVKITS.push(r); } r[0] = pat; r[1] = c1; r[2] = c2; r[3] = c3 || ""; r[5] = o || {}; };
   // Brasil
   S("Flamengo", "h", "#d0101b", "#141414", "", { n: 4, sh: "#141414", co: "#141414", cf: "#d0101b", id: 614 });
-  S("Corinthians", "pn", "#151515", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", id: 199, gola: "c" });
+  S("Corinthians", "pn", "#151515", "#ffffff", "", { co: "#ffffff", cf: "#151515", id: 199, gola: "v" });
   S("Palmeiras", "p", "#0b6b3a", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", id: 1023, gola: "v" });
   S("São Paulo", "b", "#ffffff", "#e30613", "#151515", { co: "#e30613", cf: "#e30613", id: 585, gola: "c" });
   S("Santos", "p", "#ffffff", "#151515", "", { co: "#151515", cf: "#151515", id: 221, gola: "p" });
@@ -1893,8 +1893,8 @@ function kitPicker(cur, name) {
   S("Benfica", "p", "#e30613", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", id: 294, gola: "p", eu: 1 });
   S("Porto", "v", "#ffffff", "#1d4fa8", "", { n: 7, co: "#1d4fa8", cf: "#1d4fa8", id: 720, gola: "c", eu: 1 });
   // novos da Série A 2026 (entram no fim para não mudar a camisa de quem já escolheu)
-  S("Bragantino", "p", "#ffffff", "#d0101b", "", { co: "#d0101b", cf: "#d0101b", hb: "#d0101b", id: 8793, gola: "c" });
-  S("Coritiba", "h", "#ffffff", "#0b6b3a", "", { n: 3, co: "#0b6b3a", cf: "#0b6b3a", id: 776, gola: "c" });
+  S("Bragantino", "p", "#ffffff", "#d0101b", "", { co: "#0c1f4a", cf: "#d0101b", sd: "#d0101b", id: 8793, gola: "v" });
+  S("Coritiba", "b", "#ffffff", "#0b6b3a", "", { co: "#0b6b3a", cf: "#0b6b3a", id: 776, gola: "c" });
   S("Mirassol", "p", "#f7d117", "#0b6b3a", "", { co: "#0b6b3a", cf: "#0b6b3a", id: 3876, gola: "p" });
   S("Remo", "p", "#12234d", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", tn: 1, id: 10997, gola: "p" });
   S("Chapecoense", "v", "#0b6b3a", "#ffffff", "", { n: 7, co: "#0b6b3a", cf: "#c98a2b", id: 17776, gola: "v" });
@@ -1949,15 +1949,34 @@ function kitSVG(k, txt, opt) {
     const nm = String(opt.name || "").toUpperCase().replace(/[<&]/g, "").slice(0, 12);
     t = `${nm ? `<text x="50" y="29" text-anchor="middle" font-family="Archivo, Inter, sans-serif" font-weight="800" font-size="${nm.length > 8 ? 6 : 7.2}" letter-spacing=".5" fill="${tc}" stroke="${ts}" stroke-width="${busy ? 2 : 1.2}" paint-order="stroke">${nm}</text>` : ""}<text x="50" y="69" text-anchor="middle" font-family="'Archivo Black', Archivo, Inter, sans-serif" font-weight="900" font-size="${s.length > 1 ? 30 : 34}" fill="${tc}" stroke="${ts}" stroke-width="${tsw + .6}" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
   } else if (s) t = `<text x="50" y="${gola === "v" ? 57 : 55}" text-anchor="middle" font-family="'Archivo Black', Archivo, Inter, sans-serif" font-weight="900" font-style="italic" font-size="${s.length > 1 ? 23 : 26}" fill="${tc}" stroke="${ts}" stroke-width="${tsw}" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
-  return `<svg class="kit kit4" viewBox="2 2 96 96" aria-hidden="true"><defs><clipPath id="${id}"><path d="${BODY}"/></clipPath><clipPath id="${id}s"><path d="${SLL} ${SLR}"/></clipPath><clipPath id="${id}a"><path d="${BODY} ${SLL} ${SLR}"/></clipPath></defs>
-  <path d="M37 10 L26 13.4 L15.5 18.6 L6.6 33.4 L19.4 40.4 L24.6 35 L25 91 Q50 94.2 75 91 L75.4 35 L80.6 40.4 L93.4 33.4 L84.5 18.6 L74 13.4 L63 10 Q50 7 37 10 Z" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-linejoin="round"/>
+  const g = `${id}g`, LT = kitLum(c1) > .6;
+  // tecido: luz no peito, laterais e barra mais escuras, dobras suaves, costuras e pesponto na barra
+  const fabric = `<g clip-path="url(#${id}a)">
+    <rect x="0" y="0" width="100" height="100" fill="url(#${g}x)"/><rect x="0" y="0" width="100" height="100" fill="url(#${g}y)"/><ellipse cx="44" cy="34" rx="18" ry="16" fill="url(#${g}r)"/>
+    <rect x="0" y="0" width="100" height="100" fill="url(#${g}t)"/>
+    <path d="M25 38 Q33 46 31 60" stroke="#000" stroke-opacity="${LT ? .05 : .09}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M75 38 Q67 47 70 62" stroke="#000" stroke-opacity="${LT ? .05 : .08}" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+    <path d="M36 78 Q46 72 58 80 Q64 84 70 82" stroke="#000" stroke-opacity="${LT ? .035 : .06}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M30 66 Q38 62 44 70" stroke="#000" stroke-opacity="${LT ? .03 : .05}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M28 30 Q40 26 46 40" stroke="#fff" stroke-opacity="${LT ? .22 : .06}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M54 70 Q62 66 66 74" stroke="#fff" stroke-opacity="${LT ? .18 : .05}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M6.6 33.4 L19.4 40.4 L24.6 35 L26 13.4 L15.5 18.6 Z" fill="url(#${g}sl)"/><path d="M93.4 33.4 L80.6 40.4 L75.4 35 L74 13.4 L84.5 18.6 Z" fill="url(#${g}sr)"/>
+    <path d="M25.5 87.6 Q50 90.8 74.5 87.6" stroke="#000" stroke-opacity=".28" stroke-width=".45" stroke-dasharray="1.1 .9" fill="none"/>
+    <path d="M9.4 31.4 L21.4 38" stroke="#000" stroke-opacity=".25" stroke-width=".4" stroke-dasharray="1 .8" fill="none"/><path d="M90.6 31.4 L78.6 38" stroke="#000" stroke-opacity=".25" stroke-width=".4" stroke-dasharray="1 .8" fill="none"/>
+  </g>`;
+  const defs = `<linearGradient id="${g}x" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset=".26" stop-color="#000" stop-opacity=".04"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset=".72" stop-color="#000" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+    <linearGradient id="${g}y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
+    <radialGradient id="${g}r"><stop offset="0" stop-color="#fff" stop-opacity="${LT ? .1 : .16}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${g}sl" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+    <linearGradient id="${g}sr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+    <pattern id="${g}t" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".28" fill="${LT ? "#000" : "#fff"}" opacity="${LT ? .05 : .06}"/></pattern>`;
+  return `<svg class="kit kit4" viewBox="2 2 96 96" aria-hidden="true"><defs><clipPath id="${id}"><path d="${BODY}"/></clipPath><clipPath id="${id}s"><path d="${SLL} ${SLR}"/></clipPath><clipPath id="${id}a"><path d="${BODY} ${SLL} ${SLR}"/></clipPath>${defs}</defs>
+  <ellipse cx="50" cy="93.2" rx="27" ry="2.3" fill="#000" opacity=".22"/>
+  <path d="M37 10 L26 13.4 L15.5 18.6 L6.6 33.4 L19.4 40.4 L24.6 35 L25 91 Q50 94.2 75 91 L75.4 35 L80.6 40.4 L93.4 33.4 L84.5 18.6 L74 13.4 L63 10 Q50 7 37 10 Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round"/>
   <path d="${SLL} ${SLR}" fill="${slc}"/>${slPat}
   <path d="${BODY}" fill="${c1}"/><g clip-path="url(#${id})">${d}</g>${yoke}
-  <path d="${CUFF}" fill="${cfC}"/>
-  <g clip-path="url(#${id}a)" fill="#000"><path d="M24 14 L24 92 L31 92 Q28 60 30 36 Z" opacity=".1"/><path d="M76 14 L76 92 L70 92 Q73 60 71 36 Z" opacity=".07"/><path d="M25 14 Q50 20 75 14 L75 18 Q50 23 25 18 Z" opacity=".05"/><path d="M19.4 40.4 L24.6 35 L24.6 40 Z M80.6 40.4 L75.4 35 L75.4 40 Z" opacity=".18"/></g>
-  <path d="M24.6 35 L26 13.4 M75.4 35 L74 13.4" stroke="${INK}" stroke-width=".5" opacity=".55" fill="none"/>
-  ${col}${stars}${crest}${t}
-  <path d="M37 10 L26 13.4 L15.5 18.6 L6.6 33.4 L19.4 40.4 L24.6 35 L25 91 Q50 94.2 75 91 L75.4 35 L80.6 40.4 L93.4 33.4 L84.5 18.6 L74 13.4 L63 10" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  <path d="${CUFF}" fill="${cfC}"/><path d="M7.6 32.6 L20.2 39.5 M92.4 32.6 L79.8 39.5" stroke="#000" stroke-opacity=".22" stroke-width=".35" fill="none"/>
+  ${fabric}
+  <path d="M24.6 35 L26 13.4 M75.4 35 L74 13.4" stroke="${INK}" stroke-width=".55" opacity=".6" fill="none"/>
+  ${col}${gola !== "b" ? `<path d="M38.6 10.2 Q50 12.6 61.4 10.2" stroke="#000" stroke-opacity=".25" stroke-width=".35" fill="none"/>` : ""}${stars}${crest}${t}
+  <path d="M37 10 L26 13.4 L15.5 18.6 L6.6 33.4 L19.4 40.4 L24.6 35 L25 91 Q50 94.2 75 91 L75.4 35 L80.6 40.4 L93.4 33.4 L84.5 18.6 L74 13.4 L63 10" fill="none" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/></svg>`;
 }
 function kitIdx(av, name) { const m = /^k(\d+)/.exec(av || ""); if (m && AVKITS[+m[1]]) return +m[1]; let h = 0; for (const c of String(name || av || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % AVKITS.length; }
 function kitNum(av) { const m = /\.(\d{1,2})$/.exec(av || ""); return m ? Math.max(1, Math.min(99, +m[1])) : 0; }
