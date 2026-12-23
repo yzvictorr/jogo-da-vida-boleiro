@@ -90,6 +90,135 @@ function kitPicker(cur, name) {
   const all = AVKITS.map((_, i) => i);
   return `<div class="kitg"><span class="kitl">🇧🇷 Brasil</span><div class="kits">${all.slice(0, AVKITS_BR).map(b).join("")}</div><span class="kitl">🇪🇺 Europa</span><div class="kits">${all.slice(AVKITS_BR).map(b).join("")}</div>${k >= 0 ? `<span class="kitsel">Você vai jogar com a camisa do <b>${AVKITS[k][4]}</b></span>` : ""}</div>`;
 }
+/* ==== KIT3: camisas v2 ==== */
+/* ---------- camisas v4: ilustração chapada (traço fino, gola e punho de outra cor, escudo do clube no peito, número no lugar do patrocínio) ---------- */
+// modelos clássicos de cada clube; o desenho é o mesmo para todos os jogos
+(function () {
+  const S = (club, pat, c1, c2, c3, o) => { let r = AVKITS.find(x => x[4] === club); if (!r) { r = [pat, c1, c2, c3 || "", club, {}]; AVKITS.push(r); } r[0] = pat; r[1] = c1; r[2] = c2; r[3] = c3 || ""; r[5] = o || {}; };
+  // Brasil
+  S("Flamengo", "h", "#d0101b", "#141414", "", { n: 4, sh: "#141414", co: "#141414", cf: "#d0101b", id: 614 });
+  S("Corinthians", "pn", "#151515", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", id: 199, gola: "c" });
+  S("Palmeiras", "p", "#0b6b3a", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", id: 1023, gola: "v" });
+  S("São Paulo", "b", "#ffffff", "#e30613", "#151515", { co: "#e30613", cf: "#e30613", id: 585, gola: "c" });
+  S("Santos", "p", "#ffffff", "#151515", "", { co: "#151515", cf: "#151515", id: 221, gola: "p" });
+  S("Vasco", "s", "#151515", "#ffffff", "", { co: "#ffffff", cf: "#151515", id: 978, gola: "c" });
+  S("Fluminense", "t", "#7a1430", "#0b6b3a", "#ffffff", { n: 9, co: "#ffffff", cf: "#ffffff", id: 2462, gola: "v" });
+  S("Botafogo", "v", "#151515", "#ffffff", "", { n: 9, sl: "#151515", co: "#151515", cf: "#ffffff", st: 1, id: 537, gola: "c" });
+  S("Grêmio", "t", "#3aa0dd", "#151515", "#ffffff", { n: 9, sl: "#151515", co: "#3aa0dd", cf: "#3aa0dd", id: 210, gola: "c" });
+  S("Internacional", "p", "#d71920", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", sd: "#ffffff", id: 6600, gola: "c" });
+  S("Atlético-MG", "v", "#ffffff", "#151515", "", { n: 9, co: "#151515", cf: "#151515", id: 330, gola: "c" });
+  S("Cruzeiro", "p", "#1546c2", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", st: 5, id: 609, gola: "c" });
+  S("Bahia", "sr", "#ffffff", "#e30613", "#1747a6", { co: "#14707a", cf: "#14707a", id: 10010, gola: "c" });
+  S("Fortaleza", "h3", "#d0101b", "#1b3f94", "#ffffff", { n: 3, co: "#1b3f94", cf: "#1b3f94", id: 10870, gola: "c" });
+  S("Sport", "h", "#d71920", "#151515", "", { n: 6, co: "#f2c400", cf: "#151515", id: 8718, gola: "v" });
+  S("Athletico-PR", "v", "#d0101b", "#151515", "", { n: 11, co: "#151515", cf: "#151515", id: 679, gola: "c" });
+  S("Ceará", "v", "#151515", "#ffffff", "", { n: 13, co: "#ffffff", cf: "#151515", id: 2029, gola: "c" });
+  S("Vitória", "h", "#d0101b", "#151515", "", { n: 2, co: "#151515", cf: "#151515", id: 2125, gola: "v" });
+  // Europa
+  S("Real Madrid", "p", "#ffffff", "#e8c400", "", { co: "#1d3c8f", cf: "#e8c400", sd: "#e8c400", id: 418, gola: "p", eu: 1 });
+  S("Barcelona", "v", "#a50044", "#004d98", "", { n: 7, co: "#f2c400", cf: "#004d98", id: 131, gola: "c", eu: 1 });
+  S("Manchester City", "p", "#6cabdd", "#ffffff", "", { co: "#1c2c5b", cf: "#1c2c5b", id: 281, gola: "c", eu: 1 });
+  S("Liverpool", "p", "#c8102e", "#ffffff", "", { co: "#c8102e", cf: "#f2c400", tn: 1, id: 31, gola: "c", eu: 1 });
+  S("Manchester United", "p", "#da291c", "#151515", "", { co: "#151515", cf: "#ffffff", sh: "#151515", id: 985, gola: "p", eu: 1 });
+  S("Arsenal", "m", "#ef0107", "#ffffff", "", { co: "#ffffff", cf: "#ef0107", id: 11, gola: "c", eu: 1 });
+  S("Chelsea", "p", "#034694", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", id: 631, gola: "v", eu: 1 });
+  S("Bayern", "pn", "#dc052d", "#ffffff", "", { co: "#0066b2", cf: "#0066b2", id: 27, gola: "c", eu: 1 });
+  S("PSG", "c", "#0a1d4a", "#d0101b", "#ffffff", { co: "#d0101b", cf: "#0a1d4a", id: 583, gola: "c", eu: 1 });
+  S("Juventus", "v", "#ffffff", "#151515", "", { n: 9, co: "#c9a227", cf: "#151515", id: 506, gola: "v", eu: 1 });
+  S("Milan", "v", "#d0101b", "#151515", "", { n: 7, co: "#151515", cf: "#151515", id: 5, gola: "c", eu: 1 });
+  S("Inter de Milão", "v", "#0a4aa6", "#151515", "", { n: 7, co: "#151515", cf: "#0a4aa6", id: 46, gola: "v", eu: 1 });
+  S("Borussia Dortmund", "p", "#fde100", "#151515", "", { co: "#151515", cf: "#151515", sh: "#151515", id: 16, gola: "v", eu: 1 });
+  S("Atlético de Madrid", "v", "#d0101b", "#ffffff", "", { n: 7, sl: "#d0101b", co: "#1d3c8f", cf: "#1d3c8f", id: 13, gola: "c", eu: 1 });
+  S("Benfica", "p", "#e30613", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", id: 294, gola: "p", eu: 1 });
+  S("Porto", "v", "#ffffff", "#1d4fa8", "", { n: 7, co: "#1d4fa8", cf: "#1d4fa8", id: 720, gola: "c", eu: 1 });
+  // novos da Série A 2026 (entram no fim para não mudar a camisa de quem já escolheu)
+  S("Bragantino", "p", "#ffffff", "#d0101b", "", { co: "#d0101b", cf: "#d0101b", hb: "#d0101b", id: 8793, gola: "c" });
+  S("Coritiba", "h", "#ffffff", "#0b6b3a", "", { n: 3, co: "#0b6b3a", cf: "#0b6b3a", id: 776, gola: "c" });
+  S("Mirassol", "p", "#f7d117", "#0b6b3a", "", { co: "#0b6b3a", cf: "#0b6b3a", id: 3876, gola: "p" });
+  S("Remo", "p", "#12234d", "#ffffff", "", { co: "#ffffff", cf: "#ffffff", tn: 1, id: 10997, gola: "p" });
+  S("Chapecoense", "v", "#0b6b3a", "#ffffff", "", { n: 7, co: "#0b6b3a", cf: "#c98a2b", id: 17776, gola: "v" });
+})();
+const KIT_ORDER = (() => { const br = [], eu = []; AVKITS.forEach((k, i) => ((k[5] || {}).eu ? eu : br).push(i)); return [br, eu]; })();
+function kitLum(h) { h = String(h || "#000").replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); const n = parseInt(h, 16); return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; }
+function kitDark(h, f) { h = String(h || "#000").replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); const n = parseInt(h, 16), m = x => Math.max(0, Math.min(255, Math.round(x * f))); return `rgb(${m(n >> 16 & 255)},${m(n >> 8 & 255)},${m(n & 255)})`; }
+function kitSVG(k, txt, opt) {
+  opt = opt || {}; if (typeof k === "string") k = kitIdx(k);
+  const K = Array.isArray(k) ? k : (AVKITS[k] || AVKITS[0]), [pat, c1, c2, c3x, club, o0] = K, o = o0 || {}, c3 = c3x || c2;
+  const id = "k4" + (kitSVG.n = (kitSVG.n || 0) + 1), back = !!opt.back, gola = back ? "b" : (o.gola || "c"), coC = o.co || c2, cfC = o.cf || coC;
+  const INK = "#232129";
+  // corte da ilustração: ombro largo, manga curta inclinada, corpo reto com a barra levemente curva
+  const BODY = "M37 10 L26 13.4 L24.6 35 L25 91 Q50 94.2 75 91 L75.4 35 L74 13.4 L63 10 Q50 13 37 10 Z";
+  const SLL = "M26 13.4 L15.5 18.6 L6.6 33.4 L19.4 40.4 L24.6 35 Z", SLR = "M74 13.4 L84.5 18.6 L93.4 33.4 L80.6 40.4 L75.4 35 Z";
+  const CUFF = "M6.6 33.4 L19.4 40.4 L20.9 38.8 L8.3 31.9 Z M93.4 33.4 L80.6 40.4 L79.1 38.8 L91.7 31.9 Z";
+  const X0 = 24, W = 52;
+  let d = "";
+  const n = o.n || 5, sw = W / n;
+  if (pat === "v" || pat === "vt") for (let i = 0; i < n; i++) if (i % 2 === 1) { const w = pat === "vt" ? sw * 0.38 : sw; d += `<rect x="${(X0 + i * sw + (pat === "vt" ? (sw - w) / 2 : 0)).toFixed(2)}" y="0" width="${w.toFixed(2)}" height="100" fill="${c3x && i % 4 === 3 ? c3 : c2}"/>`; }
+  if (pat === "pn") for (let x = X0 + 2.2; x < X0 + W; x += 4.4) d += `<rect x="${x.toFixed(2)}" y="0" width=".8" height="100" fill="${c2}"/>`;
+  if (pat === "t") { const tw = W / n; for (let i = 0; i < n; i++) { d += `<rect x="${(X0 + i * tw).toFixed(2)}" y="0" width="${(tw + .05).toFixed(2)}" height="100" fill="${i % 2 ? c2 : c1}"/>`; if (i) d += `<rect x="${(X0 + i * tw - .55).toFixed(2)}" y="0" width="1.1" height="100" fill="${c3}"/>`; } }
+  if (pat === "h") { const hh = 80 / (n * 2 - 1); for (let i = 0; i < n * 2 - 1; i++) if (i % 2 === 1) d += `<rect x="0" y="${(13 + i * hh).toFixed(2)}" width="100" height="${(hh + .05).toFixed(2)}" fill="${c3x && i % 4 === 3 ? c3 : c2}"/>`; }
+  if (pat === "h3") { const cs = [c1, c3, c2], hh = 80 / (n * 3); for (let i = 0; i < n * 3; i++) d += `<rect x="0" y="${(13 + i * hh).toFixed(2)}" width="100" height="${(hh + .05).toFixed(2)}" fill="${cs[i % 3]}"/>`; }
+  if (pat === "s") d = `<path d="${back ? "M76 13 L62 9 L22 95 L38 95 Z" : "M24 19 L36 9 L78 92 L62 92 Z"}" fill="${c2}"/>`;
+  if (pat === "sr") d = `<path d="${back ? "M22 30 L30 22 L80 92 L70 96 Z" : "M78 26 L70 18 L22 86 L28 94 Z"}" fill="${c3}"/><path d="${back ? "M22 37 L22 30 L70 96 L62 96 Z" : "M78 33 L78 26 L28 94 L35 94 Z"}" fill="#ffffff"/><path d="${back ? "M22 44 L22 37 L62 96 L54 96 Z" : "M78 40 L78 33 L35 94 L42 94 Z"}" fill="${c2}"/>`;
+  if (pat === "c") d = `<rect x="41" y="0" width="18" height="100" fill="${c2}"/>${c3x ? `<rect x="38.6" y="0" width="2.4" height="100" fill="${c3}"/><rect x="59" y="0" width="2.4" height="100" fill="${c3}"/>` : ""}`;
+  if (pat === "b") d = c3x ? `<rect x="0" y="40" width="100" height="6" fill="${c2}"/><rect x="0" y="46" width="100" height="3" fill="${c1}"/><rect x="0" y="49" width="100" height="6" fill="${c3}"/>` : `<rect x="0" y="40" width="100" height="14" fill="${c2}"/>`;
+  if (pat === "x2") d = `<rect x="0" y="12" width="100" height="15" fill="${c2}"/><rect x="0" y="52" width="100" height="15" fill="${c2}"/>`;
+  if (o.tn) for (let x = X0 + 3; x < X0 + W; x += 6) d += `<rect x="${x.toFixed(1)}" y="0" width="2.6" height="100" fill="#000" opacity=".07"/>`;
+  if (o.hb) d += `<path d="M25 84 Q50 87 75 84 L75 96 L25 96 Z" fill="${o.hb}"/>`;
+  if (o.sd) d += `<path d="M24.6 35 L25 91 L28 91.4 L27.8 35 Z M75.4 35 L75 91 L72 91.4 L72.2 35 Z" fill="${o.sd}"/>`;
+  const slc = o.sl || (pat === "m" ? c2 : c1);
+  const slPat = ["h", "v", "vt", "t", "h3", "pn"].includes(pat) && !o.sl ? `<g clip-path="url(#${id}s)">${d}</g>` : "";
+  const yoke = o.sh ? `<path d="M37 10 L26 13.4 L25.4 22 Q50 19.6 74.6 22 L74 13.4 L63 10 Q50 13 37 10 Z" fill="${o.sh}"/><path d="${SLL} ${SLR}" fill="${o.sh}"/>` : "";
+  // gola: careca (c), em V (v), polo (p) ou vista de costas (b)
+  const inner = kitDark(c1, kitLum(c1) > .6 ? .82 : .62);
+  let col;
+  if (gola === "b") col = `<path d="M37 10 Q50 12.4 63 10 L61.6 8.2 Q50 10.4 38.4 8.2 Z" fill="${coC}" stroke="${INK}" stroke-width=".7"/>`;
+  else if (gola === "v") col = `<path d="M37 10 Q50 7 63 10 L50 22.5 Z" fill="${inner}"/><path d="M37 10 L50 22.5 L63 10 L60 9.6 L50 19 L40 9.6 Z" fill="${coC}" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>`;
+  else if (gola === "p") col = `<path d="M37 10 Q50 7 63 10 Q50 15 37 10 Z" fill="${inner}"/><path d="M47.6 13 h4.8 v8 h-4.8 z" fill="${coC}" stroke="${INK}" stroke-width=".6"/><circle cx="50" cy="16" r=".7" fill="${c1}"/><circle cx="50" cy="19" r=".7" fill="${c1}"/><path d="M37 10 L46 17 L50 13.6 L40.6 7.2 Z M63 10 L54 17 L50 13.6 L59.4 7.2 Z" fill="${coC}" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>`;
+  else col = `<path d="M37 10 Q50 7 63 10 Q50 15.6 37 10 Z" fill="${inner}"/><path d="M37 10 Q50 15.6 63 10 L61 9.4 Q50 13.6 39 9.4 Z" fill="${coC}" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>`;
+  const stars = !back && o.st ? Array.from({ length: o.st }, (_, i) => { const x = o.st > 1 ? 57 + (i - 2) * 2.6 : 62.5, y = o.st > 1 ? 20.5 - (2 - Math.abs(i - 2)) * 0.6 : 19.8; return `<path transform="translate(${x} ${y}) scale(.36)" d="M0 -4l1.2 2.5 2.7.4-2 1.9.5 2.7L0 2.2-2.4 3.5l.5-2.7-2-1.9 2.7-.4z" fill="${kitLum(c1) > .6 ? "#e2b007" : "#ffffff"}"/>`; }).join("") : "";
+  // escudo: desenho simples por baixo e o escudo de verdade por cima (se a imagem não carregar, fica o desenho)
+  const bd = o.bd || [coC, c1];
+  const crest = !back ? `<g transform="translate(58.6 ${o.st > 1 ? 22.6 : 22})"><path d="M0 0 h7.4 v4.2 q0 3.9 -3.7 5.8 q-3.7 -1.9 -3.7 -5.8 z" fill="${bd[0]}" stroke="${INK}" stroke-width=".6"/>${o.id && !opt.noimg ? `<image href="https://tmssl.akamaized.net/images/wappen/head/${o.id}.png" x="-.6" y="-.6" width="8.6" height="10.6" preserveAspectRatio="xMidYMid meet"/>` : ""}</g>` : "";
+  // número: no lugar do patrocínio (frente) ou grande nas costas, com nome em cima
+  const busy = !["p", "m"].includes(pat), mid = pat === "c" ? c2 : c1, lt = !busy && kitLum(mid) > 0.58, tc = lt ? "#18161c" : "#ffffff", ts = lt ? "rgba(255,255,255,.9)" : "#141217", tsw = busy ? 2.8 : 1.8;
+  const s = String(txt == null ? "" : txt).replace(/[<&]/g, "");
+  let t = "";
+  if (back) {
+    const nm = String(opt.name || "").toUpperCase().replace(/[<&]/g, "").slice(0, 12);
+    t = `${nm ? `<text x="50" y="29" text-anchor="middle" font-family="Archivo, Inter, sans-serif" font-weight="800" font-size="${nm.length > 8 ? 6 : 7.2}" letter-spacing=".5" fill="${tc}" stroke="${ts}" stroke-width="${busy ? 2 : 1.2}" paint-order="stroke">${nm}</text>` : ""}<text x="50" y="69" text-anchor="middle" font-family="'Archivo Black', Archivo, Inter, sans-serif" font-weight="900" font-size="${s.length > 1 ? 30 : 34}" fill="${tc}" stroke="${ts}" stroke-width="${tsw + .6}" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
+  } else if (s) t = `<text x="50" y="${gola === "v" ? 57 : 55}" text-anchor="middle" font-family="'Archivo Black', Archivo, Inter, sans-serif" font-weight="900" font-style="italic" font-size="${s.length > 1 ? 23 : 26}" fill="${tc}" stroke="${ts}" stroke-width="${tsw}" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
+  return `<svg class="kit kit4" viewBox="2 2 96 96" aria-hidden="true"><defs><clipPath id="${id}"><path d="${BODY}"/></clipPath><clipPath id="${id}s"><path d="${SLL} ${SLR}"/></clipPath><clipPath id="${id}a"><path d="${BODY} ${SLL} ${SLR}"/></clipPath></defs>
+  <path d="M37 10 L26 13.4 L15.5 18.6 L6.6 33.4 L19.4 40.4 L24.6 35 L25 91 Q50 94.2 75 91 L75.4 35 L80.6 40.4 L93.4 33.4 L84.5 18.6 L74 13.4 L63 10 Q50 7 37 10 Z" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="${SLL} ${SLR}" fill="${slc}"/>${slPat}
+  <path d="${BODY}" fill="${c1}"/><g clip-path="url(#${id})">${d}</g>${yoke}
+  <path d="${CUFF}" fill="${cfC}"/>
+  <g clip-path="url(#${id}a)" fill="#000"><path d="M24 14 L24 92 L31 92 Q28 60 30 36 Z" opacity=".1"/><path d="M76 14 L76 92 L70 92 Q73 60 71 36 Z" opacity=".07"/><path d="M25 14 Q50 20 75 14 L75 18 Q50 23 25 18 Z" opacity=".05"/><path d="M19.4 40.4 L24.6 35 L24.6 40 Z M80.6 40.4 L75.4 35 L75.4 40 Z" opacity=".18"/></g>
+  <path d="M24.6 35 L26 13.4 M75.4 35 L74 13.4" stroke="${INK}" stroke-width=".5" opacity=".55" fill="none"/>
+  ${col}${stars}${crest}${t}
+  <path d="M37 10 L26 13.4 L15.5 18.6 L6.6 33.4 L19.4 40.4 L24.6 35 L25 91 Q50 94.2 75 91 L75.4 35 L80.6 40.4 L93.4 33.4 L84.5 18.6 L74 13.4 L63 10" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+}
+function kitIdx(av, name) { const m = /^k(\d+)/.exec(av || ""); if (m && AVKITS[+m[1]]) return +m[1]; let h = 0; for (const c of String(name || av || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % AVKITS.length; }
+function kitNum(av) { const m = /\.(\d{1,2})$/.exec(av || ""); return m ? Math.max(1, Math.min(99, +m[1])) : 0; }
+function AV(p) { if (!p) return kitSVG(0, "?"); const n = kitNum(p.av); return kitSVG(kitIdx(p.av, p.name), n ? String(n) : kitIni(p.name)); }
+const KSHORT2 = Object.assign({}, typeof KSHORT !== "undefined" ? KSHORT : {}, { "Chapecoense": "Chape" });
+/* seletor de camisa: armário com a camisa de costas (nome e número) + abas Brasil e Europa */
+function kitPicker(cur, name) {
+  const has = /^k\d+/.test(cur || ""), k = has ? kitIdx(cur, name) : -1, num = kitNum(cur) || 10, kk = k >= 0 ? k : 0;
+  const tab = window.KIT_TAB != null ? window.KIT_TAB : (k >= 0 && (AVKITS[k][5] || {}).eu ? 1 : 0);
+  const v = (i, n) => `k${i}.${n}`;
+  const b = i => `<button type="button" class="${i === k ? "on" : ""}" data-a="av" data-k="${v(i, num)}" title="${AVKITS[i][4]}" aria-label="Camisa do ${AVKITS[i][4]}">${kitSVG(i, String(num))}<small>${KSHORT2[AVKITS[i][4]] || AVKITS[i][4]}</small></button>`;
+  const nm = String(name || "").trim();
+  return `<div class="kitg2" data-tab="${tab}">
+    <div class="kg-locker"><span class="kg-spot"></span><span class="kg-hook"></span><div class="kitbk" data-k="${kk}" data-n="${num}">${kitSVG(kk, String(num), { back: 1, name: nm || "SEU NOME" })}</div>
+      <div class="kg-num"><span>Número</span><button type="button" data-a="av" data-k="${v(kk, num > 1 ? num - 1 : 99)}" aria-label="Diminuir número">−</button><b>${num}</b><button type="button" data-a="av" data-k="${v(kk, num < 99 ? num + 1 : 1)}" aria-label="Aumentar número">+</button></div></div>
+    <div class="kg-pick"><div class="kg-tabs"><button type="button" class="t0" onclick="window.KIT_TAB=0;this.closest('.kitg2').dataset.tab=0">🇧🇷 Brasil</button><button type="button" class="t1" onclick="window.KIT_TAB=1;this.closest('.kitg2').dataset.tab=1">🇪🇺 Europa</button></div>
+      <div class="kits kg0">${KIT_ORDER[0].map(b).join("")}</div><div class="kits kg1">${KIT_ORDER[1].map(b).join("")}</div>
+      ${k >= 0 ? `<span class="kitsel">Camisa do <b>${AVKITS[k][4]}</b> · número <b>${num}</b></span>` : `<span class="kitsel">Escolha a camisa que você vai usar.</span>`}</div></div>`;
+}
+if (!window.__kitNm) { window.__kitNm = 1; document.addEventListener("input", e => { if (!e.target || e.target.id !== "nm") return; const bk = document.querySelector(".kitbk"); if (bk) bk.innerHTML = kitSVG(+bk.dataset.k, bk.dataset.n, { back: 1, name: e.target.value.trim() || "SEU NOME" }); }); }
+
+/* ==== /KIT3 ==== */
 
 /* ---------- troca a tela sem derrubar o campo em que a pessoa está digitando ---------- */
 function setApp(html, root) {
@@ -404,7 +533,7 @@ setInterval(() => { if (S && S.g && S.g.step === "move") placeTokens(); }, 80);
 function gameView() {
   const G = S.g, mob = isMobile();
   const follow = (UI.cam || store("jv_cam") || "seguir") === "seguir";
-  const board = `<div class="card boardcard"><div class="camrow"><span class="small muted">Câmera</span><button class="btn sm ${follow ? "gold" : ""}" data-a="cam" data-k="seguir">Seguir o peão</button><button class="btn sm ${follow ? "" : "gold"}" data-a="cam" data-k="todo">Tabuleiro todo</button></div><div class="stage3d ${mob ? "tr" : ""}"><div class="boardbox b3d ${mob ? "tr" : ""}"><div class="plane">${boardSVG(false)}${sceneHTML(false)}</div></div></div><div class="legend">${["c", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `<span><i style="--c:${SQ[k].col}">${ico(SQ[k].i)}</i>${SQ[k].n}</span>`).join("")}</div></div>`;
+  const board = `<div class="card boardcard"><div class="camrow"><span class="small muted">Câmera</span><button class="btn sm ${follow ? "gold" : ""}" data-a="cam" data-k="seguir">Seguir o peão</button><button class="btn sm ${follow ? "" : "gold"}" data-a="cam" data-k="todo">Tabuleiro todo</button></div><div class="stage3d ${mob ? "tr" : ""}"><div class="boardbox b3d ${mob ? "tr" : ""}"><div class="plane">${boardSVG(false)}${sceneHTML(false)}</div></div></div><div class="legend">${["c", "a", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `<span><i style="--c:${SQ[k].col}">${ico(SQ[k].i)}</i>${SQ[k].n}</span>`).join("")}</div></div>`;
   const panel = actionPanel();
   const players = `<div class="pcards">${G.order.map(pid => playerCard(P2(pid))).join("")}</div>`;
   const host = isHost() ? `<div class="row"><button class="btn sm ghost" data-a="endgame">${UI.endAsk ? "Encerrar mesmo?" : "Encerrar partida"}</button></div>` : "";
@@ -442,6 +571,7 @@ function dlt(d) {
   if (d.skip) parts.push(`<span class="dn">🩹 perde a vez</span>`);
   if (d.skipPay) parts.push(`<span class="dn">sem o próximo salário</span>`);
   if (d.back) parts.push(`<span class="dn">⏪ volta ${d.back}</span>`);
+  if (d.fwd) parts.push(`<span class="up">⏩ avança ${d.fwd}</span>`);
   if (d.spons) parts.push(`<span class="up">💼 +${d.spons} por pagamento</span>`);
   if (d.saved) parts.push(`<span class="up">${KEEP[d.saved].ic} ${esc(KEEP[d.saved].n)} usada</span>`);
   return parts.length ? `<div class="dl">${tag(d.pid)}<div>${parts.join("")}</div></div>` : "";
@@ -534,7 +664,7 @@ function finalView() {
 function rulesModal() {
   return `<div class="modal" data-a="rulesclose"><div class="mbox rules" data-stop="1"><button class="btn sm ghost mx" data-a="rulesclose">${ic("x")}</button><span class="kick">Regras</span><h2>Jogo da Vida do Boleiro</h2>
     <p>Todo mundo começa com 12 anos na escolinha. Na sua vez, gire a roleta (1 a 10) e ande pelo tabuleiro. Cada casa é um momento da carreira. O tabuleiro tem 5 fases (base, profissional, consolidação, auge e fim de carreira), cada uma com pelo menos 20 casas e um cenário próprio.</p>
-    <h4>As casas</h4><p>${["c", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `${SQ[k].ic} <b>${SQ[k].n}</b>`).join(" · ")}. Passar por um 💰 já paga o salário da fase.</p>
+    <h4>As casas</h4><p>${["c", "a", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `${SQ[k].ic} <b>${SQ[k].n}</b>`).join(" · ")}. Passar por um 💰 já paga o salário da fase.</p>
     <h4>As 4 decisões</h4><p>Nas casas 🔀 você para e escolhe o caminho: faculdade ou foco total, clube do coração ou rival que paga mais, Europa cedo ou ficar no Brasil, Arábia ou elite até o fim. Cada caminho tem salário, casas e riscos diferentes.</p>
     <h4>Interação</h4><p>Nas casas 🤝 você puxa uma carta contra um adversário: disputa de pênaltis, cavadinha, clássico, treta nas redes, convocação disputada, dupla de ataque, briga no vestiário, padrinho, leilão relâmpago e outras.</p>
     <h4>Cartas guardadas</h4><p>🩺 Fisioterapeuta anula uma lesão, 🎙️ Assessoria de imprensa anula uma perda de fama, 💼 Empresário top aumenta em 50% a próxima proposta.</p>
@@ -633,7 +763,7 @@ document.addEventListener("keydown", e => {
 });
 let rsz = 0; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if (UI.tokL) UI.tokL.innerHTML = ""; render(); }, 150); });
 (function boot() {
-  if (!/^k\d+$/.test(store("jv_av") || "")) store("jv_av", "k" + Math.floor(Math.random() * AVKITS.length));
+  if (!/^k\d+/.test(store("jv_av") || "")) store("jv_av", "k" + Math.floor(Math.random() * AVKITS.length) + "." + (1 + Math.floor(Math.random() * 11)));
   const q = new URLSearchParams(location.search).get("sala");
   if (q && /^[A-Za-z]{4}$/.test(q)) { UI.invite = q.toUpperCase(); if (UI.name) srvConnect(UI.invite, false); }
   render();
@@ -748,6 +878,7 @@ function vezTxt() {
 }
 function trofeuDe() { const p = S.win && pl(S.win.pid); return p ? { html: AV(p), c: p.color } : {}; }
 function shareData() { const w = S.win; if (!w) return null; const W = pl(w.pid); return { logo: MARCA, tl: S.g && S.g.tl, title: "Jogo da Vida do Boleiro", file: "jogo-da-vida-resultado", winner: { name: W.name, av: AV(W) }, reason: w.reason, unit: "legado", rows: w.rank.map(r => { const p = pl(r.pid); return { name: p.name, v: r.leg, color: p.color, av: AV(p) }; }) }; }
+function awardsData() { return awFromTL(S.g && S.g.tl, { fmt: v => v + " de legado", xl: "rodada" }); }
 /* ==== /SHOWG ==== */
 /* ==== SHOW: suspense antes das revelações, "vez de fulano", placar de TV e troféu 3D ==== */
 const SHOW = { rk: null, ac: null };
@@ -905,9 +1036,32 @@ function fitFS() {
 setInterval(fitFS, 400); window.addEventListener("resize", fitFS);
 
 /* ---- fim de jogo: revanche com um toque + imagem do resultado para compartilhar ---- */
+/* prêmios de fim de jogo: além do campeão, quem marcou a partida */
+function awFromTL(tl, o) {
+  o = o || {}; if (!tl || tl.length < 3 || typeof S === "undefined" || !S) return [];
+  const P = S.players.filter(p => tl.some(r => r[p.pid] != null)); if (P.length < 2) return [];
+  const f = o.fmt || (v => String(v)), xl = o.xl || "rodada", out = [], val = (r, id) => r[id] == null ? 0 : r[id];
+  const rankAt = r => P.slice().sort((a, b) => val(r, b.pid) - val(r, a.pid)).map(p => p.pid);
+  const lead = {}, last = {}; tl.forEach(r => { const rk = rankAt(r), top = val(r, rk[0]), bot = val(r, rk[rk.length - 1]); if (rk.length > 1 && top !== val(r, rk[1])) lead[rk[0]] = (lead[rk[0]] || 0) + 1; if (P.length >= 3 && bot !== val(r, rk[rk.length - 2])) last[rk[rk.length - 1]] = (last[rk[rk.length - 1]] || 0) + 1; });
+  const best = m => Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+  const L = best(lead); if (L) out.push({ ic: "👑", t: "Dono da liderança", pid: L[0], why: `liderou em ${L[1]} de ${tl.length} momentos` });
+  let up = null, dn = null; for (let i = 1; i < tl.length; i++) P.forEach(p => { const d = val(tl[i], p.pid) - val(tl[i - 1], p.pid); if (!up || d > up.d) up = { pid: p.pid, d, i }; if (!dn || d < dn.d) dn = { pid: p.pid, d, i }; });
+  if (up && up.d > 0) out.push({ ic: "🚀", t: "Arrancada", pid: up.pid, why: `+${f(up.d)} numa ${xl} só` });
+  if (dn && dn.d < 0) out.push({ ic: "🎢", t: "Montanha-russa", pid: dn.pid, why: `perdeu ${f(-dn.d)} numa ${xl} só` });
+  const mid = rankAt(tl[Math.floor(tl.length / 2)]), end = rankAt(tl[tl.length - 1]); let vir = null; P.forEach(p => { const g = mid.indexOf(p.pid) - end.indexOf(p.pid); if (g >= 2 && (!vir || g > vir.g)) vir = { pid: p.pid, g }; });
+  if (vir) out.push({ ic: "🔁", t: "Rei da virada", pid: vir.pid, why: `subiu ${vir.g} posições da metade pro fim` });
+  const F = best(last); if (F && F[1] >= 2) out.push({ ic: "🧊", t: "Pé-frio", pid: F[0], why: `ficou em último em ${F[1]} momentos` });
+  return out;
+}
+function awBox(list) {
+  if (!list || !list.length || typeof S === "undefined" || !S) return "";
+  const pl2 = id => S.players.find(p => p.pid === id);
+  return `<div class="card col awards"><h3>Prêmios da partida</h3><div class="awg">${list.filter(a => pl2(a.pid)).slice(0, 6).map((a, i) => { const p = pl2(a.pid); return `<div class="aw" style="--c:${p.color};--d:${i * 120}ms"><span class="aw-ic">${a.ic}</span><b class="aw-t">${esc(a.t)}</b><span class="aw-p">${typeof AV === "function" ? `<i class="av">${AV(p)}</i>` : ""}${esc(p.name)}</span><small>${esc(a.why)}</small></div>`; }).join("")}</div></div>`;
+}
 function endBar(o) {
   o = o || {}; const h = typeof isHost === "function" && isHost();
-  return `<div class="endbar2">${h ? `<button class="btn gold big" data-a="rematch">${typeof ico === "function" ? ico("setas") : ""} Revanche</button><button class="btn" data-a="again">${esc(o.again || "Mudar as configurações")}</button>` : `<button class="btn gold big" data-a="askrematch">Pedir revanche</button><span class="small muted">o anfitrião começa com um toque</span>`}<button class="btn" data-a="sharecard">${typeof ico === "function" ? ico("balao") : ""} Compartilhar o resultado</button></div>`;
+  let aw = ""; try { aw = typeof awardsData === "function" ? awBox(awardsData()) : ""; } catch (e) { }
+  return aw + `<div class="endbar2">${h ? `<button class="btn gold big" data-a="rematch">${typeof ico === "function" ? ico("setas") : ""} Revanche</button><button class="btn" data-a="again">${esc(o.again || "Mudar as configurações")}</button>` : `<button class="btn gold big" data-a="askrematch">Pedir revanche</button><span class="small muted">o anfitrião começa com um toque</span>`}<button class="btn" data-a="sharecard">${typeof ico === "function" ? ico("balao") : ""} Compartilhar o resultado</button></div>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest('[data-a="rematch"],[data-a="askrematch"],[data-a="sharecard"],[data-a="sharedl"],[data-a="sharego"],[data-a="shareclose"]'); if (!b) return;

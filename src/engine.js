@@ -65,10 +65,11 @@ function apply0(S, p, e, t, sc) {
   if (e.par != null) { p.par = e.par; d.par = e.par; }
   if (e.fil) { p.fil = (p.fil || 0) + e.fil; d.fil = e.fil; }
   if (e.card && KEEP[e.card] && !p.cards.includes(e.card)) { p.cards.push(e.card); d.card = e.card; }
+  if (e.fwd) { let pos = p.pos; for (let k = 0; k < e.fwd; k++) { const n = BOARD.N.find(x => x.id === pos); if (!n || n.next.length !== 1) break; const nx = BOARD.N.find(x => x.id === n.next[0]); if (!nx || nx.t === "F" || nx.t === "E" || nx.t === "t") break; pos = nx.id; } p.pos = pos; d.fwd = e.fwd; }
   if (e.back) { let pos = p.pos; for (let k = 0; k < e.back; k++) { const pre = BOARD.N.filter(n => n.next.includes(pos)); if (!pre.length) break; const pr = pre.find(n => p.hist.includes(n.seg)) || pre[0]; if (pr.t === "S") break; pos = pr.id; } p.pos = pos; d.back = e.back; }
   return d;
 }
-function nonzero(d) { return ["m", "f", "i", "t", "skip", "skipPay", "back", "saved", "fil", "card"].some(k => d[k]) || d.par != null; }
+function nonzero(d) { return ["m", "f", "i", "t", "skip", "skipPay", "back", "fwd", "saved", "fil", "card"].some(k => d[k]) || d.par != null; }
 function checkConq(S, p, t) {
   p.conq = p.conq || [];
   Object.keys(CONQ).forEach(k => { if (!p.conq.includes(k) && CONQ[k].ok(p)) { p.conq.push(k); fx(S, { k: "conq", pid: p.pid, c: k }, t); addLog(S, `${p.name} conquistou: ${CONQ[k].n} (+${CONQ[k].b} de legado)`, t); } });
@@ -122,6 +123,7 @@ function land(S, t) {
     case "o": if (Math.random() < 0.4) { const V = CARDS_V.filter(v => v.need(p)); if (V.length) { const X = pick(V); G.pend = { k: "choice", pid: p.pid, n: X.n, txt: X.txt, life: 1, emp: false, opts: X.opts.map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; } }
     // falls through
     case "c": { const C = pick(n.t === "c" ? CARDS_C : CARDS_O); const d = apply(S, p, C[2], t); addLog(S, `${p.name}: ${C[0]}`, t); return card(S, p, { ic: SQ[n.t].ic, deck: n.t, n: C[0], txt: C[1], d: [d] }, t); }
+    case "a": { G.saDeck = G.saDeck && G.saDeck.length ? G.saDeck : shuffle(CARDS_SA.map((_, i) => i)); const C = CARDS_SA[G.saDeck.pop()], d = apply(S, p, C[3], t); addLog(S, `${p.name}: ${C[0] === "s" ? "sorte" : "azar"}, ${C[1]}`, t); return card(S, p, { ic: C[0] === "s" ? "🍀" : "💥", deck: "a", kick: C[0] === "s" ? "Sorte!" : "Azar!", luck: C[0], n: C[1], txt: C[2], d: [d] }, t); }
     case "l": { const d = apply(S, p, { skip: 1, inj: 1, m: -5 }, t); return card(S, p, { ic: "🩹", deck: "l", n: d.saved ? "Lesão evitada!" : "Lesão muscular", txt: d.saved ? "O fisioterapeuta particular salvou você. Segue jogando." : "Departamento médico: perde a próxima vez e paga o tratamento.", d: [d] }, t); }
     case "k": { const opts = Object.keys(KEEP).filter(k => !p.cards.includes(k)); if (!opts.length) { const d = apply(S, p, { m: 10 }, t); return card(S, p, { ic: "🎴", n: "Bônus", txt: "Você já tem todas as cartas guardadas. Leve um bônus.", d: [d] }, t); } const k = pick(opts); p.cards.push(k); return card(S, p, { ic: KEEP[k].ic, deck: "k", n: KEEP[k].n, txt: KEEP[k].d + " Fica guardada com você.", d: [] }, t); }
     case "t": { // final: o jogador gira a roleta
@@ -290,7 +292,7 @@ function applyAction(S, a, pid, t) {
   const p = P(S, pid);
   if (a.t === "join") { if (S.phase !== "lobby") return false; return addPlayer(S, pid, a.name); }
   if (a.t === "chat") { const txt = cleanTxt(a.txt, 200); if (!txt) return false; S.chat.push({ n: p ? p.name : "Visitante", c: p ? p.color : "#8d9bb4", txt, t }); if (S.chat.length > 60) S.chat.splice(0, S.chat.length - 60); return true; }
-  if (a.t === "avatar") { if (!p) return false; p.av = cleanTxt(a.av, 4); return true; }
+  if (a.t === "avatar") { if (!p) return false; p.av = cleanTxt(a.av, 7); return true; }
   if (!p) return false;
   const host = pid === S.hostPid;
   if (S.phase === "lobby") {

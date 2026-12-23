@@ -1,7 +1,7 @@
 /* ===== Jogo da Vida do Boleiro: tabuleiro, clubes e cartas ===== */
 // tipos de casa
 const SQ = {
-  c: { n: "Carreira", i: "chuteira", ic: "⚽", col: "#3fa9f5" }, o: { n: "Fora de campo", i: "celular", ic: "📱", col: "#a98bff" }, x: { n: "Interação", i: "dupla", ic: "🤝", col: "#ff8a3d" },
+  c: { n: "Carreira", i: "chuteira", ic: "⚽", col: "#3fa9f5" }, a: { n: "Sorte ou azar", i: "dado", ic: "🎲", col: "#e9c46a" }, o: { n: "Fora de campo", i: "celular", ic: "📱", col: "#a98bff" }, x: { n: "Interação", i: "dupla", ic: "🤝", col: "#ff8a3d" },
   p: { n: "Dia de pagamento", i: "moeda", ic: "💰", col: "#19c37d" }, l: { n: "Lesão", i: "lesao", ic: "🩹", col: "#ff4d61" }, t: { n: "Final", i: "taca", ic: "🏆", col: "#f7c948" },
   s: { n: "Seleção", i: "estrela", ic: "🇧🇷", col: "#2fe0c0" }, q: { n: "Quiz relâmpago", i: "quiz", ic: "❓", col: "#8b9dff" }, k: { n: "Carta guardada", i: "cartas", ic: "🎴", col: "#ff9ecb" },
   z: { n: "Proposta", i: "contrato", ic: "✍️", col: "#ffb86b" }, F: { n: "Decisão", i: "bifurca", ic: "🔀", col: "#ffffff" }, S: { n: "Início", i: "broto", ic: "🌱", col: "#19c37d" }, E: { n: "Aposentadoria", i: "guardasol", ic: "🏖️", col: "#f7c948" }
@@ -18,7 +18,7 @@ const SEGS = {
   H1: { n: "Arábia", sc: 18, sal: 900, age: [31, 34], lane: 1 }, H2: { n: "Elite até o fim", sc: 12, sal: 320, age: [31, 34], lane: 1 },
   I: { n: "Fim de carreira", sc: 6, sal: 120, age: [34, 38] }
 };
-const SEG_SQ = { A: "cocqcocopcxtkopxctkq", B1: "qoqcokoqocxpcqckqpxo", B2: "cpctlcoxcoptxlcxltpo", C: "xpoctqzpoctqzxocpxqzt", D1: "tctctcocktpcpcxktcox", D2: "zcpclcxctcoctczxolcp", E: "cxcxcpxcoqtskxtqokpsc", F1: "zcpcxcpcslpcoclzposx", F2: "tctcpcxctctoscpsotxc", G: "xclcqczscpxotpsltcoqz", H1: "pcocopcopozcozpcpocz", H2: "tctctctcxscsqcptpqxc", I: "xcxcxcpcxczoqczqxpoc" }; // cada fase tem pelo menos 20 casas
+const SEG_SQ = { A: "coaqcocopaxtkopxctkq", B1: "qoqcokoqoaxpaqckqpxo", B2: "cpatlcoxaoptxlcxltpo", C: "xpoctqzpoatqzxocpxqzt", D1: "tctatcocktpcpaxktcox", D2: "zcpalcxctcoctazxolcp", E: "cxaxcpxaoqtskxtqokpsc", F1: "zcpaxcpcslpaoclzposx", F2: "tctapcxctctosapsotxc", G: "xclaqczsapxotpsltcoqz", H1: "pcoaopcopozcozpapocz", H2: "tctatctcxscsqaptpqxc", I: "xcxaxcpcxczoqazqxpoc" }; // cada fase tem pelo menos 20 casas
 const FORKS = {
   1: { n: "Escola ou só bola?", a: ["B1", "📚 Faculdade / plano B", "Salário menor, mais quiz e uma reserva garantida na aposentadoria."], b: ["B2", "⚽ Foco total", "Mais finais e mais fama logo cedo. Sem plano B."] },
   2: { n: "Primeiro contrato grande", a: ["D1", "❤️ Clube do coração", "+15 de idolatria. Salário menor, a torcida te adora."], b: ["D2", "💸 Rival que paga mais", "+R$ 150 mil de luvas e o dobro de salário. A torcida antiga te vaia."] },
@@ -108,6 +108,49 @@ const CARDS_O = [
   ["Doou para o hospital da cidade", "Gesto lindo que comoveu o país.", { i: 7, f: 4, m: -10 }],
   ["Teve um filho", "Comemoração do gol embalando o bebê.", { i: 5, f: 3, m: -5 }]
 ];
+// sorte ou azar: eventos de carreira que aparecem nas casas 🎲 (s = sorte, a = azar)
+const CARDS_SA = [
+  ["s", "Convocação de última hora", "Um titular se machucou e você foi chamado para a seleção.", { f: 8, i: 3 }],
+  ["s", "Gol de falta no último lance", "A bola dormiu no ângulo e o estádio veio abaixo.", { f: 6, i: 4 }],
+  ["s", "Olheiro da Europa na arquibancada", "Ele anotou seu nome no caderninho.", { f: 5, fwd: 2 }],
+  ["s", "Prêmio de craque do mês", "Votação popular, troféu e cheque.", { f: 4, m: 12 }],
+  ["s", "Patrocínio de energético", "Uma lata com a sua cara em todo posto do país.", { m: 18, f: 3 }],
+  ["s", "Figurinha rara do álbum", "A criançada troca três figurinhas pela sua.", { f: 5, i: 2 }],
+  ["s", "Técnico te elogiou na coletiva", "Chamou você de \"diferente\" e o mercado ouviu.", { f: 4, m: 5 }],
+  ["s", "Bicho por classificação", "A diretoria liberou um bônus gordo.", { m: 20 }],
+  ["s", "Herança do tio torcedor", "Ele deixou tudo pro sobrinho boleiro.", { m: 15 }],
+  ["s", "Dancinha viralizou", "Sua comemoração virou trend.", { f: 7 }],
+  ["s", "Golaço no Fla-Flu da várzea", "Jogou escondido no fim de semana e ninguém do clube viu.", { i: 4, f: 2 }],
+  ["s", "Renovação automática", "Bateu a meta de jogos e o contrato renovou com aumento.", { m: 14, i: 3 }],
+  ["s", "Gol na final do estadual", "Título e faixa de campeão.", { t: 1, f: 5 }],
+  ["s", "Torcida fez música pra você", "O grito da arquibancada agora tem o seu nome.", { i: 8 }],
+  ["s", "Seleção da temporada", "Entrou no time ideal do campeonato.", { f: 6, m: 8 }],
+  ["s", "Atalho no treino", "O preparador físico liberou a folga e você descansou bem.", { fwd: 3 }],
+  ["s", "Empresário conseguiu luvas", "Bônus por assinar com o patrocinador novo.", { m: 16 }],
+  ["s", "Defesa de pênalti… como zagueiro", "O goleiro foi expulso e você pegou o pênalti.", { f: 8, i: 5 }],
+  ["s", "Camisa esgotada na loja", "Sua camisa é a mais vendida do clube.", { m: 10, f: 4 }],
+  ["s", "Jogo do século", "Dois gols numa virada histórica.", { f: 7, i: 6, m: 6 }],
+  ["a", "Lesão no aquecimento", "Pisou na bola no aquecimento e torceu o tornozelo.", { skip: 1, inj: 1, m: -4 }],
+  ["a", "Polêmica na balada", "Vídeo vazou às 5 da manhã, véspera de jogo.", { f: -5, i: -4, m: -8 }],
+  ["a", "VAR anulou seu gol", "Impedimento de um fio de cabelo.", { f: -3 }],
+  ["a", "Contrato de imagem cancelado", "A marca achou outro garoto-propaganda.", { m: -12 }],
+  ["a", "Perdeu o voo da delegação", "Chegou atrasado e o técnico te deixou no banco.", { skip: 1, f: -2 }],
+  ["a", "Multa por atraso no treino", "O despertador não tocou de novo.", { m: -8, i: -2 }],
+  ["a", "Gol contra ao vivo na TV aberta", "O vídeo virou meme em 10 minutos.", { f: -6 }],
+  ["a", "Briga com o técnico", "Discutiu na beira do campo e foi afastado.", { f: -3, back: 2 }],
+  ["a", "Clube atrasou os salários", "Três meses sem pagamento.", { m: -14 }],
+  ["a", "Entrevista mal interpretada", "Uma frase fora de contexto incendiou a torcida.", { i: -7 }],
+  ["a", "Celular hackeado", "Vazaram conversas do grupo do time.", { f: -4, i: -3 }],
+  ["a", "Expulso no clássico", "Entrada dura no primeiro minuto.", { i: -5, m: -6 }],
+  ["a", "Investimento furado", "O amigo do primo prometeu lucro garantido.", { m: -18 }],
+  ["a", "Pé torto na pré-temporada", "Fez tudo errado no teste físico e voltou pro fim da fila.", { back: 3 }],
+  ["a", "Carro de luxo arranhado", "Bateu o importado na garagem do CT.", { m: -10, f: 1 }],
+  ["a", "Rebaixamento no game", "Seu card no videogame caiu 4 pontos de overall.", { f: -4 }],
+  ["a", "Vaia no aeroporto", "A torcida foi cobrar depois da eliminação.", { i: -6, f: -2 }],
+  ["a", "Cartão amarelo bobo", "Pendurado, perdeu o jogo decisivo.", { skip: 1 }],
+  ["a", "Agente sumiu com a comissão", "O empresário desapareceu com o seu dinheiro.", { m: -15, i: 2 }],
+  ["a", "Chuteira nova deu bolha", "Trocou de marca na véspera da final. Erro clássico.", { f: -2, m: -4 }]
+];
 // propostas (escolha entre duas)
 const CARDS_Z = [
   ["Proposta da China", "Um clube chinês oferece um caminhão de dinheiro por um ano.", [["Aceitar", { m: 60, f: -8, i: -6 }], ["Recusar", { i: 6, f: 2 }]]],
@@ -152,4 +195,4 @@ const INTER = [
   { k: "fare", n: "Jogo de despedida", d: "Você organiza um jogo beneficente. Todos os outros pagam o ingresso para você e a sua idolatria sobe." },
   { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
 ];
-if (typeof module !== "undefined") module.exports = { SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
+if (typeof module !== "undefined") module.exports = { SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };

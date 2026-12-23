@@ -811,3 +811,19 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 .sharebox{display:flex;flex-direction:column;gap:12px;align-items:center;max-height:100%}
 .sharebox img{max-width:min(420px,92vw);max-height:76vh;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:tvrIn .35s both}
 /* ==== /SHOW ==== */
+
+.awards .awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.aw{position:relative;display:grid;gap:4px;justify-items:center;text-align:center;padding:14px 10px 12px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,var(--panel2,#222)),var(--panel2,#222));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);animation:awin .5s var(--d) both}
+@keyframes awin{from{opacity:0;transform:translateY(14px) scale(.94)}}
+.aw-ic{font-size:34px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.aw-t{font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.aw-p{display:inline-flex;align-items:center;gap:6px;font-weight:800}.aw-p .av{width:26px;height:26px;display:inline-block}.aw-p .av svg{width:100%;height:100%}
+.aw small{opacity:.75;font-size:12.5px;line-height:1.3}
+
+.awards .awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.aw{position:relative;display:grid;gap:4px;justify-items:center;text-align:center;padding:14px 10px 12px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,var(--panel2,#222)),var(--panel2,#222));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);animation:awin .5s var(--d) both}
+@keyframes awin{from{opacity:0;transform:translateY(14px) scale(.94)}}
+.aw-ic{font-size:34px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.aw-t{font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.aw-p{display:inline-flex;align-items:center;gap:6px;font-weight:800}.aw-p .av{width:26px;height:26px;display:inline-block}.aw-p .av svg{width:100%;height:100%}
+.aw small{opacity:.75;font-size:12.5px;line-height:1.3}

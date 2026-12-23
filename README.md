@@ -18,7 +18,10 @@ Nas casas de decisão o jogador para e escolhe o caminho:
 4. **Arábia** (salário absurdo e a fama zera) ou **Elite até o fim** (títulos e jogos grandes).
 
 ## As casas
-⚽ Carreira · 📱 Fora de campo · 🤝 Interação · 💰 Dia de pagamento · 🏆 Final · 🇧🇷 Seleção · ❓ Quiz relâmpago · ✍️ Proposta (escolha entre duas) · 🩹 Lesão · 🎴 Carta guardada.
+⚽ Carreira · 🎲 Sorte ou azar · 📱 Fora de campo · 🤝 Interação · 💰 Dia de pagamento · 🏆 Final · 🇧🇷 Seleção · ❓ Quiz relâmpago · ✍️ Proposta (escolha entre duas) · 🩹 Lesão · 🎴 Carta guardada.
+
+## Sorte ou azar 🎲
+Um baralho com 40 eventos de carreira, metade sorte e metade azar: convocação de última hora, dancinha que viralizou, olheiro da Europa na arquibancada (avança casas), lesão no aquecimento, polêmica na balada, briga com o técnico (volta casas) e muito mais. Cada fase tem duas casas 🎲.
 
 ## Final e seleção
 - **Final**: você gira a roleta e precisa tirar o número mínimo da fase para levantar a taça.
