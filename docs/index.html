@@ -846,6 +846,30 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 .aw-p{display:inline-flex;align-items:center;gap:6px;font-weight:800}.aw-p .av{width:26px;height:26px;display:inline-block}.aw-p .av svg{width:100%;height:100%}
 .aw small{opacity:.75;font-size:12.5px;line-height:1.3}
 
+/* ==== TUTO START ==== */
+/* ==== tutorial rápido ==== */
+.tuto-bg{position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:16px;background:rgba(4,6,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tuto-card{--ta:var(--acc,var(--gold,#f5c542));position:relative;width:min(440px,100%);padding:22px 22px 18px;border-radius:22px;color:#f3f5fa;text-align:center;font-family:inherit;
+  background:radial-gradient(130% 90% at 50% -10%,color-mix(in srgb,var(--ta) 28%,transparent),transparent 60%),linear-gradient(180deg,#171c27,#0d1018);border:1px solid color-mix(in srgb,var(--ta) 40%,rgba(255,255,255,.08));box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.tuto-card.in{animation:tutoIn .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes tutoIn{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.tuto-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.07);color:#cfd5e3;font-size:14px;cursor:pointer}
+.tuto-card .tuto-top{gap:8px;text-align:left;display:flex;justify-content:space-between;align-items:center;padding-right:38px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ta)}
+.tuto-n{color:#8f98ab;letter-spacing:.06em}
+.tuto-ic{width:92px;height:92px;margin:18px auto 10px;border-radius:28px;display:grid;place-items:center;font-size:46px;background:linear-gradient(150deg,color-mix(in srgb,var(--ta) 55%,#1c2230),#141923);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 30px color-mix(in srgb,var(--ta) 30%,transparent);transform:rotate(-4deg)}
+.tuto-ic span{transform:rotate(4deg)}
+.tuto-card .tuto-h{color:#fff;text-shadow:none;-webkit-text-fill-color:#fff;background:none;margin:6px 0 6px;font-size:24px;line-height:1.1;font-weight:900;letter-spacing:-.01em}
+.tuto-card .tuto-p{text-align:center;margin:0 auto;max-width:36ch;font-size:15px;line-height:1.5;color:#c6cddb;min-height:4.5em}
+.tuto-p b{color:#fff}
+.tuto-dots{display:flex;justify-content:center;gap:7px;margin:16px 0 14px}
+.tuto-dots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);cursor:pointer;transition:all .2s}
+.tuto-dots i.done{background:color-mix(in srgb,var(--ta) 55%,transparent)}.tuto-dots i.on{width:26px;background:var(--ta)}
+.tuto-bt{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.tuto-b{height:46px;border-radius:14px;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.tuto-b.ghost{background:rgba(255,255,255,.07);color:#dfe4ee}
+.tuto-b.main{background:var(--ta);color:#0b0d12;box-shadow:0 8px 22px color-mix(in srgb,var(--ta) 35%,transparent)}
+/* ==== TUTO END ==== */
+
 /* ===== Jogo da Vida do Boleiro: visual (por cima do style.css base) ===== */
 :root{--gold:#f7c948;--green:#19c37d}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
@@ -2971,5 +2995,43 @@ function shTrophy(c, x, y, s) {
   c.restore();
 }
 /* ==== /SHOW ==== */
+
+/* ==== TUTO START ==== */
+const TUTO_CFG = {"key": "tuto1_vida", "name": "Jogo da Vida do Boleiro", "anchor": "[data-a=\"rules\"]", "small": ".icb", "steps": [{"i": "🌱", "t": "A carreira dos 12 aos 38", "d": "Cada um vive a carreira de um jogador, da base à aposentadoria. De 2 a 8 jogadores, cada um no próprio celular."}, {"i": "❤️", "t": "Escolha o clube do coração", "d": "Na sala de espera, escolha o seu clube. É onde você começa na base."}, {"i": "🎡", "t": "Gire a roleta", "d": "Na sua vez, gire a roleta (1 a 10) e ande. Passou por uma casa 💰? Recebe o salário da fase."}, {"i": "🔀", "t": "Decisões de carreira", "d": "Faculdade ou foco total, clube do coração ou rival, Europa ou Brasil, Arábia ou elite. <b>Cada escolha muda o seu caminho.</b>"}, {"i": "🏖️", "t": "Quem termina melhor?", "d": "Na aposentadoria somam dinheiro, títulos, fama e idolatria. A maior lenda ganha."}]};
+/* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
+(function () {
+  const C = TUTO_CFG; let i = 0, el = null;
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const e2 = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function draw() {
+    const st = C.steps[i], last = i === C.steps.length - 1;
+    el.innerHTML = `<div class="tuto-card" role="dialog" aria-label="Tutorial">
+      <button class="tuto-x" data-tu="close" aria-label="Fechar">✕</button>
+      <div class="tuto-top"><span class="tuto-kick">${e2(C.name)} · tutorial rápido</span><span class="tuto-n">${i + 1}/${C.steps.length}</span></div>
+      <div class="tuto-ic"><span>${st.i}</span></div>
+      <h3 class="tuto-h">${e2(st.t)}</h3>
+      <p class="tuto-p">${st.d}</p>
+      <div class="tuto-dots">${C.steps.map((_, k) => `<i class="${k === i ? "on" : k < i ? "done" : ""}" data-tu="go" data-k="${k}"></i>`).join("")}</div>
+      <div class="tuto-bt">${i ? `<button class="tuto-b ghost" data-tu="prev">Voltar</button>` : `<button class="tuto-b ghost" data-tu="close">Pular</button>`}<button class="tuto-b main" data-tu="${last ? "close" : "next"}">${last ? "Bora jogar!" : "Próximo"}</button></div>
+    </div>`;
+    el.querySelector(".tuto-card").classList.add("in");
+  }
+  function open() { i = 0; if (!el) { el = document.createElement("div"); el.className = "tuto-bg"; document.body.appendChild(el); } el.style.display = "grid"; draw(); }
+  function close() { if (el) el.style.display = "none"; LS.set(C.key, "1"); }
+  window.openTuto = open;
+  document.addEventListener("click", ev => {
+    const t = ev.target.closest && ev.target.closest("[data-tu]");
+    if (t) { ev.preventDefault(); ev.stopPropagation(); const a = t.dataset.tu;
+      if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
+    if (el && el.style.display !== "none" && ev.target === el) close();
+  }, true);
+  document.addEventListener("keydown", ev => { if (!el || el.style.display === "none") return; if (ev.key === "Escape") close(); if (ev.key === "ArrowRight" && i < C.steps.length - 1) { i++; draw(); } if (ev.key === "ArrowLeft" && i) { i--; draw(); } });
+  // botão "Tutorial" ao lado do botão de regras
+  const mark = () => { document.querySelectorAll(C.anchor).forEach(b => { if (b.dataset.tuok) return; b.dataset.tuok = "1"; const n = document.createElement("button"); n.className = b.className + " tuto-open"; n.dataset.tu = "open"; n.type = "button"; n.title = "Tutorial rápido"; n.innerHTML = C.small && b.matches(C.small) ? "🎓" : "🎓 Tutorial"; b.insertAdjacentElement("afterend", n); }); };
+  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  const home = () => { try { return typeof S === "undefined" || !S || S.phase === "lobby"; } catch (e) { return true; } };
+  window.addEventListener("load", () => { mark(); setTimeout(() => { if (!LS.get(C.key) && home() && !/[?&]embed/.test(location.search)) open(); }, 900); });
+})();
+/* ==== TUTO END ==== */
 
 </script></body></html>
