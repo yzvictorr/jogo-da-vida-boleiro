@@ -230,10 +230,20 @@ function kitPicker(cur, name) {
   const nm = String(name || "").trim();
   return `<div class="kitg2" data-tab="${tab}">
     <div class="kg-locker"><span class="kg-spot"></span><span class="kg-hook"></span><div class="kitbk" data-k="${kk}" data-n="${num}">${kitSVG(kk, String(num), { back: 1, name: nm || "SEU NOME" })}</div>
-      <div class="kg-num"><span>Número</span><button type="button" data-a="av" data-k="${v(kk, num > 1 ? num - 1 : 99)}" aria-label="Diminuir número">−</button><b>${num}</b><button type="button" data-a="av" data-k="${v(kk, num < 99 ? num + 1 : 1)}" aria-label="Aumentar número">+</button></div></div>
+      <div class="kg-num"><span>Número</span><button type="button" data-a="av" data-k="${v(kk, num > 1 ? num - 1 : 99)}" aria-label="Diminuir número">−</button><input class="kg-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${num}" data-kk="${kk}" aria-label="Número da camisa (1 a 99)" title="Digite o número"><button type="button" data-a="av" data-k="${v(kk, num < 99 ? num + 1 : 1)}" aria-label="Aumentar número">+</button></div></div>
     <div class="kg-pick"><div class="kg-tabs"><button type="button" class="t0" onclick="window.KIT_TAB=0;this.closest('.kitg2').dataset.tab=0">🇧🇷 Brasil</button><button type="button" class="t1" onclick="window.KIT_TAB=1;this.closest('.kitg2').dataset.tab=1">🇪🇺 Europa</button></div>
       <div class="kits kg0">${KIT_ORDER[0].map(b).join("")}</div><div class="kits kg1">${KIT_ORDER[1].map(b).join("")}</div>
       ${k >= 0 ? `<span class="kitsel">Camisa do <b>${AVKITS[k][4]}</b> · número <b>${num}</b></span>` : `<span class="kitsel">Escolha a camisa que você vai usar.</span>`}</div></div>`;
+}
+if (!window.__kitIn) { window.__kitIn = 1; // número da camisa digitado direto (1 a 99)
+  const kin = el => { const n = Math.max(1, Math.min(99, parseInt(String(el.value).replace(/\D/g, ""), 10) || 0)); return n; };
+  document.addEventListener("input", e => { const el = e.target; if (!el || !el.classList || !el.classList.contains("kg-in")) return; el.value = el.value.replace(/\D/g, "").slice(0, 2);
+    const bk = document.querySelector(".kitbk"), nm = document.getElementById("nm"); if (bk && el.value) { bk.dataset.n = String(kin(el)); bk.innerHTML = kitSVG(+bk.dataset.k, bk.dataset.n, { back: 1, name: (nm && nm.value.trim()) || "SEU NOME" }); } });
+  const commit = el => { if (!el.value) { el.value = el.defaultValue; return; } const n = kin(el); if (String(n) === el.defaultValue) return; const b = document.createElement("button"); b.type = "button"; const sib = el.parentNode.querySelector("button[data-a]"); b.dataset.a = sib ? sib.dataset.a : "av"; b.dataset.k = `k${el.dataset.kk}.${n}`; b.style.display = "none"; el.parentNode.appendChild(b); b.click(); b.remove(); };
+  document.addEventListener("change", e => { if (e.target && e.target.classList && e.target.classList.contains("kg-in")) commit(e.target); });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.classList && e.target.classList.contains("kg-in")) { e.preventDefault(); e.target.blur(); } });
+  document.addEventListener("focusin", e => { if (e.target && e.target.classList && e.target.classList.contains("kg-in")) { try { e.target.select(); } catch (x) {} e.target.__sel = 1; } });
+  document.addEventListener("mouseup", e => { if (e.target && e.target.__sel) { e.preventDefault(); e.target.__sel = 0; } });
 }
 if (!window.__kitNm) { window.__kitNm = 1; document.addEventListener("input", e => { if (!e.target || e.target.id !== "nm") return; const bk = document.querySelector(".kitbk"); if (bk) bk.innerHTML = kitSVG(+bk.dataset.k, bk.dataset.n, { back: 1, name: e.target.value.trim() || "SEU NOME" }); }); }
 
