@@ -1,0 +1,20 @@
+{
+ "name": "Jogo da Vida do Boleiro",
+ "short_name": "Jogo da Vida do Boleiro",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "theme_color": "#cfe3ff",
+ "background_color": "#cfe3ff",
+ "display": "standalone",
+ "start_url": "./"
+}
