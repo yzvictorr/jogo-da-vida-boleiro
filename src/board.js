@@ -18,7 +18,7 @@ const SEGS = {
   H1: { n: "Arábia", sc: 18, sal: 900, age: [31, 34], lane: 1 }, H2: { n: "Elite até o fim", sc: 12, sal: 320, age: [31, 34], lane: 1 },
   I: { n: "Fim de carreira", sc: 6, sal: 120, age: [34, 38] }
 };
-const SEG_SQ = { A: "cotpxqckoc", B1: "qpkoqcxo", B2: "cxtpcol", C: "xcpztqco", D1: "tcpxotkc", D2: "zcpxlcot", E: "csxpctqoxk", F1: "zclpsxcpo", F2: "tcpstxoc", G: "xcspztlcqo", H1: "pcpozco", H2: "tsxpctcq", I: "xcpoqxcz" };
+const SEG_SQ = { A: "cocqcocopcxtkopxctkq", B1: "qoqcokoqocxpcqckqpxo", B2: "cpctlcoxcoptxlcxltpo", C: "xpoctqzpoctqzxocpxqzt", D1: "tctctcocktpcpcxktcox", D2: "zcpclcxctcoctczxolcp", E: "cxcxcpxcoqtskxtqokpsc", F1: "zcpcxcpcslpcoclzposx", F2: "tctcpcxctctoscpsotxc", G: "xclcqczscpxotpsltcoqz", H1: "pcocopcopozcozpcpocz", H2: "tctctctcxscsqcptpqxc", I: "xcxcxcpcxczoqczqxpoc" }; // cada fase tem pelo menos 20 casas
 const FORKS = {
   1: { n: "Escola ou só bola?", a: ["B1", "📚 Faculdade / plano B", "Salário menor, mais quiz e uma reserva garantida na aposentadoria."], b: ["B2", "⚽ Foco total", "Mais finais e mais fama logo cedo. Sem plano B."] },
   2: { n: "Primeiro contrato grande", a: ["D1", "❤️ Clube do coração", "+15 de idolatria. Salário menor, a torcida te adora."], b: ["D2", "💸 Rival que paga mais", "+R$ 150 mil de luvas e o dobro de salário. A torcida antiga te vaia."] },
@@ -26,7 +26,8 @@ const FORKS = {
   4: { n: "A proposta milionária", a: ["H1", "🐪 Arábia", "Salário absurdo... e a fama zera. Ninguém vê os jogos."], b: ["H2", "🏆 Seguir na elite", "Mais títulos, seleção e jogos grandes até o fim."] }
 };
 // linhas do tabuleiro (serpentina): blocos em ordem
-const ROWS = [[["S"], ["A"], ["F", 1], ["B1", "B2"]], [["C"], ["F", 2], ["D1", "D2"]], [["E"], ["F", 3], ["F1", "F2"]], [["G"], ["F", 4], ["H1", "H2"]], [["I"], ["END"]]];
+const ROWS = [[["S"], ["A"]], [["F", 1], ["B1", "B2"]], [["C"]], [["F", 2], ["D1", "D2"]], [["E"]], [["F", 3], ["F1", "F2"]], [["G"]], [["F", 4], ["H1", "H2"]], [["I"], ["END"]]];
+const ROW_SCN = [0, 0, 1, 1, 2, 2, 3, 3, 4]; // cada cenário (fase da vida) ocupa duas linhas do tabuleiro
 
 function buildBoard() {
   const N = []; let prevEnds = [];
@@ -39,7 +40,7 @@ function buildBoard() {
     r.forEach(b => {
       if (b[0] === "S") { add("S", "A", X(col), y0); col++; return; }
       if (b[0] === "END") { add("E", "I", X(col), y0); col++; return; }
-      if (b[0] === "F") { add("F", ri < 1 ? "A" : ["A", "C", "E", "G"][b[1] - 1], X(col), y0, { fork: b[1] }); col++; return; }
+      if (b[0] === "F") { add("F", ["A", "C", "E", "G"][b[1] - 1], X(col), y0, { fork: b[1] }); col++; return; }
       if (b.length === 1) { const s = SEG_SQ[b[0]]; for (let i = 0; i < s.length; i++) add(s[i], b[0], X(col + i), y0); col += s.length; return; }
       const start = prevEnds.slice(), ends = [], w = Math.max(SEG_SQ[b[0]].length, SEG_SQ[b[1]].length);
       b.forEach((seg, li) => {
@@ -117,6 +118,22 @@ const CARDS_Z = [
   ["Renovar ou testar o mercado", "O contrato está acabando.", [["Renovar já", { m: 20, i: 5 }], ["Esperar propostas", { m: 50, i: -6, f: 3 }]]],
   ["Convite para a MLS", "Os EUA querem você para promover a liga.", [["Ir para os EUA", { m: 50, f: 4, i: -5 }], ["Ficar", { i: 5 }]]]
 ];
+// vida pessoal: decisões que mudam de acordo com a fase da vida (par: 0 solteiro, 1 namorando, 2 casado)
+const CARDS_V = [
+  { need: p => !p.par, n: "Namoro sério", txt: "Você conheceu alguém fora do futebol e a imprensa já está de olho.", opts: [["Assumir o namoro", { f: 3, i: 2, par: 1 }], ["Curtir a solteirice", { f: 4, i: -3 }]] },
+  { need: p => p.par === 1, n: "Pedido de casamento", txt: "Chegou a hora? A festa pode virar capa de revista.", opts: [["Festão com a imprensa", { m: -15, f: 8, par: 2 }], ["Casamento discreto", { m: -4, i: 4, par: 2 }]] },
+  { need: p => p.par === 2, n: "Vai nascer um herdeiro", txt: "A família cresceu. Bora comemorar o próximo gol com a chupeta?", opts: [["Comemorar no gol", { i: 6, f: 4, fil: 1 }], ["Tirar licença-paternidade", { skip: 1, i: 8, fil: 1 }]] },
+  { need: p => !p.cards.includes("emp"), n: "Empresário bate na porta", txt: "Um agente famoso quer cuidar da sua carreira em troca de uma porcentagem.", opts: [["Assinar com ele", { m: -6, card: "emp" }], ["Cuidar sozinho", { i: 3 }]] },
+  { need: p => p.par >= 1, n: "Crise no relacionamento", txt: "Fotos suas na balada vazaram. Como você resolve?", opts: [["Pedir desculpas em público", { f: -2, i: 4 }], ["Ignorar a polêmica", { f: 5, i: -5 }]] }
+];
+// conquistas raras: aparecem no card do jogador e somam no legado
+const CONQ = {
+  bola: { n: "Bola de Ouro", ic: "🥇", d: "75 de fama e 3 títulos", b: 20, ok: p => p.fama >= 75 && p.tit >= 3 },
+  mundo: { n: "Campeão do mundo", ic: "🌎", d: "Venceu a Copa do Mundo", b: 15, ok: p => !!p.copa },
+  idolo: { n: "Ídolo eterno", ic: "🗿", d: "60 de idolatria", b: 10, ok: p => p.idol >= 60 },
+  rico: { n: "Milionário da bola", ic: "💎", d: "R$ 400 mil na conta", b: 8, ok: p => p.money >= 400 },
+  fam: { n: "Família boleira", ic: "👨‍👩‍👧‍👦", d: "Dois filhos", b: 5, ok: p => (p.fil || 0) >= 2 }
+};
 // cartas de interação (escolhe um adversário, ou envolve todos)
 const INTER = [
   { k: "pen", n: "Disputa de pênaltis", d: "Escolha um adversário. Cinco cobranças para cada: quem chuta escolhe o canto em segredo, quem defende escolhe para onde pular. Quem vencer leva dinheiro e fama do outro." },
@@ -135,4 +152,4 @@ const INTER = [
   { k: "fare", n: "Jogo de despedida", d: "Você organiza um jogo beneficente. Todos os outros pagam o ingresso para você e a sua idolatria sobe." },
   { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
 ];
-if (typeof module !== "undefined") module.exports = { SQ, SEGS, SEG_SQ, FORKS, ROWS, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_O, CARDS_Z, INTER };
+if (typeof module !== "undefined") module.exports = { SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };

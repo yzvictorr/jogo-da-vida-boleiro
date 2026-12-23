@@ -5,6 +5,7 @@ const COLORS = ["#f7c948", "#3fa9f5", "#ff4d61", "#19c37d", "#a98bff", "#ff8a3d"
 const HOP = 300, SPIN = 1900;
 const RETIRE_BONUS = [600, 400, 250, 150, 100, 100, 100, 100];
 
+function tlSnap(S, box, f) { box.tl = box.tl || []; const v = {}; S.players.forEach(p => { v[p.pid] = Math.round(f(p)); }); box.tl.push(v); if (box.tl.length > 90) box.tl = box.tl.filter((_, i) => i % 2 === 0 || i === box.tl.length - 1); } // linha do tempo para o gráfico do fim
 function rnd(n) { return Math.floor(Math.random() * n); }
 function pick(a) { return a[rnd(a.length)]; }
 function cleanTxt(s, n) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, n); }
@@ -23,7 +24,8 @@ function makeTypes() {
   return ty;
 }
 function segOf(p) { return SEGS[nd(p.pos).seg] || SEGS.A; }
-function legado(p) { return Math.round(p.money / 40 + p.fama + p.tit * 10 + p.idol); }
+function conqBonus(p) { return (p.conq || []).reduce((s, k) => s + (CONQ[k] ? CONQ[k].b : 0), 0); }
+function legado(p) { return Math.round(p.money / 40 + p.fama + p.tit * 10 + p.idol + conqBonus(p)); }
 function ageOf(p) { const n = nd(p.pos), s = SEGS[n.seg] || SEGS.A, L = BOARD.N.filter(x => x.seg === n.seg && x.t !== "F"); const k = Math.max(0, L.findIndex(x => x.id === n.id)); return n.t === "E" ? 38 : n.t === "S" ? 12 : Math.round(s.age[0] + (s.age[1] - s.age[0]) * k / Math.max(1, L.length)); }
 
 function newGame(code, pid, name) {
@@ -38,12 +40,13 @@ function addPlayer(S, pid, name) {
   return true;
 }
 function resetPlayer(p) {
-  Object.assign(p, { pos: 0, money: 20, fama: 5, tit: 0, idol: 0, cards: [], skip: 0, skipPay: 0, ret: 0, spons: 0, plan: false, lane: {}, hist: [], club: "Escolinha do bairro", cid: 0 });
+  Object.assign(p, { pos: 0, money: 20, fama: 5, tit: 0, idol: 0, cards: [], par: 0, fil: 0, copa: 0, conq: [], skip: 0, skipPay: 0, ret: 0, spons: 0, plan: false, lane: {}, hist: [], club: "Escolinha do bairro", cid: 0 });
 }
 function alive(S) { return S.players.filter(p => !p.ret); }
 
 /* ---------- efeitos ---------- */
-function apply(S, p, e, t, sc) {
+function apply(S, p, e, t, sc) { const d0 = apply0(S, p, e, t, sc); if (S && S.g) checkConq(S, p, t); return d0; }
+function apply0(S, p, e, t, sc) {
   sc = sc || segOf(p).sc; const d = { pid: p.pid };
   if (e.m) { const v = Math.round(e.m * sc); p.money += v; d.m = v; }
   if (e.M) { p.money += e.M; d.m = (d.m || 0) + e.M; }
@@ -59,10 +62,17 @@ function apply(S, p, e, t, sc) {
     else { p.skip += e.skip; d.skip = e.skip; }
   }
   if (e.skipPay) { p.skipPay = 1; d.skipPay = 1; }
+  if (e.par != null) { p.par = e.par; d.par = e.par; }
+  if (e.fil) { p.fil = (p.fil || 0) + e.fil; d.fil = e.fil; }
+  if (e.card && KEEP[e.card] && !p.cards.includes(e.card)) { p.cards.push(e.card); d.card = e.card; }
   if (e.back) { let pos = p.pos; for (let k = 0; k < e.back; k++) { const pre = BOARD.N.filter(n => n.next.includes(pos)); if (!pre.length) break; const pr = pre.find(n => p.hist.includes(n.seg)) || pre[0]; if (pr.t === "S") break; pos = pr.id; } p.pos = pos; d.back = e.back; }
   return d;
 }
-function nonzero(d) { return ["m", "f", "i", "t", "skip", "skipPay", "back", "saved"].some(k => d[k]); }
+function nonzero(d) { return ["m", "f", "i", "t", "skip", "skipPay", "back", "saved", "fil", "card"].some(k => d[k]) || d.par != null; }
+function checkConq(S, p, t) {
+  p.conq = p.conq || [];
+  Object.keys(CONQ).forEach(k => { if (!p.conq.includes(k) && CONQ[k].ok(p)) { p.conq.push(k); fx(S, { k: "conq", pid: p.pid, c: k }, t); addLog(S, `${p.name} conquistou: ${CONQ[k].n} (+${CONQ[k].b} de legado)`, t); } });
+}
 
 /* ---------- turno ---------- */
 function nextTurn(S, t) {
@@ -72,7 +82,7 @@ function nextTurn(S, t) {
   for (let k = 0; k < G.order.length; k++) {
     i = (i + 1) % G.order.length; const p = P(S, G.order[i]);
     if (!p || p.ret) continue;
-    if (i === 0 || G.order.length === 1) G.round++;
+    if (i === 0 || G.order.length === 1) { G.round++; tlSnap(S, G, legado); }
     if (p.skip > 0) { p.skip--; addLog(S, `${p.name} está lesionado e perde a vez`, t); fx(S, { k: "skip", pid: p.pid }, t); continue; }
     G.turn = p.pid; G.step = "spin"; G.pend = null; G.mv = null; G.dl = dl(S, t, S.settings.tTurn); return;
   }
@@ -109,7 +119,9 @@ function land(S, t) {
     case "F": { const F = FORKS[n.fork]; G.pend = { k: "fork", pid: p.pid, f: n.fork, n: F.n, opts: [F.a, F.b].map(x => ({ seg: x[0], n: x[1], d: x[2] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
     case "E": return retire(S, p, t);
     case "p": { const v = payday(S, p, p.pos, t); return card(S, p, { ic: "💰", n: "Dia de pagamento", txt: `Caiu o salário de ${SEGS[n.seg].n.toLowerCase()}${p.spons ? " + patrocínio" : ""}.`, d: [{ pid: p.pid, m: v }] }, t); }
-    case "c": case "o": { const C = pick(n.t === "c" ? CARDS_C : CARDS_O); const d = apply(S, p, C[2], t); addLog(S, `${p.name}: ${C[0]}`, t); return card(S, p, { ic: SQ[n.t].ic, deck: n.t, n: C[0], txt: C[1], d: [d] }, t); }
+    case "o": if (Math.random() < 0.4) { const V = CARDS_V.filter(v => v.need(p)); if (V.length) { const X = pick(V); G.pend = { k: "choice", pid: p.pid, n: X.n, txt: X.txt, life: 1, emp: false, opts: X.opts.map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; } }
+    // falls through
+    case "c": { const C = pick(n.t === "c" ? CARDS_C : CARDS_O); const d = apply(S, p, C[2], t); addLog(S, `${p.name}: ${C[0]}`, t); return card(S, p, { ic: SQ[n.t].ic, deck: n.t, n: C[0], txt: C[1], d: [d] }, t); }
     case "l": { const d = apply(S, p, { skip: 1, inj: 1, m: -5 }, t); return card(S, p, { ic: "🩹", deck: "l", n: d.saved ? "Lesão evitada!" : "Lesão muscular", txt: d.saved ? "O fisioterapeuta particular salvou você. Segue jogando." : "Departamento médico: perde a próxima vez e paga o tratamento.", d: [d] }, t); }
     case "k": { const opts = Object.keys(KEEP).filter(k => !p.cards.includes(k)); if (!opts.length) { const d = apply(S, p, { m: 10 }, t); return card(S, p, { ic: "🎴", n: "Bônus", txt: "Você já tem todas as cartas guardadas. Leve um bônus.", d: [d] }, t); } const k = pick(opts); p.cards.push(k); return card(S, p, { ic: KEEP[k].ic, deck: "k", n: KEEP[k].n, txt: KEEP[k].d + " Fica guardada com você.", d: [] }, t); }
     case "t": { // final: o jogador gira a roleta
@@ -150,6 +162,12 @@ function inter(S, p, t) {
   G.pend = { k: "target", pid: p.pid, card: I, opts: others.map(x => x.pid) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn);
 }
 function duelRoll(p) { return 1 + rnd(10); }
+function duelEnd(S, t) {
+  const G = S.g, X = G.pend, p = P(S, X.a), q = P(S, X.b), I = X.card;
+  const aw = X.ra + X.ba >= X.rb + X.bb; const W = aw ? p : q, L = aw ? q : p;
+  const d = [apply(S, W, I.win, t), apply(S, L, I.lose, t)];
+  return card(S, p, { ic: "🎲", deck: "x", n: I.n, txt: `${W.name} venceu o duelo.`, duel: { a: p.pid, b: q.pid, ra: X.ra, rb: X.rb, ba: X.ba, bb: X.bb, w: W.pid }, d }, t);
+}
 function resolveTarget(S, tgtPid, t) {
   const G = S.g, p = P(S, G.pend.pid), q = P(S, tgtPid), I = G.pend.card, sc = segOf(p).sc;
   addLog(S, `${p.name} jogou ${I.n} contra ${q.name}`, t);
@@ -158,11 +176,8 @@ function resolveTarget(S, tgtPid, t) {
     G.pend = { k: "pen", pid: p.pid, a: p.pid, b: q.pid, cav: I.k === "cav", n: I.k, title: I.n, max: n, kicks: [], cur: null, stake: Math.round((I.k === "cav" ? 20 : 12) * sc) };
     penNext(S, t); return;
   }
-  if (I.k === "duel") {
-    const ra = duelRoll(p), rb = duelRoll(q), ba = Math.floor(p.fama / 20), bb = Math.floor(q.fama / 20);
-    const aw = ra + ba >= rb + bb; const W = aw ? p : q, L = aw ? q : p;
-    const d = [apply(S, W, I.win, t), apply(S, L, I.lose, t)];
-    return card(S, p, { ic: "🎲", deck: "x", n: I.n, txt: `${W.name} venceu o duelo.`, duel: { a: p.pid, b: q.pid, ra, rb, ba, bb, w: W.pid }, d }, t);
+  if (I.k === "duel") { // cada um gira o próprio dado
+    G.pend = { k: "duel", pid: p.pid, a: p.pid, b: q.pid, card: I, ra: null, rb: null, ba: Math.floor(p.fama / 20), bb: Math.floor(q.fama / 20) }; G.step = "act"; G.dl = dl(S, t, Math.max(20, S.settings.tTurn)); return;
   }
   if (I.k === "both") { const d = [apply(S, p, I.a, t), apply(S, q, I.b, t)]; return card(S, p, { ic: "🤝", deck: "x", n: I.n, txt: I.d, d }, t); }
   if (I.k === "emp") { const v = Math.max(0, Math.min(Math.round(30 * sc), Math.round(q.money * 0.1))); q.money -= v; p.money += v; return card(S, p, { ic: "💼", deck: "x", n: I.n, txt: `O empresário tirou 10% de ${q.name} e repassou para ${p.name}.`, d: [{ pid: p.pid, m: v }, { pid: q.pid, m: -v }] }, t); }
@@ -238,6 +253,7 @@ function resolveNeed(S, t) {
     return card(S, p, { ic: "🇧🇷", deck: "s", n: ok ? "Convocado!" : "Fora da lista", txt: ok ? "Seu nome saiu na lista da seleção. Fama e bônus." : "O técnico preferiu outro. Fica para a próxima.", spin, need: X.need, ok, d: [d] }, t, SPIN);
   }
   if (X.kind === "copa") {
+    if (r >= 6) p.copa = 1;
     const win = r >= 6, d = apply(S, p, win ? { t: 1, f: 15, i: 6, m: 20 } : { f: 2 }, t);
     if (win) fx(S, { k: "title", pid: p.pid, copa: 1, wait: SPIN }, t);
     addLog(S, `${p.name} ${win ? "foi CAMPEÃO DO MUNDO!" : "caiu na Copa"}`, t);
@@ -260,6 +276,7 @@ function retire(S, p, t) {
 }
 function endAct(S, t) { S.g.pend = null; if (alive(S).length === 0) return finish(S, t); nextTurn(S, t); }
 function finish(S, t, reason) {
+  if (S.g) tlSnap(S, S.g, legado);
   S.phase = "final";
   const rank = S.players.map(p => ({ pid: p.pid, leg: legado(p), money: p.money, fama: p.fama, tit: p.tit, idol: p.idol, ret: p.ret, club: p.club, cid: p.cid, hist: p.hist })).sort((a, b) => b.leg - a.leg);
   S.win = { pid: rank[0].pid, rank, reason: reason || "Maior legado da carreira", t };
@@ -308,6 +325,11 @@ function applyAction(S, a, pid, t) {
     card(S, p, { ic: "❓", deck: "q", n: ok ? "Acertou!" : "Errou!", txt: X.q + " Resposta: " + X.opts[X.ans] + ".", quiz: { q: X.q, opts: X.opts, ans: X.ans, pick: i }, d: [d] }, t); return true;
   }
   if (X.k === "target" && a.t === "target" && pid === X.pid && X.opts.includes(a.pid)) { resolveTarget(S, a.pid, t); return true; }
+  if (X.k === "duel" && a.t === "droll") {
+    if (pid === X.a && X.ra == null) X.ra = duelRoll(p); else if (pid === X.b && X.rb == null) X.rb = duelRoll(p); else return false;
+    if (X.ra != null && X.rb != null) { X.done = t; G.dl = t + 2200; } // mostra os dois dados antes do resultado
+    return true;
+  }
   if (X.k === "pen" && X.cur) {
     const c = X.cur; const v = +a.v; if (![0, 1, 2].includes(v)) return false;
     if (a.t === "kick" && pid === c.kicker && c.kick == null) c.kick = v;
@@ -341,6 +363,7 @@ function gameTick(S, t) {
   if (X.k === "choice") return applyAction(S, { t: "choice", i: rnd(X.opts.length) }, X.pid, t) || (endAct(S, t), true);
   if (X.k === "quiz") { applyAction(S, { t: "quiz", i: -1 }, X.pid, t); return true; }
   if (X.k === "target") { resolveTarget(S, pick(X.opts), t); return true; }
+  if (X.k === "duel") { if (X.ra == null) X.ra = duelRoll(P(S, X.a)); if (X.rb == null) X.rb = duelRoll(P(S, X.b)); if (!X.done) { X.done = t; G.dl = t + 2200; return true; } duelEnd(S, t); return true; }
   if (X.k === "auc") { X.who.forEach(w => { if (X.bids[w] == null) X.bids[w] = 0; }); resolveAuction(S, t); return true; }
   if (X.k === "pen") {
     if (X.wait) { X.wait = 0; penNext(S, t); return true; }
