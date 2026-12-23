@@ -815,6 +815,11 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 .csh-in{width:100%;max-height:78dvh;overflow:auto;background:var(--bg2,#121826);border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:shUp .3s cubic-bezier(.2,.9,.3,1) both}
 @keyframes shUp{from{transform:translateY(100%)}}
 @media (min-width:900px){.fsm{height:auto;min-height:0}.fsm-chat{display:none}}
+.endbar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:18px 0}
+.endbar2 .ico,.endbar2 .ic{width:20px;height:20px}
+.sharem{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;animation:spIn .2s both}
+.sharebox{display:flex;flex-direction:column;gap:12px;align-items:center;max-height:100%}
+.sharebox img{max-width:min(420px,92vw);max-height:76vh;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:tvrIn .35s both}
 /* ==== /SHOW ==== */
 
 /* ===== Jogo da Vida do Boleiro: visual (por cima do style.css base) ===== */
@@ -2191,7 +2196,7 @@ function finalView() {
   <div class="card col"><h3>As carreiras</h3><div class="scroll"><table class="tbl rank2"><tr><th>#</th><th>Jogador</th><th>Último clube</th><th>Caminho</th><th>💰</th><th>⭐</th><th>🏆</th><th>❤️</th><th>Legado</th></tr>
   ${R.map((r, k) => { const p = pl(r.pid); return `<tr class="${r.pid === MYPID ? "hum" : ""}"><td class="num">${k + 1}</td><td>${tag(r.pid)}</td><td><span class="row nowrap">${r.cid ? crest(r.cid, "sm") : ""}${esc(r.club || "")}</span></td><td class="small">${(r.hist || []).map(h => SEGS[h].n).join(" → ")}</td><td class="num">${money(r.money)}</td><td class="num">${r.fama}</td><td class="num">${r.tit}</td><td class="num">${r.idol}</td><td class="num"><b>${r.leg}</b></td></tr>`; }).join("")}</table></div>
   <span class="small muted">Legado = dinheiro ÷ 40 mil + fama + 10 por título + idolatria.</span></div>
-  ${isHost() ? `<button class="btn gold big" data-a="again">Jogar de novo</button>` : `<span class="muted small">O anfitrião pode começar outra partida.</span>`}`;
+  ${endBar()}`;
 }
 
 /* ---------- regras, QR ---------- */
@@ -2411,6 +2416,7 @@ function vezTxt() {
   return { who: p.name, txt, av: AV(p), c: p.color, dl: G.dl };
 }
 function trofeuDe() { const p = S.win && pl(S.win.pid); return p ? { html: AV(p), c: p.color } : {}; }
+function shareData() { const w = S.win; if (!w) return null; const W = pl(w.pid); return { logo: MARCA, tl: S.g && S.g.tl, title: "Jogo da Vida do Boleiro", file: "jogo-da-vida-resultado", winner: { name: W.name, av: AV(W) }, reason: w.reason, unit: "legado", rows: w.rank.map(r => { const p = pl(r.pid); return { name: p.name, v: r.leg, color: p.color, av: AV(p) }; }) }; }
 /* ==== /SHOWG ==== */
 /* ==== SHOW: suspense antes das revelações, "vez de fulano", placar de TV e troféu 3D ==== */
 const SHOW = { rk: null, ac: null };
@@ -2530,7 +2536,7 @@ function countdown() {
 setInterval(() => {
   if (typeof S === "undefined" || !S) { SHOW.ph = null; return; }
   const ph = S.phase; if (ph === "lobby") SHOW.lob = 1;
-  if (SHOW.ph === "lobby" && ph && ph !== "lobby" && ph !== "final" && ph !== "lobbyx") countdown();
+  if ((SHOW.ph === "lobby" || SHOW.ph === "final") && ph && ph !== "lobby" && ph !== "final" && ph !== "lobbyx") countdown(); // começo e revanche
   SHOW.ph = ph;
 }, 150);
 
@@ -2566,6 +2572,107 @@ function fitFS() {
   const h = Math.max(440, Math.round(window.innerHeight - top - nh - 6)); if (el.style.height !== h + "px") el.style.height = h + "px";
 }
 setInterval(fitFS, 400); window.addEventListener("resize", fitFS);
+
+/* ---- fim de jogo: revanche com um toque + imagem do resultado para compartilhar ---- */
+function endBar(o) {
+  o = o || {}; const h = typeof isHost === "function" && isHost();
+  return `<div class="endbar2">${h ? `<button class="btn gold big" data-a="rematch">${typeof ico === "function" ? ico("setas") : ""} Revanche</button><button class="btn" data-a="again">${esc(o.again || "Mudar as configurações")}</button>` : `<button class="btn gold big" data-a="askrematch">Pedir revanche</button><span class="small muted">o anfitrião começa com um toque</span>`}<button class="btn" data-a="sharecard">${typeof ico === "function" ? ico("balao") : ""} Compartilhar o resultado</button></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest('[data-a="rematch"],[data-a="askrematch"],[data-a="sharecard"],[data-a="sharedl"],[data-a="sharego"],[data-a="shareclose"]'); if (!b) return;
+  const a = b.dataset.a; e.stopPropagation(); e.preventDefault();
+  if (a === "rematch" && typeof act === "function") act({ t: "rematch" });
+  if (a === "askrematch" && typeof act === "function") { act({ t: "chat", txt: "🔁 Bora revanche!" }); b.disabled = true; b.textContent = "Pedido enviado"; }
+  if (a === "sharecard") shareCard();
+  if (a === "shareclose") { const m = document.querySelector(".sharem"); if (m) m.remove(); }
+  if (a === "sharedl" && SHOW.card) { const l = document.createElement("a"); l.href = URL.createObjectURL(SHOW.card.blob); l.download = SHOW.card.name; document.body.appendChild(l); l.click(); l.remove(); }
+  if (a === "sharego" && SHOW.card) { const f = new File([SHOW.card.blob], SHOW.card.name, { type: "image/png" }); navigator.share({ files: [f], title: SHOW.card.title, text: SHOW.card.text }).catch(() => { }); }
+}, true);
+function svgImg(svg) {
+  return new Promise(res => {
+    if (!svg) return res(null); let x = String(svg).trim(); if (!/xmlns=/.test(x)) x = x.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(x);
+  });
+}
+function cssv(n, d) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
+async function shareCard() {
+  let D; try { D = typeof shareData === "function" ? shareData() : null; } catch (e) { D = null; }
+  if (!D) return;
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const paper = cssv("--paper", "#0c0d10"), panel = cssv("--panel", "#14161c"), ink = cssv("--ink", "#f4f1ea"), acc = cssv("--acc", "#f7c948"), acc2 = cssv("--acc2", "#3fa9f5");
+  const disp = cssv("--display", "Anton, sans-serif"), body = cssv("--body", "Archivo, sans-serif");
+  try { await Promise.all([document.fonts.load(`90px ${disp}`), document.fonts.load(`700 30px ${body}`)]); } catch (e) { }
+  const light = document.documentElement.classList.contains("light");
+  // fundo: cor do tema, dois focos de luz, listras e granulado
+  c.fillStyle = paper; c.fillRect(0, 0, W, H);
+  const g1 = c.createRadialGradient(140, 120, 0, 140, 120, 760); g1.addColorStop(0, al(c, acc, .33)); g1.addColorStop(1, "transparent"); c.fillStyle = g1; c.fillRect(0, 0, W, H);
+  const g2 = c.createRadialGradient(W - 80, H - 200, 0, W - 80, H - 200, 700); g2.addColorStop(0, al(c, acc2, .27)); g2.addColorStop(1, "transparent"); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha = light ? .05 : .04; c.fillStyle = ink; for (let x = -H; x < W; x += 46) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 22, 0); c.lineTo(x + 22 + H, H); c.lineTo(x + H, H); c.fill(); } c.restore();
+  c.save(); for (let i = 0; i < 9000; i++) { c.globalAlpha = Math.random() * .06; c.fillStyle = Math.random() < .5 ? "#000" : "#fff"; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } c.restore();
+  // moldura
+  c.strokeStyle = acc; c.lineWidth = 6; c.globalAlpha = .9; rr(c, 30, 30, W - 60, H - 60, 34); c.stroke(); c.globalAlpha = 1;
+  // logo
+  const logo = await svgImg(D.logo); if (logo) { const lw = 430, lh = lw * (logo.height / logo.width || .48); c.drawImage(logo, (W - lw) / 2, 58, lw, lh); }
+  // faixa
+  let y = 300; c.font = `800 24px ${body}`; c.textAlign = "center"; const band = `RESULTADO FINAL  ·  ${new Date().toLocaleDateString("pt-BR")}${D.mode ? "  ·  " + D.mode.toUpperCase() : ""}`; const bw = c.measureText(band).width + 60;
+  c.fillStyle = acc; rr(c, (W - bw) / 2, y - 34, bw, 50, 25); c.fill(); c.fillStyle = cssv("--on-acc", "#111"); c.fillText(band, W / 2, y);
+  // troféu com a camisa do campeão
+  y = 360; trophy(c, W / 2, y, 1.65); const av = await svgImg(D.winner && D.winner.av);
+  c.save(); c.beginPath(); c.arc(W / 2, y + 92, 58, 0, Math.PI * 2); c.fillStyle = "#fffbea"; c.fill(); c.lineWidth = 6; c.strokeStyle = "#c8901a"; c.stroke(); c.clip(); if (av) c.drawImage(av, W / 2 - 50, y + 42, 100, 100); c.restore();
+  // nome do campeão
+  y = 700; c.fillStyle = ink; c.font = `400 ${fit(c, D.winner.name.toUpperCase(), disp, 120, W - 160)}px ${disp}`; c.fillText(D.winner.name.toUpperCase(), W / 2, y);
+  c.font = `600 30px ${body}`; c.globalAlpha = .85; wrap(c, D.reason || "", W / 2, y + 56, W - 200, 38, 2); c.globalAlpha = 1;
+  // classificação
+  y = 820; const rows = (D.rows || []).slice(0, 6), mx = Math.max(1, ...rows.map(r => +r.v || 0));
+  c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; rr(c, 80, y, W - 160, 70 + rows.length * 66, 26); c.fill();
+  c.textAlign = "left"; c.font = `800 22px ${body}`; c.fillStyle = acc; c.fillText((D.unit ? "CLASSIFICAÇÃO · " + D.unit : "CLASSIFICAÇÃO").toUpperCase(), 116, y + 46);
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i], ry = y + 74 + i * 66;
+    c.font = `400 40px ${disp}`; c.fillStyle = i === 0 ? acc : ink; c.textAlign = "center"; c.fillText(String(i + 1), 132, ry + 38); c.textAlign = "left";
+    const im = await svgImg(r.av); if (im) c.drawImage(im, 166, ry, 50, 50);
+    c.font = `700 30px ${body}`; c.fillStyle = ink; c.fillText(clip(c, r.name, 330), 232, ry + 36);
+    const bx = 580, bw2 = 250, frac = Math.max(.04, (+r.v || 0) / mx); c.fillStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; rr(c, bx, ry + 14, bw2, 22, 11); c.fill(); c.fillStyle = r.color || acc; rr(c, bx, ry + 14, bw2 * frac, 22, 11); c.fill();
+    c.font = `400 34px ${disp}`; c.fillStyle = ink; c.textAlign = "right"; c.fillText(r.label != null ? String(r.label) : String(r.v), W - 116, ry + 38); c.textAlign = "left";
+  }
+  // gráfico da partida, ocupando o espaço que sobra
+  const top = y + 70 + rows.length * 66 + 28, bot = H - 120, tl = D.tl;
+  if (tl && tl.length > 1 && bot - top > 170 && typeof S !== "undefined" && S) {
+    c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; rr(c, 80, top, W - 160, bot - top, 26); c.fill();
+    c.textAlign = "left"; c.font = `800 22px ${body}`; c.fillStyle = acc; c.fillText("COMO FOI A PARTIDA", 116, top + 44);
+    const L = 120, R = W - 120, T = top + 70, B = bot - 36, n = tl.length; let m2 = 1; tl.forEach(r => Object.values(r).forEach(v => m2 = Math.max(m2, v || 0)));
+    c.strokeStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; c.lineWidth = 2; for (let k = 0; k <= 3; k++) { const yy = T + (B - T) * k / 3; c.beginPath(); c.moveTo(L, yy); c.lineTo(R, yy); c.stroke(); }
+    S.players.forEach(p => { if (!tl.some(r => r[p.pid] != null)) return; c.strokeStyle = p.color; c.lineWidth = 6; c.lineJoin = "round"; c.lineCap = "round"; c.beginPath(); tl.forEach((r, i) => { const xx = L + (R - L) * i / (n - 1), yy = B - (B - T) * (r[p.pid] || 0) / m2; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }); c.stroke(); const lx = R, ly = B - (B - T) * (tl[n - 1][p.pid] || 0) / m2; c.fillStyle = p.color; c.beginPath(); c.arc(lx, ly, 9, 0, Math.PI * 2); c.fill(); });
+    c.font = `600 20px ${body}`; c.fillStyle = ink; c.globalAlpha = .6; c.textAlign = "center"; c.fillText(`${n} rodadas`, W / 2, bot - 8); c.globalAlpha = 1;
+  }
+  // rodapé
+  c.textAlign = "center"; c.font = `700 26px ${body}`; c.fillStyle = ink; c.globalAlpha = .75; c.fillText("Jogue com os amigos: " + location.host, W / 2, H - 70); c.globalAlpha = 1;
+  const blob = await new Promise(r => cv.toBlob(r, "image/png")); if (!blob) return;
+  const name = (D.file || "resultado") + ".png", url = URL.createObjectURL(blob);
+  SHOW.card = { blob, name, title: D.title || "Resultado", text: `${D.winner.name} venceu! ${D.reason || ""}`.trim() };
+  const canShare = navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: "image/png" })] });
+  const old = document.querySelector(".sharem"); if (old) old.remove();
+  const m = document.createElement("div"); m.className = "sharem"; m.innerHTML = `<div class="sharebox"><img src="${url}" alt="Resultado"><div class="row">${canShare ? `<button class="btn gold big" data-a="sharego">Compartilhar</button>` : ""}<button class="btn ${canShare ? "" : "gold big"}" data-a="sharedl">Baixar a imagem</button><button class="btn ghost" data-a="shareclose">Fechar</button></div></div>`;
+  m.addEventListener("click", ev => { if (ev.target === m) m.remove(); }); document.body.appendChild(m);
+}
+function al(c, col, a) { c.fillStyle = "#000"; c.fillStyle = col; const v = c.fillStyle; if (v[0] === "#") { const n = parseInt(v.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return v.replace(/rgba?\(([^)]*?)(,\s*[\d.]+)?\)/, (m, x) => `rgba(${x.split(",").slice(0, 3).join(",")},${a})`); }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function fit(c, t, f, max, w) { let s = max; c.font = `400 ${s}px ${f}`; while (s > 40 && c.measureText(t).width > w) { s -= 4; c.font = `400 ${s}px ${f}`; } return s; }
+function clip(c, t, w) { t = String(t || ""); if (c.measureText(t).width <= w) return t; while (t.length > 1 && c.measureText(t + "…").width > w) t = t.slice(0, -1); return t + "…"; }
+function wrap(c, t, x, y, w, lh, max) { const ws = String(t).split(" "); let line = "", n = 0; for (let i = 0; i < ws.length; i++) { const tt = line ? line + " " + ws[i] : ws[i]; if (c.measureText(tt).width > w && line) { c.fillText(n === max - 1 ? clip(c, line + " " + ws.slice(i).join(" "), w) : line, x, y + n * lh); n++; line = ws[i]; if (n >= max) return; } else line = tt; } if (line && n < max) c.fillText(line, x, y + n * lh); }
+function trophy(c, x, y, s) {
+  c.save(); c.translate(x - 50 * s, y - 10 * s); c.scale(s, s);
+  const g = c.createLinearGradient(0, 0, 100, 120); g.addColorStop(0, "#fff3b0"); g.addColorStop(.35, "#f7c948"); g.addColorStop(.7, "#c8901a"); g.addColorStop(1, "#8a6410");
+  c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 24; c.shadowOffsetY = 10;
+  c.fillStyle = g; c.strokeStyle = g; c.lineWidth = 7;
+  c.beginPath(); c.moveTo(24, 8); c.lineTo(76, 8); c.lineTo(76, 36); c.bezierCurveTo(76, 58, 64, 70, 50, 72); c.bezierCurveTo(36, 70, 24, 58, 24, 36); c.closePath(); c.fill();
+  c.shadowBlur = 0; c.shadowOffsetY = 0;
+  c.beginPath(); c.moveTo(24, 16); c.lineTo(12, 16); c.bezierCurveTo(10, 34, 18, 44, 28, 46); c.stroke();
+  c.beginPath(); c.moveTo(76, 16); c.lineTo(88, 16); c.bezierCurveTo(90, 34, 82, 44, 72, 46); c.stroke();
+  c.beginPath(); c.moveTo(45, 72); c.lineTo(55, 72); c.lineTo(57, 92); c.lineTo(43, 92); c.closePath(); c.fill();
+  rr(c, 32, 91, 36, 8, 2); c.fill(); rr(c, 26, 99, 48, 17, 3); c.fill();
+  c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 3; c.lineCap = "round"; c.beginPath(); c.moveTo(32, 14); c.bezierCurveTo(32, 40, 38, 56, 46, 64); c.stroke();
+  c.restore();
+}
 /* ==== /SHOW ==== */
 
 </script></body></html>

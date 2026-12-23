@@ -805,4 +805,9 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 .csh-in{width:100%;max-height:78dvh;overflow:auto;background:var(--bg2,#121826);border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:shUp .3s cubic-bezier(.2,.9,.3,1) both}
 @keyframes shUp{from{transform:translateY(100%)}}
 @media (min-width:900px){.fsm{height:auto;min-height:0}.fsm-chat{display:none}}
+.endbar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:18px 0}
+.endbar2 .ico,.endbar2 .ic{width:20px;height:20px}
+.sharem{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;animation:spIn .2s both}
+.sharebox{display:flex;flex-direction:column;gap:12px;align-items:center;max-height:100%}
+.sharebox img{max-width:min(420px,92vw);max-height:76vh;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:tvrIn .35s both}
 /* ==== /SHOW ==== */
