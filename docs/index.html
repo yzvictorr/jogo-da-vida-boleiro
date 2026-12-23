@@ -1449,6 +1449,7 @@ html:not(.light) .card{border-color:rgba(255,255,255,.14)!important}
 .gcard{border:5px solid #fff!important}
 .gcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 47%,transparent 60%)}
 /* ==== /TEMA ==== */
+html.light #app .apanel .ahead .clock{color:#1f2a44!important}
 /* ==== KIT3: camisas v2 ==== */
 .kitg2{display:grid;grid-template-columns:200px 1fr;gap:14px;margin-top:8px;align-items:start}
 .kg-locker{position:relative;border-radius:16px;padding:18px 12px 12px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#3a3245 0%,#1a1620 55%,#100e14 100%);border:1px solid rgba(255,255,255,.08)}
@@ -1480,6 +1481,29 @@ html.light .kg-tabs button,html.light .kg-num button{border-color:rgba(0,0,0,.15
 svg.kit2{overflow:visible}
 @media (max-width:620px){.kitg2{grid-template-columns:1fr}.kitbk{width:120px}.kg-locker{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;padding:12px}.kg-locker .kg-hook,.kg-spot{display:none}.kg-num{flex-direction:column;margin:0}.kitg2 .kits{grid-template-columns:repeat(4,1fr)}}
 .kitg2 .kits button{color:inherit}
+/* ajustes de layout gerais: campo do nome do tamanho certo e cabeçalho que cabe no celular */
+.grid2:has(.kitg2){grid-template-columns:1fr!important}
+.grid2:has(.kitg2)>label.f,label.f:has(>input#nm){align-self:start;max-width:460px;width:100%}
+label.f>input#nm{height:auto!important;min-height:0!important;flex:none!important}
+.kg-num,.kg-num span,.kg-num b{color:#f3eee6!important}.kg-num span{opacity:.7}
+@media (max-width:560px){
+  header.top .brand>span{display:none!important}
+  header.top .wrap{gap:6px!important}
+  header.top .btn.icb{font-size:0!important;gap:0!important;padding:7px 8px!important;min-width:0!important}
+  header.top .btn.icb svg{width:18px!important;height:18px!important}
+  .hero5 h1,.hero7 h1,.hero6 h1{font-size:clamp(34px,11vw,58px)!important;overflow-wrap:break-word;hyphens:auto}
+}
+/* modo claro: textos que ficavam claros demais em fundo claro */
+html.light .banner p,html.light .dica .tx,html.light .howwin,html.light .win span{color:var(--muted)!important}
+html.light .flash,html.light .tagw,html.light .mq b{color:var(--ink)!important}
+html.light #app .board .tagw,html.light #app .board b.num,html.light #app .board .pos,html.light #app .prow .pinfo b,html.light #app .prow .pinfo small{color:#2a241d!important}
+html.light .prow .pinfo small{opacity:.75}
+html.light .pa-quem li{background:rgba(18,22,30,.78)!important;color:#fff!important}
+html.light .lives b{color:var(--ink)!important}
+html.light .pmoney{color:#8a5a00!important}
+html.light body #app span.tagw{background:rgba(255,255,255,.75)!important;color:#2a241d!important}
+html.light #app .board .tagw,html.light #app .prow .pinfo{--ink:#2a241d}
+@media (max-width:760px){body:has(#vezbar) main{padding-bottom:90px!important}}
 
 /* ==== /KIT3 ==== */
 </style></head><body>
@@ -2592,7 +2616,7 @@ function buzz(p) { try { if (!UI.mute && navigator.vibrate) navigator.vibrate(p)
   Object.keys(W).forEach(k => { const f = SFX[k]; if (typeof f === "function") SFX[k] = function () { buzz(W[k]); return f.apply(this, arguments); }; });
 })();
 const VIN = { seen: null };
-function vinheta() {
+function vinCamp() {
   if (typeof S === "undefined" || !S || S.phase !== "final" || !S.win) return;
   const w = S.win, key = (S.code || "") + ":" + (w.t || w.reason || "");
   if (VIN.seen === key) return; VIN.seen = key;
@@ -2610,7 +2634,7 @@ function vinheta() {
   const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 500); };
   el.onclick = close; setTimeout(close, 4200);
 }
-setInterval(vinheta, 400);
+setInterval(vinCamp, 400);
 
 /* tarja de TV: "sua vez", "começou" */
 function tarja(txt, sub) {
@@ -2756,7 +2780,7 @@ function trofeu3d(o) {
 // coloca o troféu na vinheta de campeão (os jogos que têm a vinheta)
 (function () {
   try {
-    if (typeof vinheta !== "function") return;
+    if (typeof vinCamp !== "function") return;
     const mo = new MutationObserver(() => { const k = document.querySelector(".vinheta .vin-kit:not(.tfok)"); if (!k) return; k.classList.add("tfok"); let o = {}; try { o = typeof trofeuDe === "function" ? trofeuDe() || {} : { html: k.innerHTML }; } catch (e) { o = { html: k.innerHTML }; } if (!o.img && !o.html) o.html = k.innerHTML; k.innerHTML = trofeu3d(o); });
     mo.observe(document.body, { childList: true });
   } catch (e) { }
