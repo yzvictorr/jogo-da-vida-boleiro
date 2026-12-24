@@ -293,6 +293,9 @@ function animDelay(t0) { return `animation-delay:${-Math.max(0, now() - t0)}ms`;
 function revealAt(t1) { return `animation-delay:${Math.round(t1 - now())}ms`; }
 function syncTy() { if (!S || !S.g || !S.g.ty) return; BOARD.N.forEach(n => { if (n.t0 === undefined) n.t0 = n.t; n.t = S.g.ty[n.id] || n.t0; }); }
 function seg(key, cur, opts, dis) { return `<div class="seg">${opts.map(([v, t]) => `<button data-a="set" data-k="${key}" data-v="${v}" class="${String(cur) === String(v) ? "on" : ""}" ${dis ? "disabled" : ""}>${t}</button>`).join("")}</div>`; }
+// taças agrupadas: "Libertadores ×2", das maiores para as menores
+function trophyList(L) { const g = {}; (L || []).forEach(x => { const k = x.n; g[k] = g[k] || { n: k, w: x.w, c: 0 }; g[k].c++; }); return Object.values(g).sort((a, b) => b.w - a.w || b.c - a.c); }
+function trophyChips(L, max) { const T = trophyList(L); if (!T.length) return ""; const sh = max ? T.slice(0, max) : T; return `<div class="trophs">${sh.map(x => `<span class="tro w${Math.min(5, x.w)}" title="${esc(x.n)}: peso ${x.w} no legado">🏆 ${esc(x.n)}${x.c > 1 ? ` <b>×${x.c}</b>` : ""}</span>`).join("")}${max && T.length > max ? `<span class="tro more">+${T.length - max}</span>` : ""}</div>`; }
 function crest(cid, cls, fb) { return `<span class="crw ${cls || ""}">${fb ? `<span class="crf" style="--a:${fb[0]};--b:${fb[1]}">${esc(fb[2])}</span>` : ""}${cid ? `<img src="https://tmssl.akamaized.net/images/wappen/head/${cid}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`; }
 function money(v) { const a = Math.abs(v), s = v < 0 ? "−" : ""; return a >= 1000 ? `${s}R$ ${String(Math.round(a / 100) / 10).replace(".", ",")} mi` : `${s}R$ ${Math.round(a)} mil`; }
 function heartOf(p) { return CLUBS_BR[p.heart] || CLUBS_BR[0]; }
@@ -564,7 +567,7 @@ setInterval(() => { if (S && S.g && S.g.step === "move") placeTokens(); }, 80);
 function gameView() {
   const G = S.g, mob = isMobile();
   const follow = (UI.cam || store("jv_cam") || "seguir") === "seguir";
-  const board = `<div class="card boardcard"><div class="camrow"><span class="small muted">Câmera</span><button class="btn sm ${follow ? "gold" : ""}" data-a="cam" data-k="seguir">Seguir o peão</button><button class="btn sm ${follow ? "" : "gold"}" data-a="cam" data-k="todo">Tabuleiro todo</button></div><div class="stage3d ${mob ? "tr" : ""}"><div class="boardbox b3d ${mob ? "tr" : ""}"><div class="plane">${boardSVG(false)}${sceneHTML(false)}</div></div></div><div class="legend">${["c", "a", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `<span><i style="--c:${SQ[k].col}">${ico(SQ[k].i)}</i>${SQ[k].n}</span>`).join("")}</div></div>`;
+  const board = `<div class="card boardcard"><div class="camrow"><span class="small muted">Câmera</span><button class="btn sm ${follow ? "gold" : ""}" data-a="cam" data-k="seguir">Seguir o peão</button><button class="btn sm ${follow ? "" : "gold"}" data-a="cam" data-k="todo">Tabuleiro todo</button></div><div class="stage3d ${mob ? "tr" : ""} ${follow ? "" : "todo"}"><div class="boardbox b3d ${mob ? "tr" : ""}"><div class="plane">${boardSVG(false)}${sceneHTML(false)}</div></div></div><div class="legend">${["c", "a", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `<span><i style="--c:${SQ[k].col}">${ico(SQ[k].i)}</i>${SQ[k].n}</span>`).join("")}</div></div>`;
   const panel = actionPanel();
   const players = `<div class="pcards">${G.order.map(pid => playerCard(P2(pid))).join("")}</div>`;
   const host = isHost() ? `<div class="row"><button class="btn sm ghost" data-a="endgame">${UI.endAsk ? "Encerrar mesmo?" : "Encerrar partida"}</button></div>` : "";
@@ -579,25 +582,35 @@ function P2(pid) { return S.players.find(p => p.pid === pid) || { pid, name: "?"
 function miniMe() { const p = me(); return p ? `<div class="mime">${playerCard(p, true)}</div>` : ""; }
 function playerCard(p, compact) {
   const turn = S.g.turn === p.pid, segN = p.ret ? "Aposentado" : (SEGS[(BOARD.N[p.pos] || {}).seg] || {}).n || "", H = heartOf(p);
-  const cl = p.cid ? crest(p.cid, "md", [H[2], H[3], sigla(p.club || "")]) : `<span class="crw md"><span class="crf esc">🌱</span></span>`;
+  const cl = p.cid ? crest(p.cid, "md", p.kit ? [p.kit[0], p.kit[1], sigla(p.club || "")] : [H[2], H[3], sigla(p.club || "")]) : p.kit ? crest(0, "md", [p.kit[0], p.kit[1], sigla(p.club || "")]) : `<span class="crw md"><span class="crf esc">🌱</span></span>`, mt = (p.cid && !p.ret && !/\(base\)/.test(p.club || "")) ? S.players.filter(x => x.pid !== p.pid && !x.ret && x.cid === p.cid && !/\(base\)/.test(x.club || "")) : [];
   return `<div class="pcard ${turn ? "turn" : ""} ${p.ret ? "retd" : ""} ${online(p.pid) ? "" : "off"}" style="--c:${p.color}">
-    <div class="ph">${cl}<div class="pn">${tag(p.pid)}<small>${esc(p.club || "")} · ${p.age || 12} anos</small></div><span class="spacer"></span><div class="lg"><b class="num">${p.leg || 0}</b><small>legado</small></div></div>
+    <div class="ph">${cl}<div class="pn">${tag(p.pid)}<small class="pclub">${esc(p.club || "")}</small><small class="page">${p.age || 12} anos${p.plan ? " · 📚 faculdade" : ""}</small></div><span class="spacer"></span><div class="lg"><b class="num">${p.leg || 0}</b><small>legado</small></div></div>
     <div class="pst"><span title="Dinheiro">💰 <b>${money(p.money || 0)}</b></span><span title="Títulos">🏆 <b>${p.tit || 0}</b></span><span title="Idolatria">❤️ <b>${p.idol || 0}</b></span></div>
     <div class="fbar" title="Fama"><i style="width:${p.fama || 0}%"></i><span>⭐ Fama ${p.fama || 0}</span></div>
+    ${trophyChips(p.tits, compact ? 2 : 4)}
     ${(p.conq || []).length ? `<div class="conqs">${p.conq.map(k => CONQ[k] ? `<span class="conq" title="${esc(CONQ[k].n)}: +${CONQ[k].b} de legado">${CONQ[k].ic}<b>${esc(CONQ[k].n)}</b></span>` : "").join("")}</div>` : ""}
-    ${compact ? "" : `<div class="ptags"><span class="pill">${esc(segN)}</span>${p.ret ? `<span class="pill gold">🏖️ ${p.ret}º aposentado</span>` : ""}${p.skip ? `<span class="pill bad">🩹 lesionado</span>` : ""}${p.par === 1 ? `<span class="pill">💞 namorando</span>` : p.par === 2 ? `<span class="pill">💍 casado</span>` : ""}${p.fil ? `<span class="pill">👶 ${p.fil} ${p.fil > 1 ? "filhos" : "filho"}</span>` : ""}${p.spons ? `<span class="pill ok">💼 patrocínio +${p.spons}</span>` : ""}${(p.cards || []).map(k => `<span class="pill" title="${esc(KEEP[k].d)}">${KEEP[k].ic} ${esc(KEEP[k].n)}</span>`).join("")}</div>`}
+    ${compact ? "" : `<div class="ptags"><span class="pill">${esc(segN)}</span>${mt.length ? `<span class="pill gold" title="Companheiros de time: título em final vale para todos">🤝 joga com ${esc(mt.map(x => x.name).join(", "))}</span>` : ""}${p.ret ? `<span class="pill gold">🏖️ ${p.ret}º aposentado</span>` : ""}${p.skip ? `<span class="pill bad">🩹 lesionado</span>` : ""}${p.par === 1 ? `<span class="pill">💞 namorando</span>` : p.par === 2 ? `<span class="pill">💍 casado</span>` : ""}${p.fil ? `<span class="pill">👶 ${p.fil} ${p.fil > 1 ? "filhos" : "filho"}</span>` : ""}${p.spons ? `<span class="pill ok">💼 patrocínio +${p.spons}</span>` : ""}${(p.cards || []).map(k => `<span class="pill" title="${esc(KEEP[k].d)}">${KEEP[k].ic} ${esc(KEEP[k].n)}</span>`).join("")}</div>`}
   </div>`;
 }
 function wheel(v, t0, spinning) {
-  const n = 10, segs = Array.from({ length: n }, (_, i) => { const a0 = (i / n) * 360 - 90 - 18, a1 = a0 + 36, r = 46, rad = a => a * Math.PI / 180; const x0 = 50 + r * Math.cos(rad(a0)), y0 = 50 + r * Math.sin(rad(a0)), x1 = 50 + r * Math.cos(rad(a1)), y1 = 50 + r * Math.sin(rad(a1)); const tx = 50 + 33 * Math.cos(rad(a0 + 18)), ty = 50 + 33 * Math.sin(rad(a0 + 18)); return `<path d="M50 50 L${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${i % 2 ? "#13233f" : "#1c335a"}" stroke="#0b1426" stroke-width=".6"/><text x="${tx.toFixed(2)}" y="${(ty + 3.2).toFixed(2)}" text-anchor="middle" font-size="9" font-weight="900" fill="${[1, 5, 10].includes(i + 1) ? "#f7c948" : "#fff"}" transform="rotate(${a0 + 18 + 90} ${tx.toFixed(2)} ${ty.toFixed(2)})">${i + 1}</text>`; }).join("");
+  // roda da fortuna: 10 gomos em 4 cores do jogo, pinos dourados na borda e o número em destaque
+  const n = 10, C = ["#ff4d61", "#f7c948", "#2a6df0", "#19c37d"], R = 44, rad = a => a * Math.PI / 180, P = (a, r) => [50 + r * Math.cos(rad(a)), 50 + r * Math.sin(rad(a))];
+  const segs = Array.from({ length: n }, (_, i) => {
+    const a0 = (i / n) * 360 - 90 - 18, a1 = a0 + 36, [x0, y0] = P(a0, R), [x1, y1] = P(a1, R), [tx, ty] = P(a0 + 18, 31), fill = C[i % 4], dark = fill === "#f7c948";
+    return `<path d="M50 50 L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${fill}" stroke="#0b1b4d" stroke-width=".9"/>` +
+      `<text x="${tx.toFixed(2)}" y="${(ty + 4).toFixed(2)}" text-anchor="middle" font-family="'Luckiest Guy','Fredoka',sans-serif" font-size="11.5" fill="${dark ? "#0b1b4d" : "#fff"}" stroke="${dark ? "none" : "#0b1b4d"}" stroke-width="1.1" paint-order="stroke" transform="rotate(${a0 + 18 + 90} ${tx.toFixed(2)} ${ty.toFixed(2)})">${i + 1}</text>`;
+  }).join("");
+  const pegs = Array.from({ length: n }, (_, i) => { const [x, y] = P((i / n) * 360 - 90 - 18, 46.6); return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.7" fill="#ffe08a" stroke="#0b1b4d" stroke-width=".6"/>`; }).join("");
+  const shine = `<path d="M50 6 A44 44 0 0 1 92 38 L50 50 Z" fill="#fff" opacity=".10"/>`;
   const rot = v ? -((v - 1) * 36) : 0;
-  return `<div class="wheel ${spinning ? "spin" : ""}" style="--rot:${rot - 1800}deg;${spinning ? animDelay(t0) : `transform:rotate(${rot}deg)`}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#f7c948"/>${segs}<circle cx="50" cy="50" r="10" fill="#0b1426" stroke="#f7c948" stroke-width="2"/></svg></div><div class="wpin"></div>`;
+  return `<div class="wheel wheel2 ${spinning ? "spin" : ""}" style="--rot:${rot - 1800}deg;${spinning ? animDelay(t0) : `transform:rotate(${rot}deg)`}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.5" fill="#0b1b4d"/><circle cx="50" cy="50" r="48" fill="#f7c948"/><circle cx="50" cy="50" r="45.2" fill="#0b1b4d"/>${segs}${shine}${pegs}<circle cx="50" cy="50" r="11" fill="#0b1b4d"/><circle cx="50" cy="50" r="9" fill="#f7c948" stroke="#fff" stroke-width=".8"/><path d="M50 44.6 l1.6 3.4 3.7.4-2.8 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.8-2.5 3.7-.4z" fill="#0b1b4d"/></svg></div><div class="wpin wpin2"><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 29 L2 7 A10 10 0 1 1 22 7 Z" fill="#ff4d61" stroke="#0b1b4d" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="9" r="3.4" fill="#fff" stroke="#0b1b4d" stroke-width="1.6"/></svg></div>`;
 }
 function dlt(d) {
   const p = pl(d.pid), parts = [];
   if (d.m) parts.push(`<span class="${d.m > 0 ? "up" : "dn"}">💰 ${d.m > 0 ? "+" : ""}${money(d.m)}</span>`);
   if (d.f) parts.push(`<span class="${d.f > 0 ? "up" : "dn"}">⭐ ${d.f > 0 ? "+" : ""}${d.f}</span>`);
   if (d.t) parts.push(`<span class="up">🏆 +${d.t}</span>`);
+  if (d.to) parts.push(`<span class="up">✍️ ${esc(d.to)}</span>`);
   if (d.i) parts.push(`<span class="${d.i > 0 ? "up" : "dn"}">❤️ ${d.i > 0 ? "+" : ""}${d.i}</span>`);
   if (d.skip) parts.push(`<span class="dn">🩹 perde a vez</span>`);
   if (d.skipPay) parts.push(`<span class="dn">sem o próximo salário</span>`);
@@ -686,8 +699,8 @@ function finalView() {
   return `<section class="champ2" style="--c:${W.color}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">Maior legado</span><h1>${AV(W)} ${esc(W.name)}</h1><p>${esc(w.reason)}</p></section>
   ${timelineHTML(S.g && S.g.tl, { title: "Legado de cada carreira, rodada a rodada" })}
   <div class="card col"><h3>As carreiras</h3><div class="scroll"><table class="tbl rank2"><tr><th>#</th><th>Jogador</th><th>Último clube</th><th>Caminho</th><th>💰</th><th>⭐</th><th>🏆</th><th>❤️</th><th>Legado</th></tr>
-  ${R.map((r, k) => { const p = pl(r.pid); return `<tr class="${r.pid === MYPID ? "hum" : ""}"><td class="num">${k + 1}</td><td>${tag(r.pid)}</td><td><span class="row nowrap">${r.cid ? crest(r.cid, "sm") : ""}${esc(r.club || "")}</span></td><td class="small">${(r.hist || []).map(h => SEGS[h].n).join(" → ")}</td><td class="num">${money(r.money)}</td><td class="num">${r.fama}</td><td class="num">${r.tit}</td><td class="num">${r.idol}</td><td class="num"><b>${r.leg}</b></td></tr>`; }).join("")}</table></div>
-  <span class="small muted">Legado = dinheiro ÷ 40 mil + fama + 10 por título + idolatria.</span></div>
+  ${R.map((r, k) => { const p = pl(r.pid); return `<tr class="${r.pid === MYPID ? "hum" : ""}"><td class="num">${k + 1}</td><td>${tag(r.pid)}</td><td><span class="row nowrap">${r.cid ? crest(r.cid, "sm") : ""}${esc(r.club || "")}</span></td><td class="small">${(r.hist || []).map(h => SEGS[h].n).join(" → ")}</td><td class="num">${money(r.money)}</td><td class="num">${r.fama}</td><td class="num">${r.tit}${(r.tits || []).length ? `<div class="small" style="font-family:var(--body);white-space:normal;min-width:160px">${trophyList(r.tits).map(x => esc(x.n) + (x.c > 1 ? " ×" + x.c : "")).join(", ")}</div>` : ""}</td><td class="num">${r.idol}</td><td class="num"><b>${r.leg}</b></td></tr>`; }).join("")}</table></div>
+  <span class="small muted">Legado = dinheiro ÷ 40 mil + fama + títulos (estadual 5, Copa do Brasil 10, Brasileirão 15, Libertadores 20, Champions e Mundial de Clubes 25, Copa do Mundo 40) + idolatria + conquistas.</span></div>
   ${endBar()}`;
 }
 
@@ -699,7 +712,7 @@ function rulesModal() {
     <h4>As 4 decisões</h4><p>Nas casas 🔀 você para e escolhe o caminho: faculdade ou foco total, clube do coração ou rival que paga mais, Europa cedo ou ficar no Brasil, Arábia ou elite até o fim. Cada caminho tem salário, casas e riscos diferentes.</p>
     <h4>Interação</h4><p>Nas casas 🤝 você puxa uma carta contra um adversário: disputa de pênaltis, cavadinha, clássico, treta nas redes, convocação disputada, dupla de ataque, briga no vestiário, padrinho, leilão relâmpago e outras.</p>
     <h4>Cartas guardadas</h4><p>🩺 Fisioterapeuta anula uma lesão, 🎙️ Assessoria de imprensa anula uma perda de fama, 💼 Empresário top aumenta em 50% a próxima proposta.</p>
-    <h4>Como ganhar</h4><p>Quando todo mundo se aposentar, vence o maior <b>legado</b>: dinheiro ÷ 40 mil + fama + 10 por título + idolatria. Quem se aposenta primeiro ganha uma despedida mais gorda.</p></div></div>`;
+    <h4>Como ganhar</h4><p>Quando todo mundo se aposentar, vence o maior <b>legado</b>: dinheiro ÷ 40 mil + fama + títulos + idolatria. Cada título vale pelo tamanho da taça: estadual 5, Copa do Brasil 10, Brasileirão 15, Libertadores 20, Champions e Mundial de Clubes 25 e Copa do Mundo 40. Taças grandes também são mais difíceis na roleta da final. Quem se aposenta primeiro ganha uma despedida mais gorda.</p></div></div>`;
 }
 function qrModal() { return `<div class="modal" data-a="qrclose"><div class="mbox qrbox" data-stop="1"><button class="btn sm ghost mx" data-a="qrclose">${ic("x")}</button><h3>Aponte a câmera</h3><div id="qrc" class="qrc"><span class="muted">Gerando…</span></div><b class="qrcode num">${codeTxt(S.code)}</b></div></div>`; }
 function whoModal() { return ""; }
@@ -727,7 +740,8 @@ function effects(prev) {
     setTimeout(() => {
       if (f.k === "pay") { SFX.coin(); banner(`💰 ${esc(p.name)} +${money(f.v)}`, "pay"); }
       if (f.k === "nopay") { SFX.bad(); banner(`😬 ${esc(p.name)} ficou sem salário`, "bad"); }
-      if (f.k === "title") setTimeout(() => { SFX.win(); confetti(f.copa ? 160 : 70); banner(f.copa ? `🌎 ${esc(p.name)} CAMPEÃO DO MUNDO!` : `🏆 ${esc(p.name)} é campeão!`, "gold"); }, Math.max(0, (f.wait || 0) - (now() - f.t)));
+      if (f.k === "title") setTimeout(() => { SFX.win(); confetti(f.copa ? 160 : f.big ? 120 : 70); banner(f.copa ? `🌎 ${esc(p.name)} CAMPEÃO DO MUNDO!` : (f.mates && f.mates.length ? `🏆 ${esc([p.name].concat(f.mates.map(m => pl(m).name)).join(" e "))} são campeões juntos${f.tn ? ": " + esc(f.tn) : ""}!` : `🏆 ${esc(p.name)} é campeão${f.tn ? (/^(Brasileir|Campeonato|Mundial|Hall|campeonato)/.test(f.tn) ? " do " : " da ") + esc(f.tn) : ""}!`), "gold"); }, Math.max(0, (f.wait || 0) - (now() - f.t)));
+      if (f.k === "transf") { SFX.coin(); banner(`✍️ ${esc(p.name)} assinou com o ${esc(f.club)}`, "pay"); }
       if (f.k === "ret") { SFX.win(); banner(`🏖️ ${esc(p.name)} pendurou as chuteiras (${f.n}º)`, "gold"); }
       if (f.k === "fork") banner(`🔀 ${esc(p.name)}: ${esc(SEGS[f.seg].n)}`);
       if (f.k === "conq" && CONQ[f.c]) { SFX.win(); confetti(60); banner(`${CONQ[f.c].ic} ${esc(p.name)}: ${esc(CONQ[f.c].n)}! +${CONQ[f.c].b} de legado`, "gold"); }

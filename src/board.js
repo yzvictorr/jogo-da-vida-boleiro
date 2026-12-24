@@ -122,7 +122,7 @@ const CARDS_SA = [
   ["s", "Dancinha viralizou", "Sua comemoração virou trend.", { f: 7 }],
   ["s", "Golaço no Fla-Flu da várzea", "Jogou escondido no fim de semana e ninguém do clube viu.", { i: 4, f: 2 }],
   ["s", "Renovação automática", "Bateu a meta de jogos e o contrato renovou com aumento.", { m: 14, i: 3 }],
-  ["s", "Gol na final do estadual", "Título e faixa de campeão.", { t: 1, f: 5 }],
+  ["s", "Gol na final do estadual", "Título e faixa de campeão.", { t: 1, tn: "Campeonato Estadual", tw: 1, f: 5 }],
   ["s", "Torcida fez música pra você", "O grito da arquibancada agora tem o seu nome.", { i: 8 }],
   ["s", "Seleção da temporada", "Entrou no time ideal do campeonato.", { f: 6, m: 8 }],
   ["s", "Atalho no treino", "O preparador físico liberou a folga e você descansou bem.", { fwd: 3 }],
@@ -153,14 +153,25 @@ const CARDS_SA = [
 ];
 // propostas (escolha entre duas)
 const CARDS_Z = [
-  ["Proposta da China", "Um clube chinês oferece um caminhão de dinheiro por um ano.", [["Aceitar", { m: 60, f: -8, i: -6 }], ["Recusar", { i: 6, f: 2 }]]],
+  ["Proposta da China", "Um clube chinês oferece um caminhão de dinheiro por um ano.", [["Aceitar", { m: 60, f: -8, i: -6, to: "cn" }], ["Recusar", { i: 6, f: 2 }]]],
   ["Patrocínio de casa de aposta", "Dinheiro alto, mas a imagem pode sujar.", [["Assinar", { m: 40, f: -3 }], ["Recusar", { i: 4, f: 2 }]]],
-  ["Empréstimo para jogar mais", "Um time menor quer você como titular.", [["Ir", { f: 6, m: -5 }], ["Ficar e brigar", { i: 4, m: 5 }]]],
-  ["Clube rico do mesmo país", "Oferecem o dobro do salário.", [["Trocar de clube", { m: 45, i: -8 }], ["Ficar", { i: 8 }]]],
+  ["Empréstimo para jogar mais", "Um time menor quer você como titular.", [["Ir", { f: 6, m: -5, to: "loan" }], ["Ficar e brigar", { i: 4, m: 5 }]]],
+  ["Clube rico do mesmo país", "Oferecem o dobro do salário.", [["Trocar de clube", { m: 45, i: -8, to: "br" }], ["Ficar", { i: 8 }]]],
   ["Reality show", "Querem você confinado num programa de TV nas férias.", [["Participar", { f: 10, m: 15, i: -4 }], ["Descansar", { skip: 0, i: 2 }]]],
   ["Renovar ou testar o mercado", "O contrato está acabando.", [["Renovar já", { m: 20, i: 5 }], ["Esperar propostas", { m: 50, i: -6, f: 3 }]]],
-  ["Convite para a MLS", "Os EUA querem você para promover a liga.", [["Ir para os EUA", { m: 50, f: 4, i: -5 }], ["Ficar", { i: 5 }]]]
+  ["Convite para a MLS", "Os EUA querem você para promover a liga.", [["Ir para os EUA", { m: 50, f: 4, i: -5, to: "us" }], ["Ficar", { i: 5 }]]],
+  ["Gigante europeu bateu na porta", "Um dos maiores clubes do mundo fez uma proposta oficial.", [["Assinar", { m: 40, f: 8, i: -6, to: "eu" }], ["Ficar onde está", { i: 6 }]]],
+  ["Portugal como vitrine", "Um grande de Portugal quer você para depois te vender para a Europa.", [["Ir para Portugal", { m: 25, f: 6, i: -3, to: "pt" }], ["Recusar", { i: 3 }]]],
+  ["Volta para casa", "O clube do coração quer você de volta. A torcida já está fazendo campanha.", [["Voltar", { i: 12, m: -10, to: "heart" }], ["Seguir a carreira", { m: 15, i: -2 }]], p => p.cid && p.cid !== CLUBS_BR[p.heart][1]],
+  ["O rival quer você", "O maior rival do seu clube do coração ofereceu um contrato gordo.", [["Trocar de lado", { m: 50, i: -12, f: 4, to: "rival" }], ["Jamais", { i: 8 }]], p => p.cid !== (CLUBS_BR.find(c => c[0] === CLUBS_BR[p.heart][4]) || [])[1]],
+  ["Clube do Nordeste", "Um clube nordestino em ascensão te quer como estrela do time.", [["Ser a estrela", { m: 20, f: 3, i: 4, to: "ne" }], ["Recusar", { m: 5 }]]],
+  ["Janela de transferências", "Seu empresário trouxe três sondagens de clubes brasileiros.", [["Trocar de clube", { m: 25, f: 3, to: "br" }], ["Ficar", { i: 5 }]]]
 ];
+// destinos das transferências (ids do Transfermarkt para os escudos)
+const CLUBS_PT = [["Benfica", 294], ["Porto", 720], ["Sporting", 336]];
+const CLUBS_US = [["Inter Miami", 69261, "#f5b6cd", "#231f20"], ["LA Galaxy", 1061, "#00245d", "#f1aa00"], ["New York City", 40058, "#6aacdf", "#00285e"], ["Orlando City", 45604, "#633492", "#fde192"]];
+const CLUBS_CN = [["Shanghai Port", 27190, "#ba2c22", "#ffffff"], ["Shandong Taishan", 3182, "#ff6600", "#ffffff"], ["Beijing Guoan", 3176, "#008f4c", "#fff200"], ["Shanghai Shenhua", 3183, "#0058ab", "#ffffff"]];
+const NE_CLUBS = ["Bahia", "Fortaleza", "Sport", "Ceará", "Vitória"];
 // vida pessoal: decisões que mudam de acordo com a fase da vida (par: 0 solteiro, 1 namorando, 2 casado)
 const CARDS_V = [
   { need: p => !p.par, n: "Namoro sério", txt: "Você conheceu alguém fora do futebol e a imprensa já está de olho.", opts: [["Assumir o namoro", { f: 3, i: 2, par: 1 }], ["Curtir a solteirice", { f: 4, i: -3 }]] },
@@ -190,9 +201,10 @@ const INTER = [
   { k: "both", n: "Briga no vestiário", d: "Você e o adversário escolhido saem no soco. Os dois pagam multa e perdem fama.", a: { m: -8, f: -3 }, b: { m: -8, f: -3, skip: 1 } },
   { k: "both", n: "Padrinho", d: "Você apadrinha um adversário: paga as chuteiras dele. Ele ganha fama, você ganha idolatria.", a: { m: -8, i: 8 }, b: { f: 6, m: 8 } },
   { k: "both", n: "Roubou a vaga", d: "Você tomou a vaga de titular de um adversário.", a: { f: 6, m: 5 }, b: { f: -6, skipPay: 1 } },
+  { k: "swap", n: "Troca de clubes", d: "Escolha um adversário: vocês trocam de clube na janela. Quem for para o clube maior ganha fama, o outro ganha dinheiro." },
   { k: "emp", n: "Empresário em comum", d: "Vocês têm o mesmo empresário. Ele cobra 10% do adversário escolhido e repassa para você (até R$ 30 mil × fase)." },
   { k: "img", n: "Contrato de imagem", d: "Campanha conjunta com um adversário. O dinheiro é dividido: quem tiver mais fama leva 2/3." },
   { k: "fare", n: "Jogo de despedida", d: "Você organiza um jogo beneficente. Todos os outros pagam o ingresso para você e a sua idolatria sobe." },
   { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
 ];
-if (typeof module !== "undefined") module.exports = { SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
+if (typeof module !== "undefined") module.exports = { CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };

@@ -669,3 +669,64 @@ html.light #app .board .tagw,html.light #app .prow .pinfo{--ink:#2a241d}
 
 /* muitos peões na mesma casa (até 16 jogadores) */
 .tok.crowd{scale:.85}.tok.crowd2{scale:.72}
+
+/* tabuleiro todo cabe na tela; nome do clube e idade sem cortar */
+/* "tabuleiro todo": menos inclinação e prancha menor para as fileiras de baixo (mais perto da câmera) não saírem pelas laterais */
+@media(min-width:761px){
+  .stage3d.todo{--tilt:30deg;max-width:min(100%,calc((100vh - 220px) / 1.08));margin:0 auto;padding-bottom:4%}
+  .stage3d.todo .plane{width:86%!important;margin-left:7%;margin-bottom:0!important;transform:rotateX(var(--tilt))!important}
+}
+.ph .pn small.pclub{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;font-weight:700;color:color-mix(in srgb,var(--ink,#fff) 80%,transparent)}
+.ph .pn small.page{white-space:normal}
+@media(max-width:760px){.stage3d.tr.todo{--tilt:14deg;padding-top:2%}.stage3d.tr.todo .plane{margin-top:-2%!important;margin-bottom:-2%!important}}
+@media(max-width:760px){.fsm-top .stage3d.tr.todo{max-width:calc((0.54 * (100dvh - 150px) - 54px) * 0.74);margin:0 auto!important}}
+
+/* taças do jogador */
+.trophs{display:flex;flex-wrap:wrap;gap:4px}
+.tro{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(247,201,72,.10);border:1px solid rgba(247,201,72,.28);color:#f2e1a6;white-space:nowrap}
+.tro b{color:#ffd23f}.tro.w4{background:rgba(247,201,72,.2)}.tro.w5{background:linear-gradient(90deg,rgba(247,201,72,.4),rgba(255,138,61,.3));border-color:#f7c948;color:#fff}
+.tro.more{opacity:.7}
+.pcard .tro,html.light .pcard .tro{color:#ffe7a0!important}.pcard .trophs{flex-direction:row}
+/* MODEFIX START · textos legíveis nos dois modos */
+/* cronômetro da fase: no modo claro ele fica sobre fundo claro, então usa a cor do texto */
+html.light .clock:not(.dmtime .clock):not(.board .clock){--ink:inherit!important;--muted:inherit!important;color:var(--ink)!important}
+html.light .clock.hot{color:var(--red,#d62839)!important}
+/* etiqueta com nome do jogador: fundo claro no modo claro, então texto escuro (mesmo sobre o tabuleiro escuro) */
+html.light .tagw:not(#z):not(#y),html.light .tagw:not(#z):not(#y) *{color:#22201c!important}
+html.light .tagw:not(#z):not(#y){background:rgba(255,255,255,.82)!important}
+/* o tabuleiro é escuro também no modo claro: nomes das fases em branco */
+html.light #app svg text.bandt{fill:rgba(255,255,255,.62)!important}
+/* MODEFIX END */
+/* SHOWTH START · viradas de tela no estilo deste jogo (cores fixas: valem no modo claro e no escuro) */
+body .vin .vstripe{background:#ff4d61!important;border-top:8px solid #f7c948;border-bottom:8px solid #f7c948;box-shadow:0 14px 0 rgba(10,20,60,.35)}
+body .vin .vtxt{}
+body .vin .vtxt b{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-weight:400!important;text-transform:uppercase!important;color:#ffffff!important;text-shadow:0 5px 0 #0b1b4d,3px 3px 0 #0b1b4d,-3px 3px 0 #0b1b4d!important}
+body .vin .vtxt small{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-weight:400!important;color:#f7c948!important;letter-spacing:.12em}
+body .cdown{background:repeating-conic-gradient(from 0deg at 50% 50%,#2a6df0 0 10deg,#2361dc 10deg 20deg)!important}
+body .cdown b{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-weight:400!important;color:#ffffff!important;text-shadow:0 5px 0 #0b1b4d,3px 3px 0 #0b1b4d,-3px 3px 0 #0b1b4d!important}
+body .cdown b.go{color:#f7c948!important}
+body .suspense .sp-dots i{background:#f7c948!important;box-shadow:none!important}
+body .vinheta{background:repeating-conic-gradient(from 0deg at 50% 50%,#2a6df0 0 10deg,#2361dc 10deg 20deg)!important}
+body .vinheta::before{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0 8deg,transparent 8deg 20deg)!important}
+body .vinheta .vin-k{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-weight:400!important;background:#ff4d61!important;color:#fff!important;border-radius:999px;box-shadow:0 4px 0 #0b1b4d;font-family:'Luckiest Guy',sans-serif;letter-spacing:.08em}
+body .vinheta .vin-n{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-weight:400!important;text-transform:uppercase!important;color:#f7c948!important;text-shadow:0 6px 0 #0b1b4d,4px 4px 0 #0b1b4d,-4px 4px 0 #0b1b4d!important}
+body .vinheta .vin-r{color:#e6eeff!important}
+body .vinheta .vin-tap{color:#e6eeff!important}
+body .tvr{background:repeating-conic-gradient(from 0deg at 50% 50%,#2a6df0 0 10deg,#2361dc 10deg 20deg)!important;color:#ffffff!important}
+body .tvr .tv-kick{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-weight:400!important;background:#ff4d61!important;color:#fff!important;border-radius:999px;box-shadow:0 4px 0 #0b1b4d;font-family:'Luckiest Guy',sans-serif;letter-spacing:.08em}
+body .tvr .tv-title,body .tvr.show .tv-title{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-weight:400!important;text-transform:uppercase!important;color:#f7c948!important;text-shadow:0 6px 0 #0b1b4d,4px 4px 0 #0b1b4d,-4px 4px 0 #0b1b4d!important}
+body .tvr .tv-count span{font-family:'Luckiest Guy','Fredoka',sans-serif!important;color:#ffffff!important;text-shadow:0 5px 0 #0b1b4d,3px 3px 0 #0b1b4d,-3px 3px 0 #0b1b4d!important}
+body .tvr .tv-sub,body .tvr.show .tv-sub{color:#e6eeff!important}
+body .tvr .tv-x,body .tvr.show .tv-x{color:#e6eeff!important}
+body .tvr .tv-bars i{background:rgba(0,0,0,.45)!important;border-color:#f7c948!important;box-shadow:none!important}
+/* SHOWTH END */
+/* roda da fortuna v2: cores do jogo, pinos, ponteiro de lingueta e texto do resultado legível nos dois modos */
+.wheel.wheel2{box-shadow:0 10px 0 #0b1b4d,0 22px 34px rgba(11,27,77,.45)!important;background:#0b1b4d}
+.wpin.wpin2{border:0!important;width:30px;height:38px;margin-left:-15px;top:-16px;filter:drop-shadow(0 3px 2px rgba(11,27,77,.45));transform-origin:50% 25%;z-index:2}
+.wpin.wpin2 svg{width:100%;height:100%;display:block}
+.wbox:has(.wheel.spin) .wpin2{animation:wflap .11s ease-in-out 14 alternate}
+@keyframes wflap{from{transform:rotate(0)}to{transform:rotate(-14deg)}}
+.spinres b{font-family:"Luckiest Guy","Fredoka",sans-serif;color:#ff4d61!important;-webkit-text-stroke:0;text-shadow:0 3px 0 #0b1b4d}
+.spinres span{color:var(--ink,#13203f)!important;opacity:.85}
+@media (prefers-reduced-motion:reduce){.wbox .wpin2{animation:none!important}}
+

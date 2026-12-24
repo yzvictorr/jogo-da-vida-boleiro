@@ -25,7 +25,30 @@ function makeTypes() {
 }
 function segOf(p) { return SEGS[nd(p.pos).seg] || SEGS.A; }
 function conqBonus(p) { return (p.conq || []).reduce((s, k) => s + (CONQ[k] ? CONQ[k].b : 0), 0); }
-function legado(p) { return Math.round(p.money / 40 + p.fama + p.tit * 10 + p.idol + conqBonus(p)); }
+function titPts(p) { return p.tits && p.tits.length ? p.tits.reduce((s, x) => s + x.w * 5, 0) + Math.max(0, (p.tit || 0) - p.tits.length) * 10 : (p.tit || 0) * 10; }
+function legado(p) { return Math.round(p.money / 40 + p.fama + titPts(p) + p.idol + conqBonus(p)); }
+// qual taça está em jogo: depende da fase da carreira e de onde o jogador joga (peso 1 = estadual ... 5 = Champions/Mundial)
+const T_EST = ["Campeonato Estadual", 1], T_CB = ["Copa do Brasil", 2], T_BR = ["Brasileirão", 3], T_LIB = ["Libertadores", 4], T_MUN = ["Mundial de Clubes", 5], T_UCL = ["Champions League", 5];
+function artDe(n) { return /^(Brasileir|Campeonato|Mundial|Hall|campeonato)/.test(n) ? "do" : "da"; }
+function titleFor(p) {
+  const seg = nd(p.pos).seg, eu = CLUBS_EU.some(c => c[1] === p.cid), pt = CLUBS_PT.some(c => c[1] === p.cid), us = CLUBS_US.some(c => c[1] === p.cid), cn = CLUBS_CN.some(c => c[1] === p.cid), ar = CLUBS_AR.some(c => c[1] === p.cid);
+  const w = L => { const tot = L.reduce((s, x) => s + x[2], 0); let r = Math.random() * tot; for (const x of L) { r -= x[2]; if (r <= 0) return x; } return L[0]; };
+  let L;
+  if (["A", "B1", "B2"].includes(seg)) L = [["Copinha (Copa São Paulo)", 1, 3], ["Brasileiro Sub-17", 1, 3], ["Copa do Brasil Sub-20", 1, 2]];
+  else if (ar) L = [["Saudi Pro League", 2, 5], ["Liga dos Campeões da Ásia", 3, 3], ["Mundial de Clubes", 5, 1]];
+  else if (us) L = [["MLS Cup", 2, 5], ["Leagues Cup", 2, 3], ["Copa dos Campeões da Concacaf", 3, 2]];
+  else if (cn) L = [["Superliga Chinesa", 2, 5], ["Copa da China", 1, 3], ["Liga dos Campeões da Ásia", 3, 2]];
+  else if (pt) L = [["Liga Portugal", 3, 5], ["Taça de Portugal", 2, 3], ["Liga Europa", 4, 2]];
+  else if (eu) L = seg === "F1" ? [["campeonato nacional", 3, 5], ["copa nacional", 2, 3], ["Liga Europa", 4, 2], ["Champions League", 5, 2]] : [["campeonato nacional", 3, 4], ["copa nacional", 2, 2], ["Champions League", 5, 3], ["Mundial de Clubes", 5, 1]];
+  else if (seg === "C") L = [[...T_EST, 5], [...T_CB, 3], [...T_BR, 1]];
+  else if (seg === "I") L = [[...T_EST, 4], [...T_CB, 3], [...T_BR, 2]];
+  else if (["D1", "D2", "E"].includes(seg)) L = [[...T_EST, 3], [...T_CB, 3], [...T_BR, 3], [...T_LIB, 2]];
+  else L = [[...T_EST, 2], [...T_CB, 2], [...T_BR, 3], [...T_LIB, 3], [...T_MUN, 1]];
+  const x = w(L); let n = x[0];
+  if (n === "campeonato nacional") n = ({ 418: "La Liga", 131: "La Liga", 281: "Premier League", 31: "Premier League", 11: "Premier League", 631: "Premier League", 985: "Premier League", 583: "Ligue 1", 27: "Bundesliga", 16: "Bundesliga", 15: "Bundesliga", 148: "Premier League", 13: "La Liga", 6195: "Serie A", 506: "Serie A", 5: "Serie A", 46: "Serie A", 12: "Serie A" })[p.cid] || "campeonato nacional";
+  if (n === "copa nacional") n = ({ 418: "Copa do Rei", 131: "Copa do Rei", 281: "FA Cup", 31: "FA Cup", 11: "FA Cup", 631: "FA Cup", 985: "FA Cup", 583: "Copa da França", 27: "Copa da Alemanha", 16: "Copa da Alemanha", 15: "Copa da Alemanha", 148: "FA Cup", 13: "Copa do Rei", 6195: "Copa da Itália", 506: "Copa da Itália", 5: "Copa da Itália", 46: "Copa da Itália", 12: "Copa da Itália" })[p.cid] || "copa nacional";
+  return { n, w: x[1] };
+}
 function ageOf(p) { const n = nd(p.pos), s = SEGS[n.seg] || SEGS.A, L = BOARD.N.filter(x => x.seg === n.seg && x.t !== "F"); const k = Math.max(0, L.findIndex(x => x.id === n.id)); return n.t === "E" ? 38 : n.t === "S" ? 12 : Math.round(s.age[0] + (s.age[1] - s.age[0]) * k / Math.max(1, L.length)); }
 
 function newGame(code, pid, name) {
@@ -40,7 +63,7 @@ function addPlayer(S, pid, name) {
   return true;
 }
 function resetPlayer(p) {
-  Object.assign(p, { pos: 0, money: 20, fama: 5, tit: 0, idol: 0, cards: [], par: 0, fil: 0, copa: 0, conq: [], skip: 0, skipPay: 0, ret: 0, spons: 0, plan: false, lane: {}, hist: [], club: "Escolinha do bairro", cid: 0 });
+  Object.assign(p, { pos: 0, money: 20, fama: 5, tit: 0, tits: [], idol: 0, cards: [], par: 0, fil: 0, copa: 0, conq: [], skip: 0, skipPay: 0, ret: 0, spons: 0, plan: false, lane: {}, hist: [], club: "Escolinha do bairro", cid: 0 });
 }
 function alive(S) { return S.players.filter(p => !p.ret); }
 
@@ -56,7 +79,7 @@ function apply0(S, p, e, t, sc) {
     const old = p.fama; p.fama = Math.max(0, Math.min(100, p.fama + v)); d.f = p.fama - old;
   }
   if (e.i) { const old = p.idol; p.idol = Math.max(-30, Math.min(100, p.idol + e.i)); d.i = p.idol - old; }
-  if (e.t) { p.tit += e.t; d.t = e.t; }
+  if (e.t) { p.tit += e.t; d.t = e.t; p.tits = p.tits || []; for (let k = 0; k < e.t; k++) p.tits.push({ n: e.tn || "Título", w: e.tw || 2, c: p.club }); d.tn = e.tn; }
   if (e.skip) {
     if (p.cards.includes("fisio") && e.inj) { p.cards.splice(p.cards.indexOf("fisio"), 1); d.saved = "fisio"; }
     else { p.skip += e.skip; d.skip = e.skip; }
@@ -65,11 +88,42 @@ function apply0(S, p, e, t, sc) {
   if (e.par != null) { p.par = e.par; d.par = e.par; }
   if (e.fil) { p.fil = (p.fil || 0) + e.fil; d.fil = e.fil; }
   if (e.card && KEEP[e.card] && !p.cards.includes(e.card)) { p.cards.push(e.card); d.card = e.card; }
+  if (e.to) { const old = p.club; if (moveClub(p, e.to, S)) { d.to = p.club; d.from = old; if (S && S.g) { fx(S, { k: "transf", pid: p.pid, club: p.club, from: old }, t); addLog(S, `${p.name} foi transferido: ${old} → ${p.club}`, t); } } }
   if (e.fwd) { let pos = p.pos; for (let k = 0; k < e.fwd; k++) { const n = BOARD.N.find(x => x.id === pos); if (!n || n.next.length !== 1) break; const nx = BOARD.N.find(x => x.id === n.next[0]); if (!nx || nx.t === "F" || nx.t === "E" || nx.t === "t") break; pos = nx.id; } p.pos = pos; d.fwd = e.fwd; }
   if (e.back) { let pos = p.pos; for (let k = 0; k < e.back; k++) { const pre = BOARD.N.filter(n => n.next.includes(pos)); if (!pre.length) break; const pr = pre.find(n => p.hist.includes(n.seg)) || pre[0]; if (pr.t === "S") break; pos = pr.id; } p.pos = pos; d.back = e.back; }
   return d;
 }
-function nonzero(d) { return ["m", "f", "i", "t", "skip", "skipPay", "back", "fwd", "saved", "fil", "card"].some(k => d[k]) || d.par != null; }
+function nonzero(d) { return ["m", "f", "i", "t", "skip", "skipPay", "back", "fwd", "saved", "fil", "card", "to"].some(k => d[k]) || d.par != null; }
+// transferências: muda o clube de verdade (escudo e nome no card do jogador)
+function moveClub(p, to, S) {
+  const H = CLUBS_BR[p.heart], cur = p.cid, notCur = L => L.filter(c => c[0] !== p.club && (!c[1] || c[1] !== cur));
+  let C = null;
+  if (to === "heart") C = H;
+  else if (to === "rival") C = CLUBS_BR.find(c => c[0] === H[4]);
+  else if (to === "br") C = pick(notCur(CLUBS_BR.slice(0, 12)));
+  else if (to === "ne") C = pick(notCur(CLUBS_BR.filter(c => NE_CLUBS.includes(c[0]))));
+  else if (to === "loan") C = pick(notCur(CLUBS_BR.slice(10)));
+  else if (to === "eu") C = pick(notCur(CLUBS_EU));
+  else if (to === "pt") C = pick(notCur(CLUBS_PT));
+  else if (to === "us") C = pick(notCur(CLUBS_US));
+  else if (to === "cn") C = pick(notCur(CLUBS_CN));
+  else if (to === "ar") C = pick(notCur(CLUBS_AR));
+  if (S && ["br", "eu", "pt"].includes(to) && Math.random() < 0.35) { const L = { br: CLUBS_BR, eu: CLUBS_EU, pt: CLUBS_PT }[to], f = S.players.filter(x => x.pid !== p.pid && !x.ret && x.cid && x.cid !== cur && !/\(base\)/.test(x.club || "")).map(x => L.find(c => c[1] === x.cid)).filter(Boolean); if (f.length) C = pick(f); }
+  if (!C) return false;
+  p.club = C[0]; p.cid = C[1] || 0; p.kit = C[2] ? [C[2], C[3] || "#ffffff"] : null; return true;
+}
+// baralhos: cada carta só volta depois que o baralho inteiro saiu (nada de repetir a mesma carta toda hora)
+function deal(S, key, n, ok) {
+  const D = (S.g.decks = S.g.decks || {});
+  for (let tries = 0; tries < 2; tries++) {
+    if (!D[key] || !D[key].length) D[key] = shuffle([...Array(n).keys()]);
+    for (let k = D[key].length - 1; k >= 0; k--) { const i = D[key][k]; if (!ok || ok(i)) { D[key].splice(k, 1); return i; } }
+    D[key] = null;
+  }
+  return rnd(n);
+}
+// companheiros de time: dois jogadores no mesmo clube (profissional)
+function mates(S, p) { return p.cid ? alive(S).filter(x => x.pid !== p.pid && x.cid === p.cid && !/\(base\)/.test(x.club || "")) : []; }
 function checkConq(S, p, t) {
   p.conq = p.conq || [];
   Object.keys(CONQ).forEach(k => { if (!p.conq.includes(k) && CONQ[k].ok(p)) { p.conq.push(k); fx(S, { k: "conq", pid: p.pid, c: k }, t); addLog(S, `${p.name} conquistou: ${CONQ[k].n} (+${CONQ[k].b} de legado)`, t); } });
@@ -90,8 +144,15 @@ function nextTurn(S, t) {
   // todos pularam: tenta de novo na próxima volta
   const p = P(S, A[0].pid); G.turn = p.pid; G.step = "spin"; G.pend = null; G.dl = dl(S, t, S.settings.tTurn);
 }
+// roleta sem vício: cada jogador tira de um saco embaralhado com 1 a 10 (reabastecido antes de esvaziar, para não dar pra contar)
+// e o mesmo número não sai duas vezes seguidas para a mesma pessoa
+function spinV(p) {
+  if (!Array.isArray(p.bag) || p.bag.length <= 4) { const b = (Array.isArray(p.bag) ? p.bag : []).concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; } p.bag = b; }
+  let k = p.bag.length - 1; if (p.bag[k] === p.lastV) { const j = p.bag.findIndex(x => x !== p.lastV); if (j >= 0) k = j; }
+  const v = p.bag.splice(k, 1)[0]; p.lastV = v; return v;
+}
 function spin(S, t) {
-  const G = S.g, p = P(S, G.turn), v = 1 + rnd(10);
+  const G = S.g, p = P(S, G.turn), v = spinV(p);
   let pos = p.pos; const path = [], pays = [];
   for (let k = 0; k < v; k++) {
     const n = nd(pos); if (!n.next.length) break;
@@ -122,26 +183,26 @@ function land(S, t) {
     case "p": { const v = payday(S, p, p.pos, t); return card(S, p, { ic: "💰", n: "Dia de pagamento", txt: `Caiu o salário de ${SEGS[n.seg].n.toLowerCase()}${p.spons ? " + patrocínio" : ""}.`, d: [{ pid: p.pid, m: v }] }, t); }
     case "o": if (Math.random() < 0.4) { const V = CARDS_V.filter(v => v.need(p)); if (V.length) { const X = pick(V); G.pend = { k: "choice", pid: p.pid, n: X.n, txt: X.txt, life: 1, emp: false, opts: X.opts.map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; } }
     // falls through
-    case "c": { const C = pick(n.t === "c" ? CARDS_C : CARDS_O); const d = apply(S, p, C[2], t); addLog(S, `${p.name}: ${C[0]}`, t); return card(S, p, { ic: SQ[n.t].ic, deck: n.t, n: C[0], txt: C[1], d: [d] }, t); }
+    case "c": { const C = n.t === "c" ? CARDS_C[deal(S, "c", CARDS_C.length)] : CARDS_O[deal(S, "o", CARDS_O.length)]; const d = apply(S, p, C[2], t); addLog(S, `${p.name}: ${C[0]}`, t); return card(S, p, { ic: SQ[n.t].ic, deck: n.t, n: C[0], txt: C[1], d: [d] }, t); }
     case "a": { G.saDeck = G.saDeck && G.saDeck.length ? G.saDeck : shuffle(CARDS_SA.map((_, i) => i)); const C = CARDS_SA[G.saDeck.pop()], d = apply(S, p, C[3], t); addLog(S, `${p.name}: ${C[0] === "s" ? "sorte" : "azar"}, ${C[1]}`, t); return card(S, p, { ic: C[0] === "s" ? "🍀" : "💥", deck: "a", kick: C[0] === "s" ? "Sorte!" : "Azar!", luck: C[0], n: C[1], txt: C[2], d: [d] }, t); }
     case "l": { const d = apply(S, p, { skip: 1, inj: 1, m: -5 }, t); return card(S, p, { ic: "🩹", deck: "l", n: d.saved ? "Lesão evitada!" : "Lesão muscular", txt: d.saved ? "O fisioterapeuta particular salvou você. Segue jogando." : "Departamento médico: perde a próxima vez e paga o tratamento.", d: [d] }, t); }
     case "k": { const opts = Object.keys(KEEP).filter(k => !p.cards.includes(k)); if (!opts.length) { const d = apply(S, p, { m: 10 }, t); return card(S, p, { ic: "🎴", n: "Bônus", txt: "Você já tem todas as cartas guardadas. Leve um bônus.", d: [d] }, t); } const k = pick(opts); p.cards.push(k); return card(S, p, { ic: KEEP[k].ic, deck: "k", n: KEEP[k].n, txt: KEEP[k].d + " Fica guardada com você.", d: [] }, t); }
     case "t": { // final: o jogador gira a roleta
-      const bonus = { B2: 2, D1: 1, F2: 2, H2: 2, I: 0, F1: 1 }[n.seg] || 0;
-      return needRoll(S, p, { kind: "t", ic: "🏆", n: "É final!", txt: `Decisão de campeonato. Gire a roleta: precisa tirar ${6 - bonus} ou mais para levantar a taça.`, need: 6 - bonus }, t);
+      const T = titleFor(p), M = mates(S, p), bonus = ({ B2: 2, D1: 1, F2: 2, H2: 2, I: 0, F1: 1 }[n.seg] || 0) + (M.length ? 1 : 0) - (T.w >= 5 ? 2 : T.w >= 4 ? 1 : 0);
+      return needRoll(S, p, { kind: "t", ic: "🏆", n: `Final ${artDe(T.n)} ${T.n}!`, tn: T.n, tw: T.w, txt: `${T.w >= 5 ? "A maior decisão do futebol. " : T.w >= 4 ? "Decisão continental. " : ""}Gire a roleta: precisa tirar ${6 - bonus} ou mais para levantar a taça${T.w >= 4 ? " (taça grande vale mais legado e é mais difícil)" : ""}.${M.length ? ` Você joga ao lado de ${M.map(x => x.name).join(" e ")} (+1 na roleta), e se ganhar o título é de vocês.` : ""}`, need: 6 - bonus, mates: M.map(x => x.pid) }, t);
     }
     case "s": { // seleção
       const need = Math.max(2, 7 - Math.floor(p.fama / 15));
       return needRoll(S, p, { kind: "s", ic: "🇧🇷", n: "Lista da seleção", txt: `O técnico vai anunciar os convocados. Gire a roleta: precisa de ${need} ou mais (quanto mais fama, mais fácil).`, need, copa: ["G", "H2", "F2", "F1"].includes(n.seg) }, t);
     }
-    case "q": { const Q = quiz(); G.pend = { k: "quiz", pid: p.pid, q: Q.q, opts: Q.opts, ans: Q.ans, pick: null }; G.step = "act"; G.dl = dl(S, t, 15); return; }
-    case "z": { const Z = pick(CARDS_Z), emp = p.cards.includes("emp"); G.pend = { k: "choice", pid: p.pid, n: Z[0], txt: Z[1], emp, opts: Z[2].map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
+    case "q": { const Q = quiz(S); G.pend = { k: "quiz", pid: p.pid, q: Q.q, opts: Q.opts, ans: Q.ans, pick: null }; G.step = "act"; G.dl = dl(S, t, 15); return; }
+    case "z": { const Z = CARDS_Z[deal(S, "z", CARDS_Z.length, i => !CARDS_Z[i][3] || CARDS_Z[i][3](p))], emp = p.cards.includes("emp"); G.pend = { k: "choice", pid: p.pid, n: Z[0], txt: Z[1], emp, opts: Z[2].map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
     case "x": return inter(S, p, t);
     default: return endAct(S, t);
   }
 }
-function quiz() {
-  const pool = CRAQUES.slice(0, 260), c = pick(pool), type = rnd(3);
+function quiz(S) {
+  const pool = CRAQUES.slice(0, 260), c = S && S.g ? pool[deal(S, "q", pool.length)] : pick(pool), type = rnd(3);
   if (type === 0) { const opts = [c[1]]; while (opts.length < 4) { const o = pick(pool)[1]; if (!opts.includes(o)) opts.push(o); } shuffle(opts); return { q: `Em que clube joga ${c[0]}?`, opts, ans: opts.indexOf(c[1]) }; }
   if (type === 1) { const opts = [c[5]]; while (opts.length < 4) { const o = pick(pool)[5]; if (!opts.includes(o)) opts.push(o); } shuffle(opts); return { q: `Qual a seleção de ${c[0]}?`, opts, ans: opts.indexOf(c[5]) }; }
   const pos = { GOL: "Goleiro", ZAG: "Zagueiro", LD: "Lateral", LE: "Lateral", VOL: "Volante", MC: "Meia", MEI: "Meia", PD: "Ponta", PE: "Ponta", ATA: "Atacante", SA: "Atacante" };
@@ -152,8 +213,8 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i +
 
 function inter(S, p, t) {
   const G = S.g, others = alive(S).filter(x => x.pid !== p.pid);
-  let I = pick(INTER);
-  if (!S.settings.inter || !others.length) { if (I.k !== "fare") { const C = pick(CARDS_C); const d = apply(S, p, C[2], t); return card(S, p, { ic: "⚽", deck: "c", n: C[0], txt: C[1], d: [d] }, t); } }
+  let I = INTER[deal(S, "x", INTER.length, i => INTER[i].k !== "swap" || (p.cid && others.some(x => x.cid && x.cid !== p.cid)))];
+  if (!S.settings.inter || !others.length) { if (I.k !== "fare") { const C = CARDS_C[deal(S, "c", CARDS_C.length)]; const d = apply(S, p, C[2], t); return card(S, p, { ic: "⚽", deck: "c", n: C[0], txt: C[1], d: [d] }, t); } }
   if (I.k === "fare") {
     const d = []; let tot = 0; const sc = segOf(p).sc;
     S.players.filter(x => x.pid !== p.pid).forEach(x => { const v = Math.round(5 * sc); x.money -= v; tot += v; d.push({ pid: x.pid, m: -v }); });
@@ -161,7 +222,8 @@ function inter(S, p, t) {
     return card(S, p, { ic: "🎉", deck: "x", n: I.n, txt: I.d, d }, t);
   }
   if (I.k === "auc") { G.pend = { k: "auc", pid: p.pid, n: I.n, txt: I.d, base: Math.round(10 * segOf(p).sc), bids: {}, who: alive(S).map(x => x.pid) }; G.step = "act"; G.dl = dl(S, t, 15); return; }
-  G.pend = { k: "target", pid: p.pid, card: I, opts: others.map(x => x.pid) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn);
+  const tg = I.k === "swap" ? others.filter(x => x.cid && x.cid !== p.cid) : others;
+  G.pend = { k: "target", pid: p.pid, card: I, opts: tg.map(x => x.pid) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn);
 }
 function duelRoll(p) { return 1 + rnd(10); }
 function duelEnd(S, t) {
@@ -182,6 +244,13 @@ function resolveTarget(S, tgtPid, t) {
     G.pend = { k: "duel", pid: p.pid, a: p.pid, b: q.pid, card: I, ra: null, rb: null, ba: Math.floor(p.fama / 20), bb: Math.floor(q.fama / 20) }; G.step = "act"; G.dl = dl(S, t, Math.max(20, S.settings.tTurn)); return;
   }
   if (I.k === "both") { const d = [apply(S, p, I.a, t), apply(S, q, I.b, t)]; return card(S, p, { ic: "🤝", deck: "x", n: I.n, txt: I.d, d }, t); }
+  if (I.k === "swap") {
+    const a = [p.club, p.cid, p.kit], b = [q.club, q.cid, q.kit]; [p.club, p.cid, p.kit] = b; [q.club, q.cid, q.kit] = a;
+    const big = (CLUBS_EU.some(c => c[1] === p.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === p.cid) ? 1 : 0) >= (CLUBS_EU.some(c => c[1] === q.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === q.cid) ? 1 : 0);
+    const d = [apply(S, p, big ? { f: 5 } : { m: 15 }, t), apply(S, q, big ? { m: 15 } : { f: 5 }, t)]; d[0].to = p.club; d[1].to = q.club;
+    fx(S, { k: "transf", pid: p.pid, club: p.club, from: q.club }, t); fx(S, { k: "transf", pid: q.pid, club: q.club, from: p.club }, t);
+    return card(S, p, { ic: "🔁", deck: "x", n: I.n, txt: `${p.name} foi para o ${p.club} e ${q.name} para o ${q.club}.`, d }, t);
+  }
   if (I.k === "emp") { const v = Math.max(0, Math.min(Math.round(30 * sc), Math.round(q.money * 0.1))); q.money -= v; p.money += v; return card(S, p, { ic: "💼", deck: "x", n: I.n, txt: `O empresário tirou 10% de ${q.name} e repassou para ${p.name}.`, d: [{ pid: p.pid, m: v }, { pid: q.pid, m: -v }] }, t); }
   if (I.k === "img") { const tot = Math.round(30 * sc), big = p.fama >= q.fama ? p : q, sm = big === p ? q : p; const a = Math.round(tot * 2 / 3); big.money += a; sm.money += tot - a; return card(S, p, { ic: "📸", deck: "x", n: I.n, txt: `${big.name} tem mais fama e leva 2/3 da campanha.`, d: [{ pid: big.pid, m: a, f: 0 }, { pid: sm.pid, m: tot - a }] }, t); }
   endAct(S, t);
@@ -225,11 +294,11 @@ function chooseFork(S, i, t) {
   const G = S.g, p = P(S, G.pend.pid), F = G.pend; const seg = F.opts[i].seg; p.lane[F.f] = i; p.hist.push(seg);
   const sc = SEGS[seg].sc, d = [];
   const H = CLUBS_BR[p.heart];
-  if (seg === "B1") { p.plan = true; p.club = H[0] + " (base) + faculdade"; p.cid = H[1]; }
+  if (seg === "B1") { p.plan = true; p.club = H[0] + " (base)"; p.cid = H[1]; }
   if (seg === "B2") { p.club = H[0] + " (base)"; p.cid = H[1]; d.push(apply(S, p, { f: 3 }, t)); }
   if (seg === "D1") { p.club = H[0]; p.cid = H[1]; d.push(apply(S, p, { i: 15 }, t)); }
   if (seg === "D2") { const R = CLUBS_BR.find(c => c[0] === H[4]) || CLUBS_BR[0]; p.club = R[0]; p.cid = R[1]; const x = apply(S, p, { i: -10, f: 5, M: 150 * (p.cards.includes("emp") ? 1.5 : 1) }, t); if (p.cards.includes("emp")) p.cards.splice(p.cards.indexOf("emp"), 1); d.push(x); }
-  if (seg === "F1") { const E = pick(CLUBS_EU); p.club = E[0]; p.cid = E[1]; d.push(apply(S, p, { f: 10 }, t)); }
+  if (seg === "F1") { const fr = S.players.filter(x => x.pid !== p.pid && !x.ret && CLUBS_EU.some(c => c[1] === x.cid)).map(x => CLUBS_EU.find(c => c[1] === x.cid)), E = fr.length && Math.random() < 0.4 ? pick(fr) : pick(CLUBS_EU); p.club = E[0]; p.cid = E[1]; d.push(apply(S, p, { f: 10 }, t)); }
   if (seg === "F2") { d.push(apply(S, p, { i: 10, f: 3 }, t)); }
   if (seg === "H1") { const A = pick(CLUBS_AR); p.club = A[0]; p.cid = A[1]; const old = p.fama; p.fama = 0; d.push({ pid: p.pid, f: -old, m: 0 }); const x = apply(S, p, { M: 500 }, t); d[0].m = x.m; }
   if (seg === "H2") { d.push(apply(S, p, { f: 5, t: 0 }, t)); }
@@ -238,14 +307,16 @@ function chooseFork(S, i, t) {
   card(S, p, { ic: "🔀", deck: "F", n: F.opts[i].n, txt: SEGS[seg].n + ": " + F.opts[i].d + (p.club ? ` Novo clube: ${p.club}.` : ""), d: d.filter(nonzero) }, t);
 }
 function needRoll(S, p, o, t) { S.g.pend = Object.assign({ k: "need", pid: p.pid }, o); S.g.step = "act"; S.g.dl = dl(S, t, S.settings.tTurn); }
-const RET_WHEEL = [[null], ["Homenagem no estádio", "+10 de fama", { f: 10 }], ["Homenagem no estádio", "+10 de fama", { f: 10 }], ["Estátua na porta do clube", "+15 de idolatria", { i: 15 }], ["Estátua na porta do clube", "+15 de idolatria", { i: 15 }], ["Vira comentarista de TV", "+R$ 200 mil", { M: 200 }], ["Vira comentarista de TV", "+R$ 200 mil", { M: 200 }], ["Hall da Fama", "+1 título honorário e +10 de fama", { t: 1, f: 10 }], ["Hall da Fama", "+1 título honorário e +10 de fama", { t: 1, f: 10 }], ["Documentário da sua carreira", "+25 de fama e +15 de idolatria", { f: 25, i: 15 }], ["LENDA ETERNA", "+2 títulos honorários e +20 de idolatria", { t: 2, i: 20 }]];
+const RET_WHEEL = [[null], ["Homenagem no estádio", "+10 de fama", { f: 10 }], ["Homenagem no estádio", "+10 de fama", { f: 10 }], ["Estátua na porta do clube", "+15 de idolatria", { i: 15 }], ["Estátua na porta do clube", "+15 de idolatria", { i: 15 }], ["Vira comentarista de TV", "+R$ 200 mil", { M: 200 }], ["Vira comentarista de TV", "+R$ 200 mil", { M: 200 }], ["Hall da Fama", "+1 título honorário e +10 de fama", { t: 1, tn: "Hall da Fama", tw: 2, f: 10 }], ["Hall da Fama", "+1 título honorário e +10 de fama", { t: 1, tn: "Hall da Fama", tw: 2, f: 10 }], ["Documentário da sua carreira", "+25 de fama e +15 de idolatria", { f: 25, i: 15 }], ["LENDA ETERNA", "+2 títulos honorários e +20 de idolatria", { t: 2, i: 20 }]];
 function resolveNeed(S, t) {
   const G = S.g, X = G.pend, p = P(S, X.pid), r = 1 + rnd(10), spin = { v: r, t };
   if (X.kind === "t") {
-    const win = r >= X.need, d = apply(S, p, win ? { t: 1, f: 5, i: 4, m: 15 } : { f: -2 }, t);
-    if (win) fx(S, { k: "title", pid: p.pid, wait: SPIN }, t);
-    addLog(S, `${p.name} tirou ${r} e ${win ? "foi campeão!" : "perdeu a final"}`, t);
-    return card(S, p, { ic: "🏆", deck: "t", n: win ? "Campeão!" : "Vice-campeão", txt: win ? "Levantou a taça! Título, bicho e festa com a torcida." : "Bateu na trave. Medalha de prata no peito.", spin, need: X.need, ok: win, d: [d] }, t, SPIN);
+    const tn = X.tn || "Título", tw = X.tw || 2, big = tw >= 4;
+    const win = r >= X.need, d = apply(S, p, win ? { t: 1, tn, tw, f: 3 + tw * 2, i: 2 + tw, m: 5 + tw * 6 } : { f: -2 }, t);
+    const M = (X.mates || []).map(id => P(S, id)).filter(x => x && !x.ret && x.cid === p.cid), dm = win ? M.map(x => apply(S, x, { t: 1, tn, tw, f: 2 + tw, i: 2 + tw, m: 4 + tw * 4 }, t)) : [];
+    if (win) fx(S, { k: "title", pid: p.pid, wait: SPIN, mates: M.map(x => x.pid), tn, big }, t);
+    addLog(S, `${p.name} tirou ${r} e ${win ? (M.length ? `foi campeão junto com ${M.map(x => x.name).join(" e ")}!` : "foi campeão!") : "perdeu a final"}`, t);
+    return card(S, p, { ic: "🏆", deck: "t", tn, tw, n: win ? (M.length ? `Campeões juntos: ${tn}!` : `Campeão ${artDe(tn)} ${tn}!`) : `Vice ${artDe(tn)} ${tn}`, txt: win ? (M.length ? `Levantaram a taça juntos pelo ${p.club}! ${M.map(x => x.name).join(" e ")} também ganha${M.length > 1 ? "m" : ""} o título.` : `Levantou a taça ${artDe(tn)} ${tn} pelo ${p.club}! ${tw >= 5 ? "Uma das maiores conquistas do futebol." : tw >= 4 ? "Título continental, a torcida não esquece." : "Título, bicho e festa com a torcida."}`) : "Bateu na trave. Medalha de prata no peito.", spin, need: X.need, ok: win, d: [d].concat(dm) }, t, SPIN);
   }
   if (X.kind === "s") {
     const ok = r >= X.need;
@@ -256,7 +327,7 @@ function resolveNeed(S, t) {
   }
   if (X.kind === "copa") {
     if (r >= 6) p.copa = 1;
-    const win = r >= 6, d = apply(S, p, win ? { t: 1, f: 15, i: 6, m: 20 } : { f: 2 }, t);
+    const win = r >= 6, d = apply(S, p, win ? { t: 1, tn: "Copa do Mundo", tw: 8, f: 15, i: 6, m: 20 } : { f: 2 }, t);
     if (win) fx(S, { k: "title", pid: p.pid, copa: 1, wait: SPIN }, t);
     addLog(S, `${p.name} ${win ? "foi CAMPEÃO DO MUNDO!" : "caiu na Copa"}`, t);
     return card(S, p, { ic: "🇧🇷", deck: "s", n: win ? "CAMPEÃO DO MUNDO!" : "Eliminado na Copa", txt: win ? "O país inteiro parou. Você é campeão do mundo!" : "Doeu, mas jogar uma Copa já entra para a história.", spin, need: 6, ok: win, d: [d] }, t, SPIN);
@@ -280,7 +351,7 @@ function endAct(S, t) { S.g.pend = null; if (alive(S).length === 0) return finis
 function finish(S, t, reason) {
   if (S.g) tlSnap(S, S.g, legado);
   S.phase = "final";
-  const rank = S.players.map(p => ({ pid: p.pid, leg: legado(p), money: p.money, fama: p.fama, tit: p.tit, idol: p.idol, ret: p.ret, club: p.club, cid: p.cid, hist: p.hist })).sort((a, b) => b.leg - a.leg);
+  const rank = S.players.map(p => ({ pid: p.pid, leg: legado(p), money: p.money, fama: p.fama, tit: p.tit, tits: p.tits || [], idol: p.idol, ret: p.ret, club: p.club, cid: p.cid, hist: p.hist })).sort((a, b) => b.leg - a.leg);
   S.win = { pid: rank[0].pid, rank, reason: reason || "Maior legado da carreira", t };
 }
 
@@ -381,7 +452,7 @@ function view(S, pid) {
   if (X && X.k === "quiz" && X.pick == null) delete X.ans;
   if (X && X.k === "pen" && X.cur) { if (pid !== X.cur.kicker && X.cur.kick != null) X.cur.kick = -1; if (pid !== X.cur.keeper && X.cur.dive != null) X.cur.dive = -1; }
   if (X && X.k === "auc") { const b = {}; Object.keys(X.bids).forEach(k => b[k] = k === pid ? X.bids[k] : -1); X.bids = b; }
-  if (V.players) V.players.forEach(p => { if (p.pos != null) { p.age = ageOf(p); p.leg = legado(p); } });
+  if (V.players) V.players.forEach(p => { delete p.bag; if (p.pos != null) { p.age = ageOf(p); p.leg = legado(p); } });
   return V;
 }
 if (typeof module !== "undefined") module.exports = { DEF, newGame, applyAction, gameTick, view, P, legado, BOARD };
