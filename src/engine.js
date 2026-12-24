@@ -1,7 +1,7 @@
 /* ===== Jogo da Vida do Boleiro: regras (roda no servidor) ===== */
 const DEF = { tTurn: 25, pens: 5, inter: 1 };
-const MAX_PLAYERS = 8;
-const COLORS = ["#f7c948", "#3fa9f5", "#ff4d61", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff9ecb"];
+const MAX_PLAYERS = 16;
+const COLORS = ["#f7c948", "#3fa9f5", "#ff4d61", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff9ecb", "#ffffff", "#8d99ae", "#1e6bd6", "#9be15d", "#e056fd", "#ffd6a5", "#b5651d", "#00bbf9"];
 const HOP = 300, SPIN = 1900;
 const RETIRE_BONUS = [600, 400, 250, 150, 100, 100, 100, 100];
 

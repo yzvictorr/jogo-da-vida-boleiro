@@ -1,6 +1,6 @@
 # Jogo da Vida do Boleiro 🌱➡️🏖️
 
-A carreira de um jogador de futebol dos 12 aos 38 anos, no estilo Jogo da Vida. Online, com os amigos, cada um no próprio celular. De 2 a 8 jogadores por sala.
+A carreira de um jogador de futebol dos 12 aos 38 anos, no estilo Jogo da Vida. Online, com os amigos, cada um no próprio celular. De 2 a 16 jogadores por sala.
 
 🌐 **Jogar:** https://jogo-da-vida-boleiro.vercel.app
 

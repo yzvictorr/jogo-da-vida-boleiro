@@ -318,7 +318,7 @@ function onSrv(m) {
   if (m.t === "S") {
     const prev = S; S = m.S; if (S.now) NET.off = S.now - Date.now();
     NET.queue = NET.queue.filter(it => it.s > (S.seq || 0));
-    if (S.phase === "lobby" && !me() && !NET.joined && S.players.length < 8) { NET.joined = true; act({ t: "join", name: UI.name }); }
+    if (S.phase === "lobby" && !me() && !NET.joined && S.players.length < 16) { NET.joined = true; act({ t: "join", name: UI.name }); }
     if (me() && store("jv_av") && (me().av || "") !== store("jv_av")) act({ t: "avatar", av: store("jv_av") });
     if (prev && prev.phase !== S.phase) window.scrollTo(0, 0);
     if (!prev) UI.fxSeen = Math.max(0, ...(S.fxl || []).map(f => f.id));
@@ -383,7 +383,7 @@ function homeView() {
   if (UI.invite && !NET.code) return inviteView();
   return `<section class="hero5"><div class="hcol">
     <div class="hlogo">${MARCA}</div>
-    <span class="kick">De 2 a 8 jogadores · online</span>
+    <span class="kick">De 2 a 16 jogadores · online</span>
     <h1>Da escolinha<br>à <em>aposentadoria.</em></h1>
     <p>Você começa na peneira com 12 anos e só para aos 38. No caminho aparece proposta do rival, empresário picareta, lesão na hora errada e aquela oferta da Arábia que ninguém recusa. Quem chegar no fim com o maior <b>legado</b> leva.</p>
     <div class="row hcta"><a class="btn gold big" href="#jogar">Jogar agora</a><button class="btn big" data-a="rules">Como funciona</button></div></div>
@@ -413,7 +413,7 @@ function lobbyView() {
       <label class="f">Tempo por jogada${seg("tTurn", st.tTurn, [[15, "15s"], [25, "25s"], [40, "40s"]], dis)}</label>
       <label class="f">Disputa de pênaltis${seg("pens", st.pens, [[3, "3 cobranças"], [5, "5 cobranças"]], dis)}</label>
       <label class="f">Cartas de interação${seg("inter", st.inter, [[1, "Ligadas"], [0, "Desligadas"]], dis)}</label></div></div></div>
-  <div class="col"><div class="card col"><div class="row"><h3>Jogadores</h3><span class="pill">${S.players.length}/8</span></div>
+  <div class="col"><div class="card col"><div class="row"><h3>Jogadores</h3><span class="pill">${S.players.length}/16</span></div>
     <div class="people">${S.players.map(p => { const c = heartOf(p); return `<div class="${online(p.pid) ? "" : "off"}">${tag(p.pid, p.pid === S.hostPid ? " 👑" : "")}${p.pid === MYPID ? `<span class="pill you">você</span>` : ""}<span class="spacer"></span>${crest(c[1], "sm", [c[2], c[3], sigla(c[0])])}<span class="small muted">${esc(c[0])}</span>${h && p.pid !== MYPID ? `<button class="btn sm ghost" data-a="kick" data-k="${p.pid}">✕</button>` : ""}</div>`; }).join("")}</div>
     ${my ? `<div class="row"><input type="text" id="rn" maxlength="16" value="${esc(my.name)}" style="flex:1" autocomplete="off"><button class="btn sm" data-a="rename">Trocar nome</button></div>` : ""}
     ${h ? `<button class="btn gold big" data-a="start" ${S.players.length >= 2 ? "" : "disabled"}>${S.players.length >= 2 ? "Começar a carreira" : "Precisa de pelo menos 2 jogadores"}</button>` : `<div class="flash small">Esperando o anfitrião começar.</div>`}</div>
@@ -527,8 +527,10 @@ function placeTokens() {
   Object.entries(groups).forEach(([pos, L]) => L.forEach((p, k) => {
     seen.add(p.pid); let el = UI.tokL.querySelector(`[data-p="${p.pid}"]`);
     if (!el) { el = document.createElement("div"); el.className = "tok"; el.dataset.p = p.pid; UI.tokL.appendChild(el); }
-    const c = boardXY(BOARD.N[+pos], tr), off = L.length > 1 ? (k - (L.length - 1) / 2) * (tr ? 1.6 : 1.1) : 0;
-    el.style.left = (c.x + (tr ? 0 : off)) + "%"; el.style.top = (c.y + (tr ? off : 0) - (L.length > 1 ? 0 : 0)) + "%";
+    const c = boardXY(BOARD.N[+pos], tr), n = L.length, cols = Math.min(n, 4), rows = Math.ceil(n / 4), col = k % 4, row = Math.floor(k / 4);
+    const off = n > 1 ? (col - (Math.min(n - row * 4, 4) - 1) / 2) * (n > 4 ? 0.95 : 1.1) : 0, offY = n > 4 ? (row - (rows - 1) / 2) * 1.5 : 0;
+    el.style.left = (c.x + off) + "%"; el.style.top = (c.y + offY) + "%";
+    el.classList.toggle("crowd", n > 4 && n <= 8); el.classList.toggle("crowd2", n > 8);
     el.style.setProperty("--c", p.color); el.classList.toggle("turn", S.g.turn === p.pid); el.classList.toggle("ret", !!p.ret);
     const inner = `<i class="tk"><span>${AV(p)}</span></i>`; if (el.innerHTML !== inner) el.innerHTML = inner;
     const G = S.g; el.classList.toggle("hop", !!(G.mv && G.mv.pid === p.pid && G.step === "move" && now() - G.mv.t > SPIN && now() - G.mv.t < SPIN + G.mv.path.length * HOP));
@@ -1190,7 +1192,7 @@ function shTrophy(c, x, y, s) {
 /* ==== /SHOW ==== */
 
 /* ==== TUTO START ==== */
-const TUTO_CFG = {"key": "tuto1_vida", "name": "Jogo da Vida do Boleiro", "anchor": "[data-a=\"rules\"]", "small": ".icb", "steps": [{"i": "🌱", "t": "A carreira dos 12 aos 38", "d": "Cada um vive a carreira de um jogador, da base à aposentadoria. De 2 a 8 jogadores, cada um no próprio celular."}, {"i": "❤️", "t": "Escolha o clube do coração", "d": "Na sala de espera, escolha o seu clube. É onde você começa na base."}, {"i": "🎡", "t": "Gire a roleta", "d": "Na sua vez, gire a roleta (1 a 10) e ande. Passou por uma casa 💰? Recebe o salário da fase."}, {"i": "🔀", "t": "Decisões de carreira", "d": "Faculdade ou foco total, clube do coração ou rival, Europa ou Brasil, Arábia ou elite. <b>Cada escolha muda o seu caminho.</b>"}, {"i": "🏖️", "t": "Quem termina melhor?", "d": "Na aposentadoria somam dinheiro, títulos, fama e idolatria. A maior lenda ganha."}]};
+const TUTO_CFG = {"key": "tuto1_vida", "name": "Jogo da Vida do Boleiro", "anchor": "[data-a=\"rules\"]", "small": ".icb", "steps": [{"i": "🌱", "t": "A carreira dos 12 aos 38", "d": "Cada um vive a carreira de um jogador, da base à aposentadoria. De 2 a 16 jogadores, cada um no próprio celular."}, {"i": "❤️", "t": "Escolha o clube do coração", "d": "Na sala de espera, escolha o seu clube. É onde você começa na base."}, {"i": "🎡", "t": "Gire a roleta", "d": "Na sua vez, gire a roleta (1 a 10) e ande. Passou por uma casa 💰? Recebe o salário da fase."}, {"i": "🔀", "t": "Decisões de carreira", "d": "Faculdade ou foco total, clube do coração ou rival, Europa ou Brasil, Arábia ou elite. <b>Cada escolha muda o seu caminho.</b>"}, {"i": "🏖️", "t": "Quem termina melhor?", "d": "Na aposentadoria somam dinheiro, títulos, fama e idolatria. A maior lenda ganha."}]};
 /* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
 (function () {
   const C = TUTO_CFG; let i = 0, el = null;

@@ -666,3 +666,6 @@ html.light #app .board .tagw,html.light #app .prow .pinfo{--ink:#2a241d}
 @media (max-width:760px){body:has(#vezbar) main{padding-bottom:90px!important}}
 
 /* ==== /KIT3 ==== */
+
+/* muitos peões na mesma casa (até 16 jogadores) */
+.tok.crowd{scale:.85}.tok.crowd2{scale:.72}
