@@ -17,6 +17,12 @@ Nas casas de decisão o jogador para e escolhe o caminho:
 3. **Europa cedo** (salário em euro e fama, mas lesões e adaptação) ou **Ficar no Brasil** (mais finais, seleção e idolatria).
 4. **Arábia** (salário absurdo e a fama zera) ou **Elite até o fim** (títulos e jogos grandes).
 
+## Treino 🏋️
+Cada pagamento dá 1 ponto de treino, gasto quando quiser no próprio card (nível 1 custa 2, nível 2 custa 4, nível 3 custa 6):
+- ⚽ **Finalização**: −1 por nível no número que precisa tirar nas finais; pênaltis entram mais.
+- 💪 **Físico**: 25% por nível de chance de escapar de lesão.
+- 🧠 **Mental**: −1 por nível no número da seleção e da Copa, +1 por nível nos duelos.
+
 ## As casas
 ⚽ Carreira · 🎲 Sorte ou azar · 📱 Fora de campo · 🤝 Interação · 💰 Dia de pagamento · 🏆 Final · 🇧🇷 Seleção · ❓ Quiz relâmpago · ✍️ Proposta (escolha entre duas) · 🩹 Lesão · 🎴 Carta guardada.
 

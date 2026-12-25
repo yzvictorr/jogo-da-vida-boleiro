@@ -1,20 +1,30 @@
-// partidas automáticas do Jogo da Vida do Boleiro
+// partidas automáticas do Jogo da Vida do Boleiro (200 partidas em 4 processos ao mesmo tempo; "node test_game.js 0" roda só uma parte)
+const part = process.argv[2];
+if (part == null) {
+  const { spawn } = require("child_process"); let bad = 0, left = 4;
+  for (let i = 0; i < 4; i++) { const c = spawn(process.execPath, [__filename, String(i)]); let o = ""; c.stdout.on("data", d => o += d); c.stderr.on("data", d => o += d); c.on("close", code => { if (code) bad = 1; console.log(`--- parte ${i + 1}\n${o.trim()}`); if (!--left) { console.log(bad ? "FALHOU" : "tudo certo"); process.exit(bad); } }); }
+} else run(+part);
+function run(part) {
 const B = require("../src/board.js"); Object.assign(global, B, require("../src/craques.js"));
 const E = require("../src/engine.js");
-let games = 0, stats = { turns: 0, ends: {}, kinds: {}, segs: {} }, legs = [];
-for (let g = 0; g < 200; g++) {
+let games = 0, stats = { turns: 0, ends: {}, kinds: {}, segs: {} }, legs = [], byT = {}, lvT = [];
+for (let g = part; g < 200; g += 4) {
   const S = E.newGame("TEST", "p0", "Ana"); const n = 2 + (g % 7);
   for (let i = 1; i < n; i++) E.applyAction(S, { t: "join", name: "J" + i }, "p" + i, 0);
   if (!E.applyAction(S, { t: "start" }, "p0", 0)) throw "nao comecou";
   let t = 1000, guard = 0;
   while (S.phase === "game" && guard++ < 20000) {
     const G = S.g, X = G.pend;
+    S.players.forEach((p, i) => { const k = ["fin", "fis", "men"][i % 3], c = (p.tr[k] || 0) + 1, had = p.tp, ok = E.applyAction(S, { t: "train", a: k }, p.pid, t); if (ok !== (!p.ret && c <= 3 && had >= c * 2)) throw "treino errado"; if (p.tp < 0 || p.tr[k] > 3) throw "treino fora do limite"; });
+    if (X && X.k === "need" && X.kind !== "ret" && !(X.need >= 2 && X.need <= 10)) throw "need " + X.need;
     if (X) stats.kinds[X.k] = (stats.kinds[X.k] || 0) + 1;
     if (G.step === "spin") { if (Math.random() < 0.9) E.applyAction(S, { t: "spin" }, G.turn, t); stats.turns++; }
     else if (G.step === "act" && X) {
       const r = Math.random();
       if (r < 0.15) { t = G.dl + 1; E.gameTick(S, t); continue; }
       if (X.k === "card") E.applyAction(S, { t: "ok" }, X.pid, t);
+      if (X.k === "need") E.applyAction(S, { t: "need" }, X.pid, t);
+      if (X.k === "duel") E.applyAction(S, { t: "droll" }, X.ra == null ? X.a : X.b, t);
       if (X.k === "fork") E.applyAction(S, { t: "fork", i: Math.random() < .5 ? 0 : 1 }, X.pid, t);
       if (X.k === "choice") E.applyAction(S, { t: "choice", i: 0 }, X.pid, t);
       if (X.k === "quiz") E.applyAction(S, { t: "quiz", i: Math.floor(Math.random() * 4) }, X.pid, t);
@@ -28,9 +38,11 @@ for (let g = 0; g < 200; g++) {
     t += 50;
   }
   if (S.phase !== "final") throw "nao terminou " + guard + " " + JSON.stringify(S.g.step) + JSON.stringify(S.g.pend);
-  games++; S.win.rank.forEach(r => { legs.push(r.leg); (r.hist || []).forEach(h => { stats.segs[h] = stats.segs[h] || []; stats.segs[h].push(r.leg); }); });
+  games++; S.players.forEach((p, i) => { const b = (byT[["finalização", "físico", "mental"][i % 3]] = byT[["finalização", "físico", "mental"][i % 3]] || []); b.push(S.win.rank.find(r => r.pid === p.pid).leg); lvT.push(p.tr[["fin", "fis", "men"][i % 3]] + p.tp / 100); }); S.win.rank.forEach(r => { legs.push(r.leg); (r.hist || []).forEach(h => { stats.segs[h] = stats.segs[h] || []; stats.segs[h].push(r.leg); }); });
 }
 const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
 console.log("ok:", games, "partidas, rodadas médias por jogador", Math.round(stats.turns / games / 5), "legado médio", avg(legs));
 console.log(Object.entries(stats.segs).map(([k, v]) => k + ":" + avg(v)).join("  "));
 console.log(stats.kinds);
+console.log("legado por foco de treino:", Object.entries(byT).map(([k, v]) => k + " " + avg(v)).join(" | "), "| pontos que sobram", Math.round(lvT.reduce((a, b) => a + (b % 1) * 100, 0) / lvT.length));
+}

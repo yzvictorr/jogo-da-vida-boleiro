@@ -882,6 +882,17 @@ html.light .kg-num .kg-in{background:rgba(0,0,0,.4)!important;color:#fff!importa
 html.light div.kg-num:not(#z):not(#y),html.light div.kg-num>span:not(#z):not(#y),html.light div.kg-num b:not(#z):not(#y){color:#e9e4ee!important;opacity:.85}
 html.light .kg-num button{color:#fff!important;background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}
 /* TVL-CONTRASTE END */
+/* resultado no WhatsApp */
+.shtop{display:flex;justify-content:center;margin:14px 0 18px}
+.sharem{background:rgba(6,8,12,.93)}
+.sharem .btn.ghost{color:#fff!important;border-color:rgba(255,255,255,.5)!important;background:transparent!important}
+html body .btn.shwa.shwa.shwa{background:#25d366!important;color:#06210f!important;border-color:#128c4a!important;box-shadow:0 4px 0 #128c4a!important;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+html body .btn.shwa.shwa.shwa:hover{background:#3be07a!important}
+.btn.shwa .ico,.btn.shwa .ic{width:22px;height:22px}
+.sharebox .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.sharebox img{max-height:70vh}
+.shhint{margin:0;color:#fff;font-size:15px;text-align:center}
+@media(max-width:480px){.shtop .btn.shwa{font-size:17px;padding:14px 16px}}
 
 /* ===== Jogo da Vida do Boleiro: visual (por cima do style.css base) ===== */
 :root{--gold:#f7c948;--green:#19c37d}
@@ -1619,6 +1630,55 @@ body .tvr .tv-bars i{background:rgba(0,0,0,.45)!important;border-color:#f7c948!i
 .emo .ico{width:1.12em;height:1.12em;flex:none}
 .emo-flag{display:inline-block;width:1.3em;height:auto;border-radius:2px;vertical-align:-.12em;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 /* EMO END */
+/* treino */
+.trow{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.tatt{display:grid;gap:4px;justify-items:center;align-content:start;padding:6px 3px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#f4f1ea;font:800 11px var(--body);min-width:0}
+button.tatt{min-height:52px;cursor:default}.tatt[disabled]{opacity:.75}
+button.tatt:not([disabled]){cursor:pointer;border-color:#f7c948;background:rgba(247,201,72,.16)}
+.tatt small{font-size:10px;color:#cdd3e2;font-weight:700}
+.tlv{display:flex;gap:3px}.tlv b{width:14px;height:5px;border-radius:9px;background:rgba(255,255,255,.18)}.tlv b.on{background:#19c37d}
+.tpts{font-size:12px;color:#ffe7a0}
+.needbar i.trn{box-shadow:inset 0 0 0 2px #f7c948}
+/* dicas da primeira partida */
+.tipbar{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 10px 10px 14px;border-radius:12px;background:var(--panel,#17191f);color:var(--ink,#fff);border:1.5px solid var(--acc,#f5c542);font-size:15px;line-height:1.4}
+.tipbar p{margin:0!important;flex:1;min-width:0;color:inherit!important;font-size:15px!important;max-width:none!important}.tipbar .tipi{flex:none;font-size:18px;color:var(--acc,#f5c542)}
+.tipbar button{flex:none;min-height:40px;padding:0 14px;border-radius:9px;border:0;background:var(--acc,#f5c542);color:var(--on-acc,#111);font:700 14px var(--body,sans-serif);cursor:pointer}
+.tipbar button.off{background:transparent;color:inherit;opacity:.8;padding:0 8px;font-weight:600}
+@media (max-width:620px){.tipbar{flex-wrap:wrap}.tipbar p{flex-basis:calc(100% - 40px)}.tipbar button{margin-left:auto}.tipbar button.off{margin-left:0}}
+
+/* ================= PÁGINA INICIAL PRÓPRIA DESTE JOGO ================= */
+.top::after,header.top::after,#app::before,#app::after{display:none!important}
+.top+*,.top~main{margin-top:12px}
+.hm{position:relative}.hm *{box-sizing:border-box}
+.hm h1{margin:0;text-wrap:balance;line-height:1.02!important;letter-spacing:0!important}
+.hm p{margin:0;max-width:60ch;line-height:1.55}
+.hm .play{margin-top:0!important}
+
+.hm-jv{display:grid;justify-items:center;gap:16px;text-align:center;padding-bottom:26px;overflow:hidden}
+.rol{width:min(620px,110vw);height:min(250px,44vw);overflow:hidden;position:relative;margin-top:-6px}
+.rolx{position:absolute;left:0;right:0;bottom:6px;aspect-ratio:1;animation:rolg 70s linear infinite}
+.rolx .wheel,.rolx .wheel.wheel2{box-shadow:none!important}.rolx .wpin{display:none}
+@keyframes rolg{to{transform:rotate(360deg)}}
+.jvt{display:grid;justify-items:center;gap:12px;margin-top:-58px;position:relative;z-index:2}
+.jvt .hlogo{width:min(290px,70vw)}.jvt .hlogo svg{width:100%;height:auto}
+.hm-jv h1{font-size:clamp(34px,5.4vw,64px)!important;text-transform:none!important}
+.jvt p{font-size:18px}
+.hm-jv .play{width:min(760px,100%);text-align:left}
+.hmroad{display:grid;max-width:980px;margin:22px auto 60px;padding:10px 0}
+.hmroad::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:62px;margin-left:-31px;border-radius:40px;background:linear-gradient(90deg,transparent calc(50% - 2px),#ffd23f 0 calc(50% + 2px),transparent 0) center/100% 100%,#37425c;-webkit-mask:none}
+.hmroad::after{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:6px;margin-left:-3px;background:repeating-linear-gradient(#37425c 0 16px,transparent 16px 38px)}
+.hmroad article{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;min-height:150px;position:relative;z-index:1}
+.hmstop{grid-column:2;justify-self:center;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#fff;border:6px solid var(--acc);font-size:32px;color:#0d3e86;box-shadow:0 6px 0 rgba(10,30,70,.35)}
+.rtx{grid-row:1;grid-column:1;text-align:right;padding-right:22px;display:grid;gap:4px;justify-items:end}
+.hmroad article:nth-of-type(even) .rtx{grid-column:3;text-align:left;padding:0 0 0 22px;justify-items:start}
+.rtx b{color:var(--acc);font-size:24px}.rtx h2{margin:0;font-size:25px!important;text-transform:none!important}.rtx p{max-width:38ch;color:var(--muted)}
+.hmrb{position:absolute;z-index:0;left:50%;top:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#111 0 5px,transparent 6px),radial-gradient(circle at 12% 40%,#111 0 5px,transparent 6px),radial-gradient(circle at 88% 40%,#111 0 5px,transparent 6px),#fff;border:2px solid #111;opacity:0}
+@supports (animation-timeline:view()){.hmrb{opacity:1;animation:rola linear both;animation-timeline:view();view-timeline-inset:0}.hmroad{view-timeline:--road block}.hmrb{animation-timeline:--road;animation-range:entry 60% exit 40%}}
+@keyframes rola{to{top:calc(100% - 30px);transform:rotate(1400deg)}}
+@media (max-width:700px){.hmroad::before,.hmroad::after{left:36px}.hmrb{left:36px}.hmroad article{grid-template-columns:72px 1fr;min-height:134px}.hmstop{grid-column:1;width:62px;height:62px;font-size:26px}.rtx,.hmroad article:nth-of-type(even) .rtx{grid-column:2;text-align:left;justify-items:start;padding:0 0 0 14px}}
+.hm .kits{max-height:172px;overflow-y:auto;scrollbar-width:thin;padding:2px}
+.hm .play,.hm .play *{animation-timeline:auto}
+.hm-jv{grid-template-columns:minmax(0,1fr)}.rol{width:min(620px,100%)}
 </style></head><body>
 <div id="app"><div class="boot"><div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><filter id="fxvidaf" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feGaussianBlur in="d" stdDeviation="2" result="b"/><feOffset in="b" dy="2.5" result="bo"/><feFlood flood-color="#0d3e86" flood-opacity=".45"/><feComposite in2="bo" operator="in" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#fxvidaf)"><defs><linearGradient id="ivida_g12" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2160"/><stop offset="1" stop-color="#1c1230"/></linearGradient></defs><rect x="4" y="4" width="112" height="112" rx="26" fill="url(#ivida_g12)"/><rect x="4" y="4" width="112" height="112" rx="26" fill="none" stroke="#ff8a3d" stroke-width="5"/><path d="M60 64 L100.0 64.0 A40 40 0 0 1 88.3 92.3Z" fill="#ff7a1a"/><path d="M60 64 L88.3 92.3 A40 40 0 0 1 60.0 104.0Z" fill="#ffd23f"/><path d="M60 64 L60.0 104.0 A40 40 0 0 1 31.7 92.3Z" fill="#2ec4b6"/><path d="M60 64 L31.7 92.3 A40 40 0 0 1 20.0 64.0Z" fill="#ff4d61"/><path d="M60 64 L20.0 64.0 A40 40 0 0 1 31.7 35.7Z" fill="#8b5cff"/><path d="M60 64 L31.7 35.7 A40 40 0 0 1 60.0 24.0Z" fill="#19c37d"/><path d="M60 64 L60.0 24.0 A40 40 0 0 1 88.3 35.7Z" fill="#3fa9f5"/><path d="M60 64 L88.3 35.7 A40 40 0 0 1 100.0 64.0Z" fill="#ff9ec4"/><circle cx="60" cy="64" r="40" fill="none" stroke="#fff" stroke-width="4"/><circle cx="60" cy="64" r="14" fill="#fff" stroke="#1c1230" stroke-width="3"/><path d="M60 55.5 l6.4 4.6 -2.4 7.4 h-8 L53.6 60.1Z" fill="#1c1230"/><path d="M60 30 l-8 -14 h16Z" fill="#fff" stroke="#1c1230" stroke-width="3" stroke-linejoin="round" transform="rotate(180 60 23)"/></g></svg><b>JOGO DA VIDA <i>DO BOLEIRO</i></b><div class="bar"><i></i></div><small>Calçando as chuteiras...</small></div></div></div><div id="toast" class="toast" role="status"></div>
 <script src="config.js"></script>
@@ -2264,7 +2324,7 @@ function render() {
   const ae = document.activeElement, keep = ae && ae.id ? { id: ae.id, s: ae.selectionStart } : null;
   const key = S ? S.phase : "home"; const changed = key !== render.key, sy = changed ? 0 : window.scrollY; render.key = key;
   const ch = document.querySelector(".chat .msgs"), atBottom = !ch || ch.scrollHeight - ch.scrollTop - ch.clientHeight < 40;
-  setApp(topBar() + `<main class="wrap ${changed ? "enter" : ""}">${S ? room() : homeView()}</main>` + (UI.rules ? rulesModal() : "") + (UI.qr ? qrModal() : "") + (UI.who ? whoModal() : ""));
+  setApp(topBar() + `<main class="wrap ${changed ? "enter" : ""}">${window.tipBar ? tipBar() : ""}${S ? room() : homeView()}</main>` + (UI.rules ? rulesModal() : "") + (UI.qr ? qrModal() : "") + (UI.who ? whoModal() : ""));
   if (UI.qr) drawQR();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); if (keep.s != null && el.setSelectionRange) try { el.setSelectionRange(keep.s, keep.s); } catch (e) { } } }
   window.scrollTo(0, sy);
@@ -2292,19 +2352,9 @@ const PHASES = [["🌱", "12 anos", "Escolinha"], ["📚", "15", "Base: estudo o
 function inviteView() {
   return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${codeTxt(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
 }
-function homeView() {
-  if (UI.invite && !NET.code) return inviteView();
-  return `<section class="hero5"><div class="hcol">
-    <div class="hlogo">${MARCA}</div>
-    <span class="kick">De 2 a 16 jogadores · online</span>
-    <h1>Da escolinha<br>à <em>aposentadoria.</em></h1>
-    <p>Você começa na peneira com 12 anos e só para aos 38. No caminho aparece proposta do rival, empresário picareta, lesão na hora errada e aquela oferta da Arábia que ninguém recusa. Quem chegar no fim com o maior <b>legado</b> leva.</p>
-    <div class="row hcta"><a class="btn gold big" href="#jogar">Jogar agora</a><button class="btn big" data-a="rules">Como funciona</button></div></div>
-    <div class="hpath" aria-hidden="true"><svg class="hroad" viewBox="0 0 400 420" preserveAspectRatio="none"><path d="M40 390 C 160 390 60 300 200 300 S 340 220 220 190 S 60 120 200 90 S 360 40 360 30" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="34" stroke-linecap="round"/><path d="M40 390 C 160 390 60 300 200 300 S 340 220 220 190 S 60 120 200 90 S 360 40 360 30" fill="none" stroke="#f7c948" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round" class="hdash"/></svg>
-      ${PHASES.map((ph, i) => `<div class="hstop s${i}" style="animation-delay:${i * 0.12}s"><i>${ph[0]}</i><div><b>${ph[1]}</b><span>${ph[2]}</span></div></div>`).join("")}</div></section>
-  <div class="feat4">${[[ico("bifurca"), "4 decisões de carreira", "Cada escolha muda o salário, a fama, a torcida e o tipo de casa que você vai encontrar."], [ico("cartas"), "Mais de 70 cartas", "Hat-trick no clássico, golpe do empresário falso, capa de game, reality show, proposta da China..."], [ico("bola"), "Pênaltis contra os amigos", "Quem bate escolhe o canto em segredo, quem defende escolhe o pulo. E ainda tem cavadinha, clássico e leilão relâmpago."], [ico("coroa"), "Legado", "Dinheiro + fama + títulos + idolatria. Dá para vencer rico na Arábia ou como ídolo eterno do clube do coração."]].map(f => `<div class="ft"><i>${f[0]}</i><b>${f[1]}</b><span>${f[2]}</span></div>`).join("")}</div>
-  ${UI.invite ? `<div class="flash invite" style="margin-top:18px">${ico("casa")} Você foi convidado para a sala <b>${codeTxt(UI.invite)}</b>. Coloque seu nome e clique em <b>Entrar</b>.</div>` : ""}
-  <div class="card col play" id="jogar" style="margin-top:22px">
+// cartão de criar/entrar na sala, usado pela página inicial
+function playCard() {
+  return `<div class="card col play" id="jogar">
     <div class="row"><span class="pi">${ico("grupo")}</span><div><h3>Jogar online</h3><span class="muted small">Crie uma sala e mande o link para os amigos. Cada um joga no próprio celular.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
     <div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div></div>
@@ -2312,6 +2362,14 @@ function homeView() {
     ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${codeTxt(r.code)}</button>`).join("")}</div>` : ""}`
     : `<div class="warn">O servidor das salas ainda não foi configurado nesta versão (arquivo <b>config.js</b>).</div>`}
     <div class="err">${esc(UI.err)}</div></div>`;
+}
+const ROAD = [["🌱", "12 anos", "Escolinha", "Você escolhe o clube do coração e entra na base. Cada salário dá um ponto de treino: finalização, físico ou mental."], ["📚", "15", "Estudo ou só bola?", "A faculdade paga menos agora e garante R$ 300 mil no fim. O foco total rende mais finais e fama."], ["❤️", "19", "Coração ou rival?", "Ficar vale idolatria. O rival paga luvas e salário dobrado, e a torcida antiga vaia."], ["✈️", "25", "Europa ou Brasil?", "Salário em euro com lesão e adaptação, ou mais finais, seleção e carinho da torcida."], ["🐪", "31", "Arábia ou elite?", "Um caminhão de dinheiro com a fama zerada, ou títulos e jogo grande até o fim."], ["🏖️", "38", "Aposentadoria", "Dinheiro, fama, títulos e idolatria viram legado. O maior ganha."]];
+function homeView() {
+  if (UI.invite && !NET.code) return inviteView();
+  return `<section class="hm hm-jv"><div class="rol" aria-hidden="true"><div class="rolx">${wheel(0, 0, false)}</div></div>
+    <div class="jvt"><div class="hlogo">${MARCA}</div><h1>Da escolinha à aposentadoria</h1><p>Gire a roleta, treine, assine contratos e bata pênalti contra os amigos. São 26 anos de carreira numa partida.</p></div>
+    ${playCard()}<div class="row hbt"><button class="btn" data-a="rules">Como funciona</button></div></section>
+  <section class="hm hmroad"><i class="hmrb" aria-hidden="true"></i>${ROAD.map(([i, a, t, d]) => `<article><div class="hmstop"><span aria-hidden="true">${i}</span></div><div class="rtx"><b class="num">${a}</b><h2>${t}</h2><p>${d}</p></div></article>`).join("")}</section>`;
 }
 
 /* ---------- sala ---------- */
@@ -2490,6 +2548,11 @@ function gameView() {
 }
 function P2(pid) { return S.players.find(p => p.pid === pid) || { pid, name: "?", color: "#888", money: 0, fama: 0, tit: 0, idol: 0, cards: [] }; }
 function miniMe() { const p = me(); return p ? `<div class="mime">${playerCard(p, true)}</div>` : ""; }
+const TRN = { fin: ["⚽", "Finalização", "−1 no número que você precisa tirar nas finais, por nível. Pênaltis entram mais."], fis: ["💪", "Físico", "25% de chance de escapar de cada lesão, por nível."], men: ["🧠", "Mental", "−1 no número da seleção e da Copa e +1 nos duelos, por nível."] };
+function trainRow(p) {
+  if (p.ret || !p.tr) return ""; const mine = p.pid === MYPID, tp = p.tp || 0, can = k => mine && p.tr[k] < 3 && tp >= (p.tr[k] + 1) * 2, any = Object.keys(TRN).some(can);
+  return `<div class="trow ${any ? "can" : ""}">${Object.keys(TRN).map(k => { const n = p.tr[k] || 0, in_ = `<span>${TRN[k][0]} ${TRN[k][1]}</span><i class="tlv">${[0, 1, 2].map(x => `<b class="${x < n ? "on" : ""}"></b>`).join("")}</i>${mine ? `<small>${n >= 3 ? "máximo" : `custa ${(n + 1) * 2}`}</small>` : ""}`; return mine ? `<button class="tatt" data-a="train" data-k="${k}" ${can(k) ? "" : "disabled"} title="${TRN[k][2]}" aria-label="Treinar ${TRN[k][1]}, nível ${n} de 3. ${TRN[k][2]}">${in_}</button>` : `<span class="tatt" title="${TRN[k][2]}">${in_}</span>`; }).join("")}</div>${mine ? `<small class="tpts">${tp ? `🏋️ <b>${tp}</b> ${tp > 1 ? "pontos" : "ponto"} de treino${any ? ": toque no que quer melhorar" : ", junte mais para o próximo nível"}` : "🏋️ Cada salário dá 1 ponto de treino"}</small>` : ""}`;
+}
 function playerCard(p, compact) {
   const turn = S.g.turn === p.pid, segN = p.ret ? "Aposentado" : (SEGS[(BOARD.N[p.pos] || {}).seg] || {}).n || "", H = heartOf(p);
   const cl = p.cid ? crest(p.cid, "md", p.kit ? [p.kit[0], p.kit[1], sigla(p.club || "")] : [H[2], H[3], sigla(p.club || "")]) : p.kit ? crest(0, "md", [p.kit[0], p.kit[1], sigla(p.club || "")]) : `<span class="crw md"><span class="crf esc">🌱</span></span>`, mt = (p.cid && !p.ret && !/\(base\)/.test(p.club || "")) ? S.players.filter(x => x.pid !== p.pid && !x.ret && x.cid === p.cid && !/\(base\)/.test(x.club || "")) : [];
@@ -2497,6 +2560,7 @@ function playerCard(p, compact) {
     <div class="ph">${cl}<div class="pn">${tag(p.pid)}<small class="pclub">${esc(p.club || "")}</small><small class="page">${p.age || 12} anos${p.plan ? " · 📚 faculdade" : ""}</small></div><span class="spacer"></span><div class="lg"><b class="num">${p.leg || 0}</b><small>legado</small></div></div>
     <div class="pst"><span title="Dinheiro">💰 <b>${money(p.money || 0)}</b></span><span title="Títulos">🏆 <b>${p.tit || 0}</b></span><span title="Idolatria">❤️ <b>${p.idol || 0}</b></span></div>
     <div class="fbar" title="Fama"><i style="width:${p.fama || 0}%"></i><span>⭐ Fama ${p.fama || 0}</span></div>
+    ${trainRow(p)}
     ${trophyChips(p.tits, compact ? 2 : 4)}
     ${(p.conq || []).length ? `<div class="conqs">${p.conq.map(k => CONQ[k] ? `<span class="conq" title="${esc(CONQ[k].n)}: +${CONQ[k].b} de legado">${CONQ[k].ic}<b>${esc(CONQ[k].n)}</b></span>` : "").join("")}</div>` : ""}
     ${compact ? "" : `<div class="ptags"><span class="pill">${esc(segN)}</span>${mt.length ? `<span class="pill gold" title="Companheiros de time: título em final vale para todos">🤝 joga com ${esc(mt.map(x => x.name).join(", "))}</span>` : ""}${p.ret ? `<span class="pill gold">🏖️ ${p.ret}º aposentado</span>` : ""}${p.skip ? `<span class="pill bad">🩹 lesionado</span>` : ""}${p.par === 1 ? `<span class="pill">💞 namorando</span>` : p.par === 2 ? `<span class="pill">💍 casado</span>` : ""}${p.fil ? `<span class="pill">👶 ${p.fil} ${p.fil > 1 ? "filhos" : "filho"}</span>` : ""}${p.spons ? `<span class="pill ok">💼 patrocínio +${p.spons}</span>` : ""}${(p.cards || []).map(k => `<span class="pill" title="${esc(KEEP[k].d)}">${KEEP[k].ic} ${esc(KEEP[k].n)}</span>`).join("")}</div>`}
@@ -2527,6 +2591,8 @@ function dlt(d) {
   if (d.back) parts.push(`<span class="dn">⏪ volta ${d.back}</span>`);
   if (d.fwd) parts.push(`<span class="up">⏩ avança ${d.fwd}</span>`);
   if (d.spons) parts.push(`<span class="up">💼 +${d.spons} por pagamento</span>`);
+  if (d.fit) parts.push(`<span class="up">💪 preparo físico evitou a lesão</span>`);
+  if (d.tp) parts.push(`<span class="up">🏋️ +${d.tp} treino</span>`);
   if (d.saved) parts.push(`<span class="up">${KEEP[d.saved].ic} ${esc(KEEP[d.saved].n)} usada</span>`);
   return parts.length ? `<div class="dl">${tag(d.pid)}<div>${parts.join("")}</div></div>` : "";
 }
@@ -2561,7 +2627,7 @@ function actionPanel() {
       return `<div class="card col apanel">${head}${cardFace(X, body)}${amA ? `<button class="btn gold big reveal" style="${revealAt(tEnd + 400)}" data-a="ok">Continuar</button>` : `<span class="small muted center">Esperando ${esc(pl(X.pid).name)} continuar…</span>`}</div>`;
     }
     if (X.dice) body += `<div class="dice">${X.dice.map(v => `<span class="die">${v}</span>`).join("")}${X.bonus ? `<span class="pill">+${X.bonus} fama</span>` : ""}${X.need ? `<span class="small muted">precisava de ${X.need}</span>` : ""}</div>`;
-    if (X.duel) { const D = X.duel; body += `<div class="duel">${[["a", D.ra, D.ba], ["b", D.rb, D.bb]].map(([k, r, b]) => `<div class="${D.w === D[k] ? "w" : ""}">${tag(D[k])}<span class="die">${r}</span>${b ? `<small>+${b} fama</small>` : ""}<b class="num">${r + b}</b></div>`).join(`<span class="vs">x</span>`)}</div>`; }
+    if (X.duel) { const D = X.duel; body += `<div class="duel">${[["a", D.ra, D.ba], ["b", D.rb, D.bb]].map(([k, r, b]) => `<div class="${D.w === D[k] ? "w" : ""}">${tag(D[k])}<span class="die">${r}</span>${b ? `<small>+${b} bônus</small>` : ""}<b class="num">${r + b}</b></div>`).join(`<span class="vs">x</span>`)}</div>`; }
     if (X.pens) body += `<div class="pensum">${[X.pens.a, X.pens.b].map(pid => `<div>${tag(pid)}<span class="pdots">${penDots(X.pens, pid)}</span></div>`).join("")}</div>`;
     if (X.quiz) body += `<div class="qopts">${X.quiz.opts.map((o, i) => `<span class="qo ${i === X.quiz.ans ? "ok" : i === X.quiz.pick ? "bad" : ""}">${esc(o)}</span>`).join("")}</div>`;
     if (X.bids) body += `<div class="bids">${Object.entries(X.bids).sort((a, b) => b[1] - a[1]).map(([pid, v]) => `<span>${tag(pid)} <b>${v ? money(v) : "passou"}</b></span>`).join("")}</div>`;
@@ -2571,15 +2637,15 @@ function actionPanel() {
   if (X.k === "need") {
     const pv = X.prev ? `<div class="prevres"><span>🇧🇷 Convocado! Tirou <b>${X.prev.spin.v}</b> (precisava de ${X.prev.need})</span>${dlt(X.prev.d)}</div>` : "";
     const fresh = X.prev ? `style="${revealAt(X.prev.spin.t + SPIN + 300)}"` : "";
-    return `<div class="card col apanel">${head}${X.prev ? `<div class="wbox sm">${wheel(X.prev.spin.v, X.prev.spin.t, true)}</div>` : `<div class="wbox sm">${wheel(0, 0, false)}</div>`}<div class="${X.prev ? "reveal" : ""}" ${fresh}>${pv}${cardFace({ ic: X.ic, deck: X.kind === "ret" ? "E" : X.kind, n: X.n, kick: X.kind === "ret" ? "Roleta da Aposentadoria" : "Gire a roleta" }, `<p class="gtx">${esc(X.txt)}</p>${X.need ? `<div class="needbar">${Array.from({ length: 10 }, (_, i) => `<i class="${i + 1 >= X.need ? "ok" : ""}">${i + 1}</i>`).join("")}</div>` : X.kind === "ret" ? `<div class="retprz">${["⭐ Fama", "❤️ Idolatria", "💰 Dinheiro", "🏛️ Hall da Fama", "🎬 Documentário", "👑 Lenda eterna"].map(x => `<span>${x}</span>`).join("")}</div>` : ""}${X.d0 ? dlt(X.d0) : ""}`)}
+    return `<div class="card col apanel">${head}${X.prev ? `<div class="wbox sm">${wheel(X.prev.spin.v, X.prev.spin.t, true)}</div>` : `<div class="wbox sm">${wheel(0, 0, false)}</div>`}<div class="${X.prev ? "reveal" : ""}" ${fresh}>${pv}${cardFace({ ic: X.ic, deck: X.kind === "ret" ? "E" : X.kind, n: X.n, kick: X.kind === "ret" ? "Roleta da Aposentadoria" : "Gire a roleta" }, `<p class="gtx">${esc(X.txt)}</p>${X.need ? `<div class="needbar">${Array.from({ length: 10 }, (_, i) => `<i class="${i + 1 >= X.need ? "ok" : ""} ${X.tr && i + 1 >= X.need && i + 1 < X.need + X.tr[1] ? "trn" : ""}">${i + 1}</i>`).join("")}</div>${X.tr ? `<span class="pill ok">${TRN[X.tr[0]][0]} Seu treino de ${TRN[X.tr[0]][1].toLowerCase()} liberou mais ${X.tr[1]} ${X.tr[1] > 1 ? "números" : "número"}</span>` : ""}` : X.kind === "ret" ? `<div class="retprz">${["⭐ Fama", "❤️ Idolatria", "💰 Dinheiro", "🏛️ Hall da Fama", "🎬 Documentário", "👑 Lenda eterna"].map(x => `<span>${x}</span>`).join("")}</div>` : ""}${X.d0 ? dlt(X.d0) : ""}`)}
       ${amA ? `<button class="btn gold big" data-a="need">${ico("roleta")} Girar a roleta</button>` : `<span class="small muted center">Esperando ${esc(pl(X.pid).name)} girar…</span>`}</div></div>`;
   }
   if (X.k === "fork") return `<div class="card col apanel">${head}<div class="forkh"><span>🔀</span><div><span class="kick">Decisão de carreira</span><h3>${esc(X.n)}</h3></div></div><div class="forkopts">${X.opts.map((o, i) => `<button class="fopt" data-a="fork" data-i="${i}" ${amA ? "" : "disabled"}><b>${esc(o.n)}</b><span>${esc(o.d)}</span></button>`).join("")}</div>${amA ? "" : `<span class="small muted center">${esc(pl(X.pid).name)} está decidindo…</span>`}</div>`;
   if (X.k === "choice") return `<div class="card col apanel">${head}${cardFace({ ic: X.life ? "💞" : "✍️", deck: X.life ? "o" : "z", n: X.n }, `<p class="gtx">${esc(X.txt)}</p>${X.emp ? `<span class="pill ok">💼 Empresário top: +50% no dinheiro</span>` : ""}`)}<div class="forkopts">${X.opts.map((o, i) => `<button class="fopt" data-a="choice" data-i="${i}" ${amA ? "" : "disabled"}><b>${esc(o.n)}</b><span>${effPreview(o.e)}</span></button>`).join("")}</div></div>`;
   if (X.k === "quiz") return `<div class="card col apanel">${head}${cardFace({ ic: "❓", deck: "q", n: "Quiz relâmpago" }, `<p class="gtx qq">${esc(X.q)}</p><div class="qopts">${X.opts.map((o, i) => `<button class="qo" data-a="quiz" data-i="${i}" ${amA ? "" : "disabled"}>${esc(o)}</button>`).join("")}</div><span class="small muted">Acertou: ⭐ +3 e dinheiro. Errou: ⭐ −1.</span>`)}</div>`;
   if (X.k === "duel") {
-    const side = (k, r, b) => { const pid = X[k], mine = pid === MYPID; return `<div class="${X.done && ((X.ra + X.ba >= X.rb + X.bb) === (k === "a")) ? "w" : ""}">${tag(pid)}<span class="die ${r == null ? "roll" : "nw"}">${r == null ? "?" : r}</span>${b ? `<small>+${b} fama</small>` : ""}${r == null ? (mine ? `<button class="btn gold" data-a="droll">${ico("dado")} Girar meu dado</button>` : `<small class="muted">esperando girar…</small>`) : `<b class="num">${r + b}</b>`}</div>`; };
-    return `<div class="card col apanel">${head}${cardFace({ ic: "🎲", deck: "x", n: X.card.n, kick: "Duelo" }, `<p class="gtx">${esc(X.card.d)}</p><div class="duel">${side("a", X.ra, X.ba)}<span class="vs">x</span>${side("b", X.rb, X.bb)}</div>${X.done ? `<span class="small muted center">Somando a fama…</span>` : `<span class="small muted">Cada um gira o próprio dado. Fama dá bônus.</span>`}`)}</div>`;
+    const side = (k, r, b) => { const pid = X[k], mine = pid === MYPID; return `<div class="${X.done && ((X.ra + X.ba >= X.rb + X.bb) === (k === "a")) ? "w" : ""}">${tag(pid)}<span class="die ${r == null ? "roll" : "nw"}">${r == null ? "?" : r}</span>${b ? `<small>+${b} bônus</small>` : ""}${r == null ? (mine ? `<button class="btn gold" data-a="droll">${ico("dado")} Girar meu dado</button>` : `<small class="muted">esperando girar…</small>`) : `<b class="num">${r + b}</b>`}</div>`; };
+    return `<div class="card col apanel">${head}${cardFace({ ic: "🎲", deck: "x", n: X.card.n, kick: "Duelo" }, `<p class="gtx">${esc(X.card.d)}</p><div class="duel">${side("a", X.ra, X.ba)}<span class="vs">x</span>${side("b", X.rb, X.bb)}</div>${X.done ? `<span class="small muted center">Somando os bônus…</span>` : `<span class="small muted">Cada um gira o próprio dado. Fama e mental treinado dão bônus.</span>`}`)}</div>`;
   }
   if (X.k === "target") return `<div class="card col apanel">${head}${cardFace({ ic: "🤝", deck: "x", n: X.card.n, kick: "Carta de interação" }, `<p class="gtx">${esc(X.card.d)}</p>`)}${amA ? `<span class="small">Escolha o adversário:</span><div class="tgts">${X.opts.map(pid => { const q = pl(pid); return `<button class="tgt" data-a="target" data-k="${pid}" style="--c:${q.color}">${tag(pid)}<small>⭐ ${q.fama} · 💰 ${money(q.money)}</small></button>`; }).join("")}</div>` : `<span class="small muted center">${esc(pl(X.pid).name)} está escolhendo o adversário…</span>`}</div>`;
   if (X.k === "pen") {
@@ -2606,7 +2672,7 @@ function actionPanel() {
 /* ---------- fim ---------- */
 function finalView() {
   const w = S.win, R = w.rank, W = pl(w.pid);
-  return `<section class="champ2" style="--c:${W.color}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">Maior legado</span><h1>${AV(W)} ${esc(W.name)}</h1><p>${esc(w.reason)}</p></section>
+  return `<section class="champ2" style="--c:${W.color}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">Maior legado</span><h1>${AV(W)} ${esc(W.name)}</h1><p>${esc(w.reason)}</p></section>${shareTop()}
   ${timelineHTML(S.g && S.g.tl, { title: "Legado de cada carreira, rodada a rodada" })}
   <div class="card col"><h3>As carreiras</h3><div class="scroll"><table class="tbl rank2"><tr><th>#</th><th>Jogador</th><th>Último clube</th><th>Caminho</th><th>💰</th><th>⭐</th><th>🏆</th><th>❤️</th><th>Legado</th></tr>
   ${R.map((r, k) => { const p = pl(r.pid); return `<tr class="${r.pid === MYPID ? "hum" : ""}"><td class="num">${k + 1}</td><td>${tag(r.pid)}</td><td><span class="row nowrap">${r.cid ? crest(r.cid, "sm") : ""}${esc(r.club || "")}</span></td><td class="small">${(r.hist || []).map(h => SEGS[h].n).join(" → ")}</td><td class="num">${money(r.money)}</td><td class="num">${r.fama}</td><td class="num">${r.tit}${(r.tits || []).length ? `<div class="small" style="font-family:var(--body);white-space:normal;min-width:160px">${trophyList(r.tits).map(x => esc(x.n) + (x.c > 1 ? " ×" + x.c : "")).join(", ")}</div>` : ""}</td><td class="num">${r.idol}</td><td class="num"><b>${r.leg}</b></td></tr>`; }).join("")}</table></div>
@@ -2620,6 +2686,7 @@ function rulesModal() {
     <p>Todo mundo começa com 12 anos na escolinha. Na sua vez, gire a roleta (1 a 10) e ande pelo tabuleiro. Cada casa é um momento da carreira. O tabuleiro tem 5 fases (base, profissional, consolidação, auge e fim de carreira), cada uma com pelo menos 20 casas e um cenário próprio.</p>
     <h4>As casas</h4><p>${["c", "a", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `${SQ[k].ic} <b>${SQ[k].n}</b>`).join(" · ")}. Passar por um 💰 já paga o salário da fase.</p>
     <h4>As 4 decisões</h4><p>Nas casas 🔀 você para e escolhe o caminho: faculdade ou foco total, clube do coração ou rival que paga mais, Europa cedo ou ficar no Brasil, Arábia ou elite até o fim. Cada caminho tem salário, casas e riscos diferentes.</p>
+    <h4>Treino</h4><p>Você começa com 2 pontos de treino e ganha mais 1 a cada 💰. Gaste quando quiser no seu card, sem perder a vez: o nível 1 custa 2 pontos, o 2 custa 4 e o 3 custa 6. ⚽ <b>Finalização</b> diminui o número que você precisa tirar nas finais e ajuda nos pênaltis. 💪 <b>Físico</b> dá 25% de chance por nível de escapar de lesão. 🧠 <b>Mental</b> facilita a seleção e a Copa e soma nos duelos. Não dá para subir tudo: escolha o tipo de carreira.</p>
     <h4>Interação</h4><p>Nas casas 🤝 você puxa uma carta contra um adversário: disputa de pênaltis, cavadinha, clássico, treta nas redes, convocação disputada, dupla de ataque, briga no vestiário, padrinho, leilão relâmpago e outras.</p>
     <h4>Cartas guardadas</h4><p>🩺 Fisioterapeuta anula uma lesão, 🎙️ Assessoria de imprensa anula uma perda de fama, 💼 Empresário top aumenta em 50% a próxima proposta.</p>
     <h4>Como ganhar</h4><p>Quando todo mundo se aposentar, vence o maior <b>legado</b>: dinheiro ÷ 40 mil + fama + títulos + idolatria. Cada título vale pelo tamanho da taça: estadual 5, Copa do Brasil 10, Brasileirão 15, Libertadores 20, Champions e Mundial de Clubes 25 e Copa do Mundo 40. Taças grandes também são mais difíceis na roleta da final. Quem se aposenta primeiro ganha uma despedida mais gorda.</p></div></div>`;
@@ -2649,6 +2716,7 @@ function effects(prev) {
     UI.fxSeen = Math.max(UI.fxSeen, f.id); const p = pl(f.pid), delay = G.mv && G.step === "move" ? Math.max(0, G.mv.t + SPIN + G.mv.path.length * HOP - now()) : 0;
     setTimeout(() => {
       if (f.k === "pay") { SFX.coin(); banner(`💰 ${esc(p.name)} +${money(f.v)}`, "pay"); }
+      if (f.k === "train" && TRN[f.a]) { SFX.coin(); if (f.pid === MYPID) banner(`${TRN[f.a][0]} ${TRN[f.a][1]} nível ${f.n}`, "pay"); }
       if (f.k === "nopay") { SFX.bad(); banner(`😬 ${esc(p.name)} ficou sem salário`, "bad"); }
       if (f.k === "title") setTimeout(() => { SFX.win(); confetti(f.copa ? 160 : f.big ? 120 : 70); banner(f.copa ? `🌎 ${esc(p.name)} CAMPEÃO DO MUNDO!` : (f.mates && f.mates.length ? `🏆 ${esc([p.name].concat(f.mates.map(m => pl(m).name)).join(" e "))} são campeões juntos${f.tn ? ": " + esc(f.tn) : ""}!` : `🏆 ${esc(p.name)} é campeão${f.tn ? (/^(Brasileir|Campeonato|Mundial|Hall|campeonato)/.test(f.tn) ? " do " : " da ") + esc(f.tn) : ""}!`), "gold"); }, Math.max(0, (f.wait || 0) - (now() - f.t)));
       if (f.k === "transf") { SFX.coin(); banner(`✍️ ${esc(p.name)} assinou com o ${esc(f.club)}`, "pay"); }
@@ -2701,6 +2769,7 @@ document.addEventListener("click", e => {
     case "chat": { const i = $("#chatin"); if (i && i.value.trim()) { act({ t: "chat", txt: i.value }); i.value = ""; } return; }
     case "spin": return act({ t: "spin" });
     case "need": return act({ t: "need" });
+    case "train": return act({ t: "train", a: k });
     case "cam": UI.cam = el.dataset.k; store("jv_cam", UI.cam); render(); return;
     case "ok": return act({ t: "ok" });
     case "fork": return act({ t: "fork", i: +el.dataset.i });
@@ -2832,7 +2901,17 @@ function vezTxt() {
   return { who: p.name, txt, av: AV(p), c: p.color, dl: G.dl };
 }
 function trofeuDe() { const p = S.win && pl(S.win.pid); return p ? { html: AV(p), c: p.color } : {}; }
-function shareData() { const w = S.win; if (!w) return null; const W = pl(w.pid); return { logo: MARCA, tl: S.g && S.g.tl, title: "Jogo da Vida do Boleiro", file: "jogo-da-vida-resultado", winner: { name: W.name, av: AV(W) }, reason: w.reason, unit: "legado", rows: w.rank.map(r => { const p = pl(r.pid); return { name: p.name, v: r.leg, color: p.color, av: AV(p) }; }) }; }
+function shareData() { const w = S.win; if (!w) return null; const W = pl(w.pid); return { logo: MARCA, tl: S.g && S.g.tl, title: "Jogo da Vida do Boleiro", file: "jogo-da-vida-resultado", winner: { name: W.name, av: AV(W) }, reason: w.reason, unit: "legado", kick: "Maior legado", awards: shAwards(), art: shArt(w), rows: w.rank.map(r => { const p = pl(r.pid); return { name: p.name, v: r.leg, color: p.color, av: AV(p) }; }) }; }
+// a carreira de quem venceu: caminho, fama, dinheiro e taças
+function shArt(w) {
+  const r = w.rank.find(x => x.pid === w.pid); if (!r) return null;
+  return { t: "A carreira de " + pl(w.pid).name, draw(c, b, T) {
+    const st = [["Títulos", r.tit], ["Fama", r.fama], ["Fortuna", money(r.money)]], cw = b.w / 3;
+    st.forEach(([k, x], i) => { const x0 = b.x + i * cw; c.fillStyle = T.soft; shRR(c, x0 + 3, b.y, cw - 6, 74, 12); c.fill(); c.textAlign = "center"; c.fillStyle = T.ink; const s = shFit(c, String(x), T.disp, 34, cw - 22); c.font = `400 ${Math.min(34, s)}px ${T.disp}`; c.fillText(String(x), x0 + cw / 2, b.y + 38); c.font = `700 18px ${T.body}`; c.fillText(k, x0 + cw / 2, b.y + 63); });
+    let y = b.y + 106; const L = (r.club ? ["👕 Parou no " + r.club] : []).concat(trophyList(r.tits).map(t => "🏆 " + t.n + (t.c > 1 ? " ×" + t.c : ""))), mxl = Math.max(1, Math.floor((b.y + b.h - y) / 34) + 1), sh = L.length > mxl ? L.slice(0, mxl - 1).concat(`e mais ${L.length - mxl + 1}`) : L;
+    c.textAlign = "left"; c.font = `700 23px ${T.body}`; c.fillStyle = T.ink; sh.forEach((t, i) => c.fillText(shClip(c, t, b.w), b.x + 4, y + i * 34));
+  } };
+}
 function awardsData() { return awFromTL(S.g && S.g.tl, { fmt: v => v + " de legado", xl: "rodada" }); }
 /* ==== /SHOWG ==== */
 /* ==== SHOW: suspense antes das revelações, "vez de fulano", placar de TV e troféu 3D ==== */
@@ -3016,17 +3095,18 @@ function awBox(list) {
 function endBar(o) {
   o = o || {}; const h = typeof isHost === "function" && isHost();
   let aw = ""; try { aw = typeof awardsData === "function" ? awBox(awardsData()) : ""; } catch (e) { }
-  return aw + `<div class="endbar2">${h ? `<button class="btn gold big" data-a="rematch">${typeof ico === "function" ? ico("setas") : ""} Revanche</button><button class="btn" data-a="again">${esc(o.again || "Mudar as configurações")}</button>` : `<button class="btn gold big" data-a="askrematch">Pedir revanche</button><span class="small muted">o anfitrião começa com um toque</span>`}<button class="btn" data-a="sharecard">${typeof ico === "function" ? ico("balao") : ""} Compartilhar o resultado</button></div>`;
+  return aw + `<div class="endbar2">${h ? `<button class="btn gold big" data-a="rematch">${typeof ico === "function" ? ico("setas") : ""} Revanche</button><button class="btn" data-a="again">${esc(o.again || "Mudar as configurações")}</button>` : `<button class="btn gold big" data-a="askrematch">Pedir revanche</button><span class="small muted">o anfitrião começa com um toque</span>`}</div>`;
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest('[data-a="rematch"],[data-a="askrematch"],[data-a="sharecard"],[data-a="sharedl"],[data-a="sharego"],[data-a="shareclose"]'); if (!b) return;
+  const b = e.target.closest && e.target.closest('[data-a="rematch"],[data-a="askrematch"],[data-a="sharecard"],[data-a="sharedl"],[data-a="sharego"],[data-a="shareclose"],[data-a="sharecopy"]'); if (!b) return;
   const a = b.dataset.a; e.stopPropagation(); e.preventDefault();
   if (a === "rematch" && typeof act === "function") act({ t: "rematch" });
   if (a === "askrematch" && typeof act === "function") { act({ t: "chat", txt: "🔁 Bora revanche!" }); b.disabled = true; b.textContent = "Pedido enviado"; }
   if (a === "sharecard") shareCard();
+  if (a === "sharecopy" && SHOW.card) shCopy(b);
   if (a === "shareclose") { const m = document.querySelector(".sharem"); if (m) m.remove(); }
   if (a === "sharedl" && SHOW.card) { const l = document.createElement("a"); l.href = URL.createObjectURL(SHOW.card.blob); l.download = SHOW.card.name; document.body.appendChild(l); l.click(); l.remove(); }
-  if (a === "sharego" && SHOW.card) { const f = new File([SHOW.card.blob], SHOW.card.name, { type: "image/png" }); navigator.share({ files: [f], title: SHOW.card.title, text: SHOW.card.text }).catch(() => { }); }
+  if (a === "sharego" && SHOW.card) { const f = new File([SHOW.card.blob], SHOW.card.name, { type: "image/png" }); navigator.share({ files: [f], title: SHOW.card.title, text: SHOW.card.text }).then(() => { const m = document.querySelector(".sharem"); if (m) m.remove(); }).catch(() => { }); }
 }, true);
 function shSvgImg(svg) {
   return new Promise(res => {
@@ -3035,65 +3115,91 @@ function shSvgImg(svg) {
   });
 }
 function shCssv(n, d) { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
+/* botão de destaque logo abaixo do campeão, em toda tela final */
+function shareTop() { return `<div class="shtop"><button class="btn big shwa" data-a="sharecard">${typeof ico === "function" ? ico("balao") : ""} Mandar o resultado no WhatsApp</button></div>`; }
+// imagem do resultado (1080 × 1350): campeão, classificação, um painel próprio de cada jogo (D.art), prêmios e o endereço para jogar
 async function shareCard() {
   let D; try { D = typeof shareData === "function" ? shareData() : null; } catch (e) { D = null; }
   if (!D) return;
-  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
-  const paper = shCssv("--paper", "#0c0d10"), panel = shCssv("--panel", "#14161c"), ink = shCssv("--ink", "#f4f1ea"), acc = shCssv("--acc", "#f7c948"), acc2 = shCssv("--acc2", "#3fa9f5");
-  const disp = shCssv("--display", "Anton, sans-serif"), body = shCssv("--body", "Archivo, sans-serif");
+  const W = 1080, H = 1350, X = 70, IW = W - X * 2, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const paper = shCssv("--paper", "#0c0d10"), ink = shCssv("--ink", "#f4f1ea"), acc = D.acc || shCssv("--acc", "#f7c948"), acc2 = shCssv("--acc2", "#3fa9f5"), onAcc = D.acc ? "#fff" : shCssv("--on-acc", "#111");
+  const disp = shCssv("--display", "Anton, sans-serif"), body = shCssv("--body", "Archivo, sans-serif"), light = document.documentElement.classList.contains("light");
   try { await Promise.all([document.fonts.load(`90px ${disp}`), document.fonts.load(`700 30px ${body}`)]); } catch (e) { }
-  const light = document.documentElement.classList.contains("light");
+  const T = { ink, acc, acc2, disp, body, light, onAcc, soft: light ? "rgba(0,0,0,.09)" : "rgba(255,255,255,.1)", box: light ? "rgba(255,255,255,.78)" : "rgba(0,0,0,.38)" };
+  const tx = (t, x, y, font, col, al, a) => { c.font = font; c.fillStyle = col || ink; c.textAlign = al || "left"; c.globalAlpha = a == null ? 1 : a; c.fillText(t, x, y); c.globalAlpha = 1; };
+  const panel = (x, y, w, h, t) => { c.fillStyle = T.box; shRR(c, x, y, w, h, 24); c.fill(); if (t) { c.font = `800 21px ${body}`; tx(shClip(c, t.toUpperCase(), w - 56), x + 28, y + 40, `800 21px ${body}`, light ? ink : acc); } };
   // fundo: cor do tema, dois focos de luz, listras e granulado
   c.fillStyle = paper; c.fillRect(0, 0, W, H);
-  const g1 = c.createRadialGradient(140, 120, 0, 140, 120, 760); g1.addColorStop(0, shAl(c, acc, .33)); g1.addColorStop(1, "transparent"); c.fillStyle = g1; c.fillRect(0, 0, W, H);
-  const g2 = c.createRadialGradient(W - 80, H - 200, 0, W - 80, H - 200, 700); g2.addColorStop(0, shAl(c, acc2, .27)); g2.addColorStop(1, "transparent"); c.fillStyle = g2; c.fillRect(0, 0, W, H);
-  c.save(); c.globalAlpha = light ? .05 : .04; c.fillStyle = ink; for (let x = -H; x < W; x += 46) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 22, 0); c.lineTo(x + 22 + H, H); c.lineTo(x + H, H); c.fill(); } c.restore();
-  c.save(); for (let i = 0; i < 9000; i++) { c.globalAlpha = Math.random() * .06; c.fillStyle = Math.random() < .5 ? "#000" : "#fff"; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } c.restore();
-  // moldura
-  c.strokeStyle = acc; c.lineWidth = 6; c.globalAlpha = .9; shRR(c, 30, 30, W - 60, H - 60, 34); c.stroke(); c.globalAlpha = 1;
-  // logo
-  const logo = await shSvgImg(D.logo); if (logo) { const lw = 430, lh = lw * (logo.height / logo.width || .48); c.drawImage(logo, (W - lw) / 2, 58, lw, lh); }
-  // faixa
-  let y = 300; c.font = `800 24px ${body}`; c.textAlign = "center"; const band = `RESULTADO FINAL  ·  ${new Date().toLocaleDateString("pt-BR")}${D.mode ? "  ·  " + D.mode.toUpperCase() : ""}`; const bw = c.measureText(band).width + 60;
-  c.fillStyle = acc; shRR(c, (W - bw) / 2, y - 34, bw, 50, 25); c.fill(); c.fillStyle = shCssv("--on-acc", "#111"); c.fillText(band, W / 2, y);
-  // troféu com a camisa do campeão
-  y = 360; shTrophy(c, W / 2, y, 1.65); const av = await shSvgImg(D.winner && D.winner.av);
-  c.save(); c.beginPath(); c.arc(W / 2, y + 92, 58, 0, Math.PI * 2); c.fillStyle = "#fffbea"; c.fill(); c.lineWidth = 6; c.strokeStyle = "#c8901a"; c.stroke(); c.clip(); if (av) c.drawImage(av, W / 2 - 50, y + 42, 100, 100); c.restore();
-  // nome do campeão
-  y = 700; c.fillStyle = ink; c.font = `400 ${shFit(c, D.winner.name.toUpperCase(), disp, 120, W - 160)}px ${disp}`; c.fillText(D.winner.name.toUpperCase(), W / 2, y);
-  c.font = `600 30px ${body}`; c.globalAlpha = .85; shWrap(c, D.reason || "", W / 2, y + 56, W - 200, 38, 2); c.globalAlpha = 1;
-  // classificação
-  y = 820; const rows = (D.rows || []).slice(0, 6), mx = Math.max(1, ...rows.map(r => +r.v || 0));
-  c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; shRR(c, 80, y, W - 160, 70 + rows.length * 66, 26); c.fill();
-  c.textAlign = "left"; c.font = `800 22px ${body}`; c.fillStyle = acc; c.fillText((D.unit ? "CLASSIFICAÇÃO · " + D.unit : "CLASSIFICAÇÃO").toUpperCase(), 116, y + 46);
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i], ry = y + 74 + i * 66;
-    c.font = `400 40px ${disp}`; c.fillStyle = i === 0 ? acc : ink; c.textAlign = "center"; c.fillText(String(i + 1), 132, ry + 38); c.textAlign = "left";
-    const im = await shSvgImg(r.av); if (im) c.drawImage(im, 166, ry, 50, 50);
-    c.font = `700 30px ${body}`; c.fillStyle = ink; c.fillText(shClip(c, r.name, 330), 232, ry + 36);
-    const bx = 580, bw2 = 250, frac = Math.max(.04, (+r.v || 0) / mx); c.fillStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; shRR(c, bx, ry + 14, bw2, 22, 11); c.fill(); c.fillStyle = r.color || acc; shRR(c, bx, ry + 14, bw2 * frac, 22, 11); c.fill();
-    c.font = `400 34px ${disp}`; c.fillStyle = ink; c.textAlign = "right"; c.fillText(r.label != null ? String(r.label) : String(r.v), W - 116, ry + 38); c.textAlign = "left";
+  const g1 = c.createRadialGradient(140, 120, 0, 140, 120, 820); g1.addColorStop(0, shAl(c, acc, .36)); g1.addColorStop(1, shAl(c, acc, 0)); c.fillStyle = g1; c.fillRect(0, 0, W, H);
+  const g2 = c.createRadialGradient(W - 80, H - 200, 0, W - 80, H - 200, 760); g2.addColorStop(0, shAl(c, acc2, .28)); g2.addColorStop(1, shAl(c, acc2, 0)); c.fillStyle = g2; c.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha = .045; c.fillStyle = ink; for (let x = -H; x < W; x += 46) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 22, 0); c.lineTo(x + 22 + H, H); c.lineTo(x + H, H); c.fill(); } c.restore();
+  c.save(); for (let i = 0; i < 6000; i++) { c.globalAlpha = Math.random() * .06; c.fillStyle = Math.random() < .5 ? "#000" : "#fff"; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } c.restore();
+  c.strokeStyle = acc; c.lineWidth = 6; shRR(c, 26, 26, W - 52, H - 52, 34); c.stroke();
+  // topo: logo e data
+  const logo = await shSvgImg(D.logo); if (logo) { const r = logo.height / logo.width || .48, lw = Math.min(360, 170 / r); c.drawImage(logo, X, 52, lw, lw * r); }
+  tx(new Date().toLocaleDateString("pt-BR"), W - X, 112, `800 28px ${body}`, ink, "right"); if (D.mode) { c.font = `700 24px ${body}`; tx(shClip(c, D.mode, 420), W - X, 148, `700 24px ${body}`, ink, "right", .75); }
+  // campeão
+  const av = await shSvgImg(D.winner.av), hy = 246;
+  if (D.trophy !== 0) shTrophy(c, X + 104, hy, 1.62);
+  c.save(); c.beginPath(); c.arc(X + 104, hy + 92, 60, 0, Math.PI * 2); c.fillStyle = "#fffbea"; c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = 18; c.fill(); c.shadowBlur = 0; c.lineWidth = 6; c.strokeStyle = D.trophy === 0 ? acc : "#c8901a"; c.stroke(); c.clip(); if (av) c.drawImage(av, X + 52, hy + 40, 104, 104); c.restore();
+  const nx = X + 244, nw = W - X - nx, kick = (D.kick || "Campeão").toUpperCase(); c.font = `800 24px ${body}`; const kw = c.measureText(kick).width + 36;
+  c.fillStyle = acc; shRR(c, nx, hy + 4, kw, 42, 21); c.fill(); tx(kick, nx + 18, hy + 34, `800 24px ${body}`, onAcc);
+  const nm = D.winner.name.toUpperCase(), ns = shFit(c, nm, disp, 104, nw); c.font = `400 ${ns}px ${disp}`; tx(shClip(c, nm, nw), nx, hy + 152, `400 ${ns}px ${disp}`, ink);
+  c.font = `600 28px ${body}`; c.fillStyle = ink; c.textAlign = "left"; c.globalAlpha = .88; shWrap(c, D.reason || "", nx, hy + 200, nw, 36, 2); c.globalAlpha = 1;
+  // classificação: linhas com barra até 6 pessoas; duas colunas quando a sala é grande
+  const all = D.rows || [], big = all.length > 6 || D.two, y = 508, foot = H - 122;
+  const cols = big ? 2 : 1, per = Math.ceil(all.length / cols), roomy = all.length <= 4 && !big, rh = big ? Math.min(56, Math.floor(400 / per)) : roomy ? 66 : all.length > 5 ? 50 : 56, ph = 62 + per * rh + 12;
+  panel(X, y, IW, ph, D.unit ? D.head || "Classificação · " + D.unit : "Classificação");
+  const mx = Math.max(1, ...all.map(r => +r.v || 0));
+  for (let i = 0; i < all.length; i++) {
+    const r = all[i], col = Math.floor(i / per), cw = IW / cols, x0 = X + col * cw, ry = y + 58 + (i % per) * rh, cy = ry + rh / 2, isz = Math.min(rh - 8, 50), x1 = x0 + cw - 28;
+    if (!D.nopos) tx(String(i + 1), x0 + 46, cy + 12, `400 ${big ? 28 : 36}px ${disp}`, i === 0 ? (light ? ink : acc) : ink, "center");
+    const ax = x0 + (D.nopos ? 26 : 72), im = await shSvgImg(r.av); if (im) c.drawImage(im, ax, cy - isz / 2, isz, isz);
+    const lb = r.label != null ? String(r.label) : String(r.v), lf = `400 ${big ? 24 : 32}px ${disp}`; c.font = lf; const lw = c.measureText(lb).width;
+    if (big) { c.fillStyle = shAl(c, r.color || acc, .24); shRR(c, x1 - lw - 20, cy - 19, lw + 32, 38, 19); c.fill(); tx(lb, x1 - 4, cy + 9, lf, ink, "right"); }
+    else tx(lb, x1, cy + 12, lf, ink, "right");
+    const nmx = ax + isz + 14, bw = big ? 0 : 240, bx = x1 - Math.max(lw, 120) - 24 - bw; c.font = `700 ${big ? 24 : 29}px ${body}`;
+    tx(shClip(c, r.name, (big ? x1 - lw - 30 : bx - 16) - nmx), nmx, cy + 10, `700 ${big ? 24 : 29}px ${body}`, ink);
+    if (!big) { c.fillStyle = T.soft; shRR(c, bx, cy - 10, bw, 20, 10); c.fill(); c.fillStyle = r.color || acc; shRR(c, bx, cy - 10, Math.max(20, bw * Math.max(0, +r.v || 0) / mx), 20, 10); c.fill(); }
   }
-  // gráfico da partida, ocupando o espaço que sobra
-  const top = y + 70 + rows.length * 66 + 28, bot = H - 120, tl = D.tl;
-  if (tl && tl.length > 1 && bot - top > 170 && typeof S !== "undefined" && S) {
-    c.fillStyle = light ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.35)"; shRR(c, 80, top, W - 160, bot - top, 26); c.fill();
-    c.textAlign = "left"; c.font = `800 22px ${body}`; c.fillStyle = acc; c.fillText("COMO FOI A PARTIDA", 116, top + 44);
-    const L = 120, R = W - 120, T = top + 70, B = bot - 36, n = tl.length; let m2 = 1; tl.forEach(r => Object.values(r).forEach(v => m2 = Math.max(m2, v || 0)));
-    c.strokeStyle = light ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.08)"; c.lineWidth = 2; for (let k = 0; k <= 3; k++) { const yy = T + (B - T) * k / 3; c.beginPath(); c.moveTo(L, yy); c.lineTo(R, yy); c.stroke(); }
-    S.players.forEach(p => { if (!tl.some(r => r[p.pid] != null)) return; c.strokeStyle = p.color; c.lineWidth = 6; c.lineJoin = "round"; c.lineCap = "round"; c.beginPath(); tl.forEach((r, i) => { const xx = L + (R - L) * i / (n - 1), yy = B - (B - T) * (r[p.pid] || 0) / m2; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }); c.stroke(); const lx = R, ly = B - (B - T) * (tl[n - 1][p.pid] || 0) / m2; c.fillStyle = p.color; c.beginPath(); c.arc(lx, ly, 9, 0, Math.PI * 2); c.fill(); });
-    c.font = `600 20px ${body}`; c.fillStyle = ink; c.globalAlpha = .6; c.textAlign = "center"; c.fillText(`${n} rodadas`, W / 2, bot - 8); c.globalAlpha = 1;
+  // painel do jogo à esquerda, prêmios à direita
+  const top = y + ph + 20, h = foot - top; let aw = (D.awards || []).slice(0, Math.max(1, Math.floor((h - 56) / 84)));
+  const tl = D.tl && D.tl.length > 1 && D.tl.some(r => Object.values(r).some(v => v > 0)) ? D.tl : null, art = D.art || (tl ? { t: "Como foi a partida", draw: (c, b, T) => shLine(c, b, T, tl) } : null);
+  if (h > 150) {
+    const aW = art && aw.length ? 390 : IW, gW = aw.length ? IW - aW - 20 : IW;
+    if (art) { panel(X, top, gW, h, art.t); c.save(); try { await art.draw(c, { x: X + 28, y: top + 60, w: gW - 56, h: h - 84 }, T); } catch (e) { console.warn("painel da imagem", e); } c.restore(); c.globalAlpha = 1; }
+    if (aw.length) {
+      const ax = X + IW - aW; panel(ax, top, aW, h, "Prêmios da partida"); const sh = Math.min(104, (h - 64) / aw.length);
+      aw.forEach((a, i) => { const ay = top + 58 + i * sh + (sh - 76) / 2; tx(a.ic, ax + 28, ay + 48, `42px ${body}`, ink); c.font = `800 18px ${body}`; tx(shClip(c, a.t.toUpperCase(), aW - 118), ax + 92, ay + 18, `800 18px ${body}`, ink, "left", .72); c.font = `400 30px ${disp}`; tx(shClip(c, a.who, aW - 118), ax + 92, ay + 49, `400 30px ${disp}`, ink); let ws = 18; do { c.font = `600 ${ws}px ${body}`; } while (c.measureText(a.why || "").width > aW - 118 && ws-- > 15); ws = Math.max(15, ws); c.font = `600 ${ws}px ${body}`; tx(shClip(c, a.why || "", aW - 118), ax + 92, ay + 73, `600 ${ws}px ${body}`, ink, "left", .8); });
+    }
   }
-  // rodapé
-  c.textAlign = "center"; c.font = `700 26px ${body}`; c.fillStyle = ink; c.globalAlpha = .75; c.fillText("Jogue com os amigos: " + location.host, W / 2, H - 70); c.globalAlpha = 1;
-  const blob = await new Promise(r => cv.toBlob(r, "image/png")); if (!blob) return;
-  const name = (D.file || "resultado") + ".png", url = URL.createObjectURL(blob);
-  SHOW.card = { blob, name, title: D.title || "Resultado", text: `${D.winner.name} venceu! ${D.reason || ""}`.trim() };
-  const canShare = navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: "image/png" })] });
+  // rodapé: convite com o endereço do jogo
+  c.fillStyle = acc; shRR(c, X, H - 104, IW, 58, 29); c.fill(); c.font = `800 27px ${body}`; tx(shClip(c, "Bora jogar? " + location.host, IW - 60), W / 2, H - 66, `800 27px ${body}`, onAcc, "center");
+  let blob = null; try { blob = await new Promise(r => cv.toBlob(r, "image/png")); } catch (e) { } if (!blob) { if (typeof toast === "function") toast("Não deu para gerar a imagem."); return; }
+  shShow(blob, (D.file || "resultado") + ".png", D.title || "Resultado", `🏆 ${D.title}: ${D.line || D.winner.name + " venceu!"}\nBora jogar? ${location.origin}`);
+}
+// mostra a imagem pronta. No celular abre a lista de apps (WhatsApp); no computador copia para colar na conversa
+function shShow(blob, name, title, text) {
+  SHOW.card = { blob, name, title, text }; const url = URL.createObjectURL(blob), mob = matchMedia("(pointer:coarse)").matches;
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: "image/png" })] })); } catch (e) { }
+  const cp = !mob && !!(navigator.clipboard && window.ClipboardItem), go = can && (mob || !cp);
   const old = document.querySelector(".sharem"); if (old) old.remove();
-  const m = document.createElement("div"); m.className = "sharem"; m.innerHTML = `<div class="sharebox"><img src="${url}" alt="Resultado"><div class="row">${canShare ? `<button class="btn gold big" data-a="sharego">Compartilhar</button>` : ""}<button class="btn ${canShare ? "" : "gold big"}" data-a="sharedl">Baixar a imagem</button><button class="btn ghost" data-a="shareclose">Fechar</button></div></div>`;
+  const m = document.createElement("div"); m.className = "sharem"; m.innerHTML = `<div class="sharebox"><img src="${url}" alt="Imagem do resultado"><div class="row">${go ? `<button class="btn big shwa" data-a="sharego">Mandar no WhatsApp</button>` : cp ? `<button class="btn big shwa" data-a="sharecopy">Copiar a imagem</button>` : ""}<button class="btn ${go || cp ? "" : "big shwa"}" data-a="sharedl">Baixar</button><button class="btn ghost" data-a="shareclose">Fechar</button></div><p class="shhint" role="status">${go ? "Escolha o WhatsApp na lista e depois o grupo." : cp ? "Depois é só colar na conversa do WhatsApp com Ctrl+V." : "Baixe a imagem e mande no grupo."}</p></div>`;
   m.addEventListener("click", ev => { if (ev.target === m) m.remove(); }); document.body.appendChild(m);
 }
+async function shCopy(b) {
+  const h = document.querySelector(".sharem .shhint");
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": SHOW.card.blob })]); b.textContent = "Copiada!"; if (h) h.textContent = "Agora abra o WhatsApp e cole na conversa com Ctrl+V."; }
+  catch (e) { if (h) h.textContent = "O navegador não deixou copiar. Use o botão Baixar."; }
+}
+// gráfico de linhas da partida
+function shLine(c, b, T, tl) {
+  const n = tl.length, R = b.x + b.w - 12, B = b.y + b.h - 10; let m = 1; tl.forEach(r => Object.values(r).forEach(v => m = Math.max(m, v || 0)));
+  c.strokeStyle = T.soft; c.lineWidth = 2; for (let k = 0; k <= 3; k++) { const y = b.y + (B - b.y) * k / 3; c.beginPath(); c.moveTo(b.x, y); c.lineTo(R, y); c.stroke(); }
+  const Y = v => B - (B - b.y) * Math.max(0, v || 0) / m;
+  S.players.forEach(p => { if (!tl.some(r => r[p.pid] != null)) return; c.strokeStyle = c.fillStyle = p.color; c.lineWidth = 6; c.lineJoin = c.lineCap = "round"; c.beginPath(); tl.forEach((r, i) => { const x = b.x + (R - b.x) * i / (n - 1); i ? c.lineTo(x, Y(r[p.pid])) : c.moveTo(x, Y(r[p.pid])); }); c.stroke(); c.beginPath(); c.arc(R, Y(tl[n - 1][p.pid]), 10, 0, Math.PI * 2); c.fill(); });
+}
+function shAwards() { try { return (typeof awardsData === "function" ? awardsData() : []).map(a => ({ ic: a.ic, t: a.t, why: a.why, who: (S.players.find(p => p.pid === a.pid) || {}).name })).filter(a => a.who); } catch (e) { return []; } }
 function shAl(c, col, a) { c.fillStyle = "#000"; c.fillStyle = col; const v = c.fillStyle; if (v[0] === "#") { const n = parseInt(v.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return v.replace(/rgba?\(([^)]*?)(,\s*[\d.]+)?\)/, (m, x) => `rgba(${x.split(",").slice(0, 3).join(",")},${a})`); }
 function shRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function shFit(c, t, f, max, w) { let s = max; c.font = `400 ${s}px ${f}`; while (s > 40 && c.measureText(t).width > w) { s -= 4; c.font = `400 ${s}px ${f}`; } return s; }
@@ -3117,7 +3223,15 @@ function shTrophy(c, x, y, s) {
 
 /* ==== TUTO START ==== */
 const TUTO_CFG = {"key": "tuto1_vida", "name": "Jogo da Vida do Boleiro", "anchor": "[data-a=\"rules\"]", "small": ".icb", "steps": [{"i": "🌱", "t": "A carreira dos 12 aos 38", "d": "Cada um vive a carreira de um jogador, da base à aposentadoria. De 2 a 16 jogadores, cada um no próprio celular."}, {"i": "❤️", "t": "Escolha o clube do coração", "d": "Na sala de espera, escolha o seu clube. É onde você começa na base."}, {"i": "🎡", "t": "Gire a roleta", "d": "Na sua vez, gire a roleta (1 a 10) e ande. Passou por uma casa 💰? Recebe o salário da fase."}, {"i": "🔀", "t": "Decisões de carreira", "d": "Faculdade ou foco total, clube do coração ou rival, Europa ou Brasil, Arábia ou elite. <b>Cada escolha muda o seu caminho.</b>"}, {"i": "🏖️", "t": "Quem termina melhor?", "d": "Na aposentadoria somam dinheiro, títulos, fama e idolatria. A maior lenda ganha."}]};
-/* ==== TUTORIAL RÁPIDO (aparece na primeira visita; botão "Tutorial" para ver de novo) ==== */
+// dicas da primeira partida: aparece a primeira que ainda não foi vista e cuja condição vale agora
+const TUTO_TIPS = [
+  { k: "train", w: (S, me) => S.phase === "game" && (S.players.find(p => p.pid === me) || {}).tp >= 2 && S.g.turn !== me, t: "Você tem pontos de treino! No seu card, escolha: <b>Finalização</b> para as finais, <b>Físico</b> contra lesão ou <b>Mental</b> para a seleção." },
+  { k: "spin", w: (S, me) => S.phase === "game" && S.g.step === "spin" && S.g.turn === me, t: "Sua vez: <b>gire a roleta</b> para andar. Passar por uma casa 💰 já paga o salário e dá 1 ponto de treino." },
+  { k: "fork", w: (S, me) => S.g && S.g.pend && S.g.pend.k === "fork" && S.g.pend.pid === me, t: "Decisão de carreira: não tem volta. Dinheiro, fama, títulos e idolatria <b>todos contam</b> no legado." },
+  { k: "need", w: (S, me) => S.g && S.g.pend && S.g.pend.k === "need" && S.g.pend.need && S.g.pend.pid === me, t: "Os <b>números verdes</b> são os que servem. Treinar aumenta a quantidade deles." },
+  { k: "leg", w: S => S.phase === "game", t: "Vence quem tiver mais <b>legado</b> quando todos se aposentarem. O número fica no canto de cada card." }
+];
+/* ==== TUTORIAL RÁPIDO (abre pelo botão "Tutorial") ==== */
 (function () {
   const C = TUTO_CFG; let i = 0, el = null;
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
@@ -3141,15 +3255,26 @@ const TUTO_CFG = {"key": "tuto1_vida", "name": "Jogo da Vida do Boleiro", "ancho
   document.addEventListener("click", ev => {
     const t = ev.target.closest && ev.target.closest("[data-tu]");
     if (t) { ev.preventDefault(); ev.stopPropagation(); const a = t.dataset.tu;
-      if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
+      if (a === "tipok" || a === "tipoff") { if (a === "tipoff") LS.set(C.key + "_fim", "1"); else done(cur); cur = null; const b = t.closest(".tipbar"); if (b) b.remove(); return; } if (a === "open") return open(); if (a === "close") return close(); if (a === "next") i = Math.min(C.steps.length - 1, i + 1); if (a === "prev") i = Math.max(0, i - 1); if (a === "go") i = +t.dataset.k; return draw(); }
     if (el && el.style.display !== "none" && ev.target === el) close();
   }, true);
   document.addEventListener("keydown", ev => { if (!el || el.style.display === "none") return; if (ev.key === "Escape") close(); if (ev.key === "ArrowRight" && i < C.steps.length - 1) { i++; draw(); } if (ev.key === "ArrowLeft" && i) { i--; draw(); } });
   // botão "Tutorial" ao lado do botão de regras
   const mark = () => { document.querySelectorAll(C.anchor).forEach(b => { if (b.dataset.tuok) return; b.dataset.tuok = "1"; const n = document.createElement("button"); n.className = b.className + " tuto-open"; n.dataset.tu = "open"; n.type = "button"; n.title = "Tutorial rápido"; n.innerHTML = C.small && b.matches(C.small) ? "🎓" : "🎓 Tutorial"; b.insertAdjacentElement("afterend", n); }); };
   new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
-  const home = () => { try { return typeof S === "undefined" || !S || S.phase === "lobby"; } catch (e) { return true; } };
-  window.addEventListener("load", () => { mark(); setTimeout(() => { if (!LS.get(C.key) && home() && !/[?&]embed/.test(location.search)) open(); }, 900); });
+  window.addEventListener("load", mark); // o tutorial só abre pelo botão; quem está começando recebe dicas durante a primeira partida
+  if (LS.get(C.key) && !LS.get(C.key + "_v2")) LS.set(C.key + "_fim", "1"); // já conhecia o jogo antes das dicas existirem
+  LS.set(C.key + "_v2", "1");
+  let cur = null, curAt = 0; const seen = () => { try { return JSON.parse(LS.get(C.key + "_d") || "[]"); } catch (e) { return []; } }, done = k => { const s = seen(); if (k && !s.includes(k)) LS.set(C.key + "_d", JSON.stringify(s.concat(k))); };
+  window.tipBar = () => {
+    if (LS.get(C.key + "_fim") || typeof S === "undefined" || !S || /[?&]embed/.test(location.search)) return "";
+    if (/^(final|done|dmend)$/.test(S.phase)) { if (seen().length) LS.set(C.key + "_fim", "1"); return ""; } // acabou a primeira partida
+    const sn = seen(), t = TUTO_TIPS.find(x => { try { return !sn.includes(x.k) && x.w(S, MYPID); } catch (e) { return false; } });
+    if (cur && (!t || t.k !== cur) && Date.now() - curAt > 4000) done(cur);
+    if (!t) { cur = null; return ""; }
+    if (t.k !== cur) { cur = t.k; curAt = Date.now(); }
+    return `<aside class="tipbar" aria-label="Dica da primeira partida"><span class="tipi">💡</span><p>${t.t}</p><button data-tu="tipok" type="button">Entendi</button><button data-tu="tipoff" type="button" class="off">Sem dicas</button></aside>`;
+  };
 })();
 /* ==== TUTO END ==== */
 /* EMO START · troca emojis por ícones desenhados (mesmo traço dos ícones do jogo); bandeiras viram imagem */
@@ -3167,7 +3292,7 @@ const TUTO_CFG = {"key": "tuto1_vida", "name": "Jogo da Vida do Boleiro", "ancho
     return w;
   }
   function fix(root) {
-    if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
+    if (!root || root.nodeType !== 1 && root.nodeType !== 3 || root.nodeType === 3 && !root.parentNode) return;
     const tw = document.createTreeWalker(root.nodeType === 3 ? root.parentNode : root, NodeFilter.SHOW_TEXT, { acceptNode: n => { RE.lastIndex = 0; if (!RE.test(n.nodeValue)) return NodeFilter.FILTER_REJECT; const el = n.parentElement; return !el || el.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
     const list = []; while (tw.nextNode()) list.push(tw.currentNode);
     for (const n of list) {

@@ -872,3 +872,14 @@ html.light .kg-num .kg-in{background:rgba(0,0,0,.4)!important;color:#fff!importa
 html.light div.kg-num:not(#z):not(#y),html.light div.kg-num>span:not(#z):not(#y),html.light div.kg-num b:not(#z):not(#y){color:#e9e4ee!important;opacity:.85}
 html.light .kg-num button{color:#fff!important;background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}
 /* TVL-CONTRASTE END */
+/* resultado no WhatsApp */
+.shtop{display:flex;justify-content:center;margin:14px 0 18px}
+.sharem{background:rgba(6,8,12,.93)}
+.sharem .btn.ghost{color:#fff!important;border-color:rgba(255,255,255,.5)!important;background:transparent!important}
+html body .btn.shwa.shwa.shwa{background:#25d366!important;color:#06210f!important;border-color:#128c4a!important;box-shadow:0 4px 0 #128c4a!important;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+html body .btn.shwa.shwa.shwa:hover{background:#3be07a!important}
+.btn.shwa .ico,.btn.shwa .ic{width:22px;height:22px}
+.sharebox .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.sharebox img{max-height:70vh}
+.shhint{margin:0;color:#fff;font-size:15px;text-align:center}
+@media(max-width:480px){.shtop .btn.shwa{font-size:17px;padding:14px 16px}}
