@@ -55,5 +55,8 @@ No fim da partida, a carreira de cada um vira um **documentário**, montado com 
 - **Votação do melhor filme**, com 3 ou mais jogadores: não vale votar no próprio e o voto é secreto até todos votarem (ou o anfitrião encerrar). É só pela resenha: não muda o legado nem o vencedor.
 - **Cartaz em imagem** para mandar no WhatsApp.
 
+## Momentos grandes 🏆
+Ganhar a **Copa do Mundo** e fechar a partida com a **maior carreira** param a tela com troféu 3D, confete e fanfarra. Um toque pula a cena.
+
 ## Opções da sala
 Tempo por jogada (15, 25 ou 40 s), pênaltis com 3 ou 5 cobranças e cartas de interação e rival de carreira ligados ou desligados.
