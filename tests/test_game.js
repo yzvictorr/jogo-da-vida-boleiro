@@ -32,6 +32,7 @@ for (let g = part; g < 200; g += 4) {
       if (X.k === "auc") X.who.forEach(w => E.applyAction(S, { t: "bid", v: [0, 1, 2, 4, 8][Math.floor(Math.random() * 5)] }, w, t));
       if (X.k === "pen") { if (X.cur) { E.applyAction(S, { t: "kick", v: Math.floor(Math.random() * 3) }, X.cur.kicker, t); if (S.g.pend && S.g.pend.cur) E.applyAction(S, { t: "dive", v: Math.floor(Math.random() * 3) }, X.cur.keeper, t); } else { t = G.dl + 1; E.gameTick(S, t); } }
     } else { t = Math.max(t, G.dl) + 1; E.gameTick(S, t); }
+    global.MX = Math.max(global.MX || 0, JSON.stringify(S).length);
     // invariantes
     S.players.forEach(p => { if (!(p.pos >= 0 && p.pos < E.BOARD.N.length)) throw "pos ruim " + p.pos; if (isNaN(p.money) || isNaN(p.fama)) throw "NaN"; if (p.fama < 0 || p.fama > 100) throw "fama"; });
     const v = E.view(S, "p1"); JSON.stringify(v);
@@ -41,12 +42,20 @@ for (let g = part; g < 200; g += 4) {
     if (new Set(S.players.map(p => p.rival)).size !== n || S.players.some(p => p.rival === p.pid)) throw "rival mal sorteado";
     S.players.forEach(p => { const r = E.P(S, p.rival), b = q => E.legado(q) - (q.rivW ? B.RIVAL : 0); if (!!p.rivW !== b(p) > b(r)) throw "bonus do rival errado"; });
   }
+  if (S.phase === "final") { // documentário: um filme por jogador, títulos sem repetir, votos secretos até o fim
+    const Fm = S.win.films; if (!Fm || Object.keys(Fm).length !== n) throw "faltou filme"; const T = Object.values(Fm).map(x => x.t); if (new Set(T).size !== n) throw "filme repetido " + T;
+    Object.values(Fm).forEach(x => { if (x.ch.length < 4 || /undefined|NaN|null|você|\{[jo]\}/.test(JSON.stringify(x))) throw "filme quebrado " + JSON.stringify(x); global.FT = global.FT || {}; FT[x.id] = (FT[x.id] || 0) + 1; });
+    if (n < 3 ? S.win.fv : !S.win.fv) throw "votacao";
+    if (n >= 3) { const V = S.win.fv; if (E.applyAction(S, { t: "filmvote", v: "p0" }, "p0", t)) throw "votou em si"; if (E.applyAction(S, { t: "filmclose" }, "p0", t)) throw "fechou sem voto";
+      for (let i = 0; i < n; i++) { if (V.res) throw "fechou cedo"; if (!E.applyAction(S, { t: "filmvote", v: i === 1 ? "p0" : "p1" }, "p" + i, t)) throw "voto"; if (i === 0 && (Object.keys(E.view(S, "p1").win.fv.v).length || E.view(S, "p1").win.fv.n !== 1)) throw "voto vazou"; }
+      if (!V.res || V.res.win.join() !== "p1" || V.res.c.p1 !== n - 1) throw "resultado " + JSON.stringify(V); }
+  }
   if (S.phase !== "final") throw "nao terminou " + guard + " " + JSON.stringify(S.g.step) + JSON.stringify(S.g.pend);
   games++; S.players.forEach((p, i) => { const b = (byT[["finalização", "físico", "mental"][i % 3]] = byT[["finalização", "físico", "mental"][i % 3]] || []); b.push(S.win.rank.find(r => r.pid === p.pid).leg); lvT.push(p.tr[["fin", "fis", "men"][i % 3]] + p.tp / 100); }); S.win.rank.forEach(r => { legs.push(r.leg); (r.hist || []).forEach(h => { stats.segs[h] = stats.segs[h] || []; stats.segs[h].push(r.leg); }); });
 }
 const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
 console.log("ok:", games, "partidas, rodadas médias por jogador", Math.round(stats.turns / games / 5), "legado médio", avg(legs));
 console.log(Object.entries(stats.segs).map(([k, v]) => k + ":" + avg(v)).join("  "));
-console.log(stats.kinds);
+console.log(stats.kinds); console.log("filmes:", FT, "maior sala salva:", MX);
 console.log("legado por foco de treino:", Object.entries(byT).map(([k, v]) => k + " " + avg(v)).join(" | "), "| pontos que sobram", Math.round(lvT.reduce((a, b) => a + (b % 1) * 100, 0) / lvT.length));
 }

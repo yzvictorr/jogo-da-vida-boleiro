@@ -48,5 +48,12 @@ Quem chega ao fim ganha o jogo de despedida (R$ 600 mil para o 1º, 400 para o 2
 ## Como ganhar
 Quando todo mundo se aposentar, vence o maior **legado**: dinheiro ÷ 40 mil + fama + 10 por título + idolatria.
 
+## Sessão de cinema 🎬
+No fim da partida, a carreira de cada um vira um **documentário**, montado com o que aconteceu de verdade no jogo:
+- **Cartaz** com título, gênero e frase próprios (17 tipos de filme: O Dono do Mundo, Joelho de Vidro, Areia, Sol e Milhões, Vaiado em Casa...). Dois jogadores nunca recebem o mesmo título.
+- **Capítulos** em tela cheia, que passam sozinhos: o começo, a estrada (com os escudos), o auge, as taças, a **maior polêmica** na capa do jornal e o último apito.
+- **Votação do melhor filme**, com 3 ou mais jogadores: não vale votar no próprio e o voto é secreto até todos votarem (ou o anfitrião encerrar). É só pela resenha: não muda o legado nem o vencedor.
+- **Cartaz em imagem** para mandar no WhatsApp.
+
 ## Opções da sala
 Tempo por jogada (15, 25 ou 40 s), pênaltis com 3 ou 5 cobranças e cartas de interação e rival de carreira ligados ou desligados.

@@ -359,7 +359,7 @@ function render() {
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); if (keep.s != null && el.setSelectionRange) try { el.setSelectionRange(keep.s, keep.s); } catch (e) { } } }
   window.scrollTo(0, sy);
   const ch2 = document.querySelector(".chat .msgs"); if (ch2 && atBottom) ch2.scrollTop = ch2.scrollHeight;
-  mountTokens(); clocks();
+  mountTokens(); clocks(); cineCheck();
 }
 function topBar() {
   const mob = isMobile();
@@ -710,6 +710,7 @@ function actionPanel() {
 function finalView() {
   const w = S.win, R = w.rank, W = pl(w.pid);
   return `<section class="champ2" style="--c:${W.color}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">Maior legado</span><h1>${AV(W)} ${esc(W.name)}</h1><p>${esc(w.reason)}</p></section>${shareTop()}
+  ${filmesView()}
   ${timelineHTML(S.g && S.g.tl, { title: "Legado de cada carreira, rodada a rodada" })}
   <div class="card col"><h3>As carreiras</h3><div class="scroll"><table class="tbl rank2"><tr><th>#</th><th>Jogador</th><th>Último clube</th><th>Caminho</th><th>💰</th><th>⭐</th><th>🏆</th><th>❤️</th><th>Legado</th></tr>
   ${R.map((r, k) => { const p = pl(r.pid); return `<tr class="${r.pid === MYPID ? "hum" : ""}"><td class="num">${k + 1}</td><td>${tag(r.pid)}${p.rival ? `<div class="rivf ${p.rivW ? "up" : ""}">⚔️ ${p.rivW ? "Superou" : "Não passou"} ${esc(pl(p.rival).name)}${p.rivW ? ` (+${RIVAL})` : ""}</div>` : ""}</td><td><span class="row nowrap">${r.cid ? crest(r.cid, "sm") : ""}${esc(r.club || "")}</span></td><td class="small">${(r.hist || []).map(h => SEGS[h].n).join(" → ")}</td><td class="num">${money(r.money)}</td><td class="num">${r.fama}</td><td class="num">${r.tit}${(r.tits || []).length ? `<div class="small" style="font-family:var(--body);white-space:normal;min-width:160px">${trophyList(r.tits).map(x => esc(x.n) + (x.c > 1 ? " ×" + x.c : "")).join(", ")}</div>` : ""}</td><td class="num">${r.idol}</td><td class="num"><b>${r.leg}</b></td></tr>`; }).join("")}</table></div>
@@ -726,6 +727,7 @@ function rulesModal() {
     <h4>Treino</h4><p>Você começa com 2 pontos de treino e ganha mais 1 a cada 💰. Gaste quando quiser no seu card, sem perder a vez: o nível 1 custa 2 pontos, o 2 custa 4 e o 3 custa 6. ⚽ <b>Finalização</b> diminui o número que você precisa tirar nas finais e ajuda nos pênaltis. 💪 <b>Físico</b> dá 25% de chance por nível de escapar de lesão. 🧠 <b>Mental</b> facilita a seleção e a Copa e soma nos duelos. Não dá para subir tudo: escolha o tipo de carreira.</p>
     <h4>Interação</h4><p>Nas casas 🤝 você puxa uma carta contra um adversário: disputa de pênaltis, cavadinha, clássico, treta nas redes, convocação disputada, dupla de ataque, briga no vestiário, padrinho, leilão relâmpago e outras.</p>
     <h4>Rival de carreira</h4><p>No começo o jogo sorteia um rival para cada um. Quem terminar com mais legado que o próprio rival ganha <b>+${RIVAL} de legado</b>. O seu rival pode estar perseguindo outra pessoa. O anfitrião pode desligar na sala.</p>
+    <h4>Sessão de cinema</h4><p>No fim da partida, a carreira de cada um vira um filme com cartaz, capítulos e a maior polêmica na capa do jornal. Com 3 ou mais jogadores, a mesa vota no melhor filme (não vale votar no próprio). O prêmio é só pela resenha: não muda quem venceu.</p>
     <h4>Cartas guardadas</h4><p>🩺 Fisioterapeuta anula uma lesão, 🎙️ Assessoria de imprensa anula uma perda de fama, 💼 Empresário top aumenta em 50% a próxima proposta.</p>
     <h4>Como ganhar</h4><p>Quando todo mundo se aposentar, vence o maior <b>legado</b>: dinheiro ÷ 40 mil + fama + títulos + idolatria. Cada título vale pelo tamanho da taça: estadual 5, Copa do Brasil 10, Brasileirão 15, Libertadores 20, Champions e Mundial de Clubes 25 e Copa do Mundo 40. Taças grandes também são mais difíceis na roleta da final. Quem se aposenta primeiro ganha uma despedida mais gorda.</p></div></div>`;
 }
@@ -805,6 +807,8 @@ document.addEventListener("click", e => {
     case "rename": { const v = $("#rn").value.trim(); if (v) { UI.name = v; store("jv_name", v); act({ t: "rename", name: v }); } return; }
     case "start": return act({ t: "start" });
     case "again": return act({ t: "again" });
+    case "filmvote": return act({ t: "filmvote", v: k });
+    case "filmclose": return act({ t: "filmclose" });
     case "chat": { const i = $("#chatin"); if (i && i.value.trim()) { act({ t: "chat", txt: i.value }); i.value = ""; } return; }
     case "spin": return act({ t: "spin" });
     case "need": return act({ t: "need" });

@@ -283,7 +283,7 @@ function addPlayer(S, pid, name) {
   return true;
 }
 function resetPlayer(p) {
-  Object.assign(p, { pos: 0, money: 20, fama: 5, tit: 0, tits: [], idol: 0, cards: [], par: 0, fil: 0, copa: 0, conq: [], skip: 0, skipPay: 0, ret: 0, spons: 0, plan: false, lane: {}, hist: [], rival: null, rivW: 0, club: "Escolinha do bairro", cid: 0, tp: 2, tr: { fin: 0, fis: 0, men: 0 } });
+  Object.assign(p, { pos: 0, money: 20, fama: 5, tit: 0, tits: [], idol: 0, cards: [], par: 0, fil: 0, copa: 0, conq: [], skip: 0, skipPay: 0, ret: 0, spons: 0, plan: false, lane: {}, hist: [], car: [], cls: [], les: 0, rp: "", rival: null, rivW: 0, club: "Escolinha do bairro", cid: 0, tp: 2, tr: { fin: 0, fis: 0, men: 0 } });
 }
 /* ---------- treino: cada pagamento dá 1 ponto; subir para o nível N custa 2N pontos (não dá para maximizar os três) ---------- */
 const TRMAX = 3, TRK = ["fin", "fis", "men"], FISP = 0.25;
@@ -360,6 +360,94 @@ function checkConq(S, p, t) {
   Object.keys(CONQ).forEach(k => { if (!p.conq.includes(k) && CONQ[k].ok(p)) { p.conq.push(k); fx(S, { k: "conq", pid: p.pid, c: k }, t); addLog(S, `${p.name} conquistou: ${CONQ[k].n} (+${CONQ[k].b} de legado)`, t); } });
 }
 
+/* ---------- documentário: o que ficou marcado em cada carreira ---------- */
+const CAR_MAX = 4; // guarda só os 4 melhores e os 4 piores momentos de cada um
+function moment(S, p, o) {
+  if (o.deck === "l" && (o.d || []).some(d => d.pid === p.pid && d.skip)) p.les = (p.les || 0) + 1;
+  if (o.deck === "E") p.rp = o.n;
+  (o.d || []).concat({ pid: p.pid }).forEach(d => { const q = d && P(S, d.pid); if (!q || !q.club) return; const L = q.cls = q.cls || []; if (!L.length || L[L.length - 1][0] !== q.club) { if (L.length < 14) L.push([q.club, q.cid || 0, ageOf(q)]); else L[13] = [q.club, q.cid || 0, ageOf(q)]; } });
+  if (!o.deck || ["q", "k", "F", "E"].includes(o.deck)) return;
+  (o.d || []).forEach(d => {
+    const q = d && P(S, d.pid); if (!q || q.ret) return;
+    const x = Math.round((d.m || 0) / 40 + (d.f || 0) + (d.i || 0) + (d.t ? (o.tw || 2) * 5 : 0)); if (!x) return;
+    const L = q.car = q.car || [], same = L.find(c => c.n === o.n && (c.x > 0) === (x > 0)); if (same) { if (Math.abs(x) <= Math.abs(same.x)) return; L.splice(L.indexOf(same), 1); }
+    L.push({ a: ageOf(q), n: cleanTxt(o.n, 60), t: cleanTxt(o.txt, 130), x, dk: o.deck, tt: d.t ? 1 : 0, c: q.club, o: ((q.pid !== p.pid ? p : (o.d || []).map(z => z && z.pid !== p.pid && P(S, z.pid)).find(Boolean)) || {}).name || "" });
+    const side = L.filter(c => (c.x > 0) === (x > 0)); if (side.length > CAR_MAX) L.splice(L.indexOf(side.sort((a, b) => Math.abs(a.x) - Math.abs(b.x))[0]), 1);
+  });
+}
+// tipos de filme: o que mais combina com a carreira vence; dois jogadores não dividem o mesmo título
+const isBase = c => /\(base\)|Escolinha/.test(c);
+const FILMS = [
+  ["mundo", "O Dono do Mundo", "Épico", "O planeta parou para assistir.", (p, c) => p.copa ? 100 : 0],
+  ["tacas", "Colecionador de Taças", "Épico", "Faltou espaço na estante.", (p, c) => (p.tit || 0) >= 6 ? 50 + p.tit * 4 : 0],
+  ["idolo", "Ídolo Eterno", "Drama", "A camisa que virou pele.", (p, c) => p.idol >= 45 ? 30 + p.idol * .6 : 0],
+  ["deserto", "Areia, Sol e Milhões", "Aventura", "Ninguém viu os jogos. Todo mundo viu a conta.", (p, c) => p.hist.includes("H1") ? 62 : 0],
+  ["rival", "O Outro Lado do Muro", "Suspense", "Ele atravessou a rua. A torcida nunca esqueceu.", (p, c) => p.hist.includes("D2") ? 50 - Math.min(0, p.idol) : 0],
+  ["fuga", "O Cigano da Bola", "Aventura", "Nunca desfez a mala.", (p, c) => c.length >= 6 ? 34 + c.length * 5 : 0],
+  ["vidro", "Joelho de Vidro", "Drama", "O adversário mais duro era o departamento médico.", (p, c) => (p.les || 0) >= 2 ? 36 + p.les * 12 : 0],
+  ["vaiado", "Vaiado em Casa", "Comédia dramática", "Uma relação complicada com a arquibancada.", (p, c) => p.idol < 0 ? 58 - p.idol : 0],
+  ["falido", "Craque no Vermelho", "Comédia", "Ganhou tudo. Gastou mais.", (p, c) => p.money < 400 ? 66 : 0],
+  ["capa", "Capa de Revista", "Biografia", "Onde ele ia, o flash ia atrás.", (p, c) => p.fama >= 70 ? p.fama * .75 : 0],
+  ["quase", "Quase Lá", "Drama", "A taça passou perto. Várias vezes.", (p, c) => (p.tit || 0) <= 1 ? 60 : 0],
+  ["europa", "Passaporte Carimbado", "Aventura", "Saudade, frio e gol.", (p, c) => p.hist.includes("F1") ? 44 : 0],
+  ["doutor", "Doutor da Bola", "Biografia", "Um livro numa mão, a chuteira na outra.", (p, c) => p.plan ? 40 : 0],
+  ["magnata", "O Magnata", "Suspense", "Primeiro a bola. Depois, os negócios.", (p, c) => p.money >= 5000 ? 48 : 0],
+  ["raiz", "Coração na Chuteira", "Romance", "Amor à primeira camisa.", (p, c) => p.hist.includes("D1") ? 38 : 0],
+  ["operario", "Operário da Bola", "Documentário", "Ninguém fez barulho por ele. Ele fez a história.", () => 20],
+  ["estrada", "Pé na Estrada, Bola no Pé", "Road movie", "Todo campo leva a algum lugar.", () => 10]
+];
+const JORNAIS = ["O Gandula", "Diário da Arquibancada", "Folha da Resenha", "Gazeta do Escanteio", "Tribuna da Bola"];
+const FALAS = ["“Eu durmo tranquilo”, disse o craque.", "“Quem fala de mim nunca chutou uma bola”, rebateu.", "Procurado, o jogador mandou um emoji.", "“Foi tudo culpa do gramado”, garantiu.", "A mãe do jogador saiu em sua defesa.", "“Próxima pergunta”, encerrou a assessoria.", "O roupeiro viu tudo e não quis comentar."];
+// duelos e trapalhadas entre jogadores: manchete e texto na voz do jornal ({j} = dono do filme, {o} = o outro)
+const MANCH = {
+  "Briga no vestiário": ["Soco no vestiário", "{j} e {o} saíram no braço. Multa para os dois."],
+  "Clássico": ["Perdeu o clássico para {o}", "{o} saiu rindo do estádio. {j} saiu pela porta dos fundos."],
+  "Cavadinha": ["Humilhação na cavadinha", "{o} levou a melhor na cavadinha e ainda mandou beijo para a torcida."],
+  "Roubou a vaga": ["Perdeu a vaga para {o}", "{o} chegou, treinou bem e ficou com a camisa titular."],
+  "Treta nas redes": ["Treta com {o} na internet", "Foram 47 postagens numa madrugada. {o} venceu nos comentários."],
+  "Disputa de pênaltis": ["Caiu nos pênaltis para {o}", "{j} pediu para bater de novo. O juiz não deixou."],
+  "Empresário em comum": ["O empresário era dos dois", "Uma comissão de {j} foi parar na conta de {o}."],
+  "Peneira rival": ["Perdeu a vaga para {o}", "Os dois na mesma peneira. Só um passou."]
+};
+const SEM_TRETA = ["Comprou casa para a mãe", "Lesão evitada!", "Jogo de despedida", "Convocação disputada", "Padrinho", "Contrato de imagem", "Troca de clubes", "Dupla de ataque", "Troca de camisa"];
+function narra(c, J) {
+  const m = MANCH[c.n], g = s => s.replace(/\{j\}/g, J).replace(/\{o\}/g, c.o || "um rival"); if (m && c.x < 0) return { q: g(m[0]), x: g(m[1]) };
+  const i = c.dk === "z" ? c.n.lastIndexOf(": ") : -1, v = s => s.replace(/(^|[^\p{L}])[Vv]ocê(?!\p{L})/gu, "$1" + J).replace(/\bte (\S+)/g, "$1 " + J);
+  return i > 0 ? { q: v(c.n.slice(0, i)), x: `${v(c.t)} A decisão: ${c.n[i + 2].toLowerCase() + c.n.slice(i + 3)}.` } : { q: v(c.n), x: v(c.t) };
+}
+function filmOf(S, p, used) {
+  const cl = (p.cls || []).filter(c => !isBase(c[0])), names = [...new Set(cl.map(c => c[0]))], H = CLUBS_BR[p.heart], car = p.car || [], J = p.name;
+  const cand = FILMS.map(f => [f, f[4](p, names)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  let pk = cand.find(x => !used[x[0][0]]), n = 1; if (!pk) { pk = cand[0]; n = used[pk[0][0]] + 1; } const F = pk[0]; used[F[0]] = (used[F[0]] || 0) + 1;
+  const leve = c => ["l", "t", "s"].includes(c.dk) ? 40 : 0, neg = car.filter(c => c.x < 0 && !SEM_TRETA.includes(c.n)).sort((a, b) => a.x + leve(a) - b.x - leve(b))[0];
+  const bom = car.filter(c => c.x > 0 && c.dk !== "x").sort((a, b) => b.x - a.x), pos = bom.find(c => !c.tt && c.dk !== "z") || bom.find(c => !c.tt) || bom[0];
+  const h = k => p.hist.includes(k), ch = [];
+  ch.push({ k: "campinho", t: "O começo", a: 12, x: `Escolinha do bairro, camisa do ${H[0]} no corpo e um sonho. ${h("B1") ? "Levava os livros na mesma mochila da chuteira." : h("B2") ? "Largou o caderno: era bola ou nada." : "A bola ainda era maior que a perna."}` });
+  if (cl.length) ch.push({ k: h("F1") ? "europa" : h("D2") ? "contrato" : "estrada", t: "A estrada", a: cl[0][2], cl: cl.slice(0, 8).map(c => [c[0], c[1]]), x: `${h("D1") ? `Escolheu o ${H[0]}, o clube do coração.` : h("D2") ? `Trocou o ${H[0]} pelo ${H[4]}, por um salário que não dava para recusar.` : `Estreou pelo ${cl[0][0]}.`} ${h("F1") ? "Foi cedo para a Europa." : h("F2") ? "Disse não à Europa e ficou no Brasil." : ""} ${names.length > 1 ? `Vestiu ${names.length} camisas na carreira.` : "Vestiu uma camisa só, do começo ao fim."}`.replace(/\s+/g, " ").trim() });
+  if (pos) ch.push({ k: "estadio", t: "O auge", a: pos.a, ...narra(pos, J) });
+  const tt = {}; (p.tits || []).forEach(x => { tt[x.n] = tt[x.n] || { n: x.n, w: x.w, c: 0 }; tt[x.n].c++; });
+  const T = Object.values(tt).sort((a, b) => b.w - a.w || b.c - a.c);
+  ch.push({ k: "taca", t: T.length ? "As taças" : "A estante vazia", tt: T.slice(0, 6).map(x => [x.n, x.c]), x: T.length ? (p.copa ? "Levantou a Copa do Mundo. O resto é nota de rodapé." : p.tit === 1 ? "Foi uma só, e valeu por todas." : `Foram ${p.tit} títulos. ${T[0].w >= 5 ? "Um deles, dos maiores que existem." : "Cada um com a sua festa."}`) : "Nenhum título. A história ficou nos vestiários, nas viagens e nos amigos." });
+  if (neg) { const s = J.length + neg.n.length + p.pos + (p.tit || 0); ch.push({ k: "jornal", t: "A maior polêmica", a: neg.a, j: JORNAIS[s % JORNAIS.length], ...narra(neg, J), f: FALAS[(s * 7 + neg.a) % FALAS.length], c: neg.c }); }
+  else ch.push({ k: "jornal", t: "A maior polêmica", j: JORNAIS[J.length % JORNAIS.length], q: "Nada consta", x: "Carreira sem um escândalo sequer. Os jornalistas pediram demissão.", f: "O filme quase não saiu por falta de treta." });
+  const R = p.rival && P(S, p.rival);
+  ch.push({ k: h("H1") ? "deserto" : "praia", t: p.ret ? "O último apito" : "Fim antes da hora", a: p.ret ? 38 : ageOf(p), x: `${p.ret ? `Pendurou as chuteiras no ${cl.length ? cl[cl.length - 1][0] : p.club}${p.rp ? `. Prêmio da despedida: ${p.rp.toLowerCase()}` : ""}.` : "A partida acabou com a carreira ainda em campo."}${R ? (p.rivW ? ` Terminou na frente do rival ${R.name}.` : ` O rival ${R.name} não deixou passar.`) : ""}` });
+  return { id: F[0], t: F[1] + (n > 1 ? " " + n : ""), g: F[2], s: F[3], ch, leg: legado(p) };
+}
+function makeFilms(S) { const used = {}, out = {}; S.players.slice().sort((a, b) => legado(b) - legado(a)).forEach(p => { out[p.pid] = filmOf(S, p, used); }); return out; }
+// votação do melhor filme (não muda o vencedor da partida): fecha quando todo mundo que está na sala votou ou o anfitrião encerra
+function filmClose(S) {
+  const V = S.win.fv, c = {}; Object.values(V.v).forEach(x => { c[x] = (c[x] || 0) + 1; }); const mx = Math.max(0, ...Object.values(c)); if (!mx) return false;
+  V.res = { c, win: Object.keys(c).filter(k => c[k] === mx) }; return true;
+}
+function filmVote(S, a, pid) {
+  const V = S.win && S.win.fv; if (!V || V.res) return false;
+  if (a.t === "filmclose") return pid === S.hostPid && filmClose(S);
+  if (a.v === pid || !P(S, a.v)) return false; V.v[pid] = a.v;
+  if (S.players.every(p => V.v[p.pid] || !isOn(S, p.pid))) filmClose(S);
+  return true;
+}
+
 /* ---------- turno ---------- */
 function nextTurn(S, t) {
   const G = S.g, A = alive(S);
@@ -405,7 +493,7 @@ function payday(S, p, id, t, passing) {
   p.money += v; fx(S, { k: "pay", pid: p.pid, v, sq: id }, t);
   return v;
 }
-function card(S, p, o, t, extra) { S.g.pend = Object.assign({ k: "card", pid: p.pid, d: [] }, o); S.g.step = "act"; S.g.dl = (extra || 0) + dl(S, t, Math.min(S.settings.tTurn, 14)); }
+function card(S, p, o, t, extra) { moment(S, p, o); S.g.pend = Object.assign({ k: "card", pid: p.pid, d: [] }, o); S.g.step = "act"; S.g.dl = (extra || 0) + dl(S, t, Math.min(S.settings.tTurn, 14)); }
 function land(S, t) {
   const G = S.g, p = P(S, G.turn), n = Object.assign({}, nd(p.pos), { t: tyOf(S, p.pos) }), sc = segOf(p).sc;
   G.mv = null;
@@ -595,6 +683,8 @@ function finish(S, t, reason) {
   S.phase = "final";
   const rank = S.players.map(p => ({ pid: p.pid, leg: legado(p), money: p.money, fama: p.fama, tit: p.tit, tits: p.tits || [], idol: p.idol, ret: p.ret, club: p.club, cid: p.cid, hist: p.hist })).sort((a, b) => b.leg - a.leg);
   S.win = { pid: rank[0].pid, rank, reason: reason || "Maior legado da carreira", t };
+  try { S.win.films = makeFilms(S); if (S.players.length >= 3) S.win.fv = { v: {}, res: null }; } catch (e) { delete S.win.films; }
+  S.players.forEach(p => { delete p.car; delete p.cls; });
 }
 
 /* ---------- ações ---------- */
@@ -625,6 +715,7 @@ function applyAction(S, a, pid, t) {
     }
     return false;
   }
+  if (S.phase === "final" && (a.t === "filmvote" || a.t === "filmclose")) return filmVote(S, a, pid);
   if (S.phase === "final") { if (a.t === "again" && host) { S.phase = "lobby"; S.g = null; S.win = null; return true; } return false; }
   const G = S.g; if (!G) return false;
   if (a.t === "endgame" && host) { finish(S, t, "O anfitrião encerrou: maior legado até aqui"); return true; }
@@ -696,7 +787,8 @@ function view(S, pid) {
   if (X && X.k === "quiz" && X.pick == null) delete X.ans;
   if (X && X.k === "pen" && X.cur) { if (pid !== X.cur.kicker && X.cur.kick != null) X.cur.kick = -1; if (pid !== X.cur.keeper && X.cur.dive != null) X.cur.dive = -1; }
   if (X && X.k === "auc") { const b = {}; Object.keys(X.bids).forEach(k => b[k] = k === pid ? X.bids[k] : -1); X.bids = b; }
-  if (V.players) V.players.forEach(p => { delete p.bag; if (p.pos != null) { p.age = ageOf(p); p.leg = legado(p); } });
+  if (V.players) V.players.forEach(p => { delete p.bag; delete p.car; delete p.cls; if (p.pos != null) { p.age = ageOf(p); p.leg = legado(p); } });
+  if (V.win && V.win.fv && !V.win.fv.res) { const v = V.win.fv.v; V.win.fv.n = Object.keys(v).length; V.win.fv.v = v[pid] ? { [pid]: v[pid] } : {}; } // voto secreto até fechar
   return V;
 }
 if (false) module.exports = { DEF, newGame, applyAction, gameTick, view, P, legado, BOARD };
