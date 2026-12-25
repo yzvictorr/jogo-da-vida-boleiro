@@ -37,6 +37,10 @@ for (let g = part; g < 200; g += 4) {
     const v = E.view(S, "p1"); JSON.stringify(v);
     t += 50;
   }
+  if (S.phase === "final") { // rival: círculo completo e bônus só para quem ficou na frente
+    if (new Set(S.players.map(p => p.rival)).size !== n || S.players.some(p => p.rival === p.pid)) throw "rival mal sorteado";
+    S.players.forEach(p => { const r = E.P(S, p.rival), b = q => E.legado(q) - (q.rivW ? B.RIVAL : 0); if (!!p.rivW !== b(p) > b(r)) throw "bonus do rival errado"; });
+  }
   if (S.phase !== "final") throw "nao terminou " + guard + " " + JSON.stringify(S.g.step) + JSON.stringify(S.g.pend);
   games++; S.players.forEach((p, i) => { const b = (byT[["finalização", "físico", "mental"][i % 3]] = byT[["finalização", "físico", "mental"][i % 3]] || []); b.push(S.win.rank.find(r => r.pid === p.pid).leg); lvT.push(p.tr[["fin", "fis", "men"][i % 3]] + p.tp / 100); }); S.win.rank.forEach(r => { legs.push(r.leg); (r.hist || []).forEach(h => { stats.segs[h] = stats.segs[h] || []; stats.segs[h].push(r.leg); }); });
 }

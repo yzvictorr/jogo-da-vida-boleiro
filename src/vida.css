@@ -783,3 +783,8 @@ button.tatt:not([disabled]){cursor:pointer;border-color:#f7c948;background:rgba(
 .hm .kits{max-height:172px;overflow-y:auto;scrollbar-width:thin;padding:2px}
 .hm .play,.hm .play *{animation-timeline:auto}
 .hm-jv{grid-template-columns:minmax(0,1fr)}.rol{width:min(620px,100%)}
+/* rival de carreira */
+.rivr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 10px;border-radius:10px;border:1px solid var(--line);font-size:12.5px}
+.rivr em{font-style:normal;font-weight:800}.rivr.up em,.rivf.up{color:#19c37d}.rivr.dn em{color:#ff6b7d}
+.rivf{font-size:12px;opacity:.85;white-space:nowrap;margin-top:2px}
+html.light .rivf.up{color:#0b7a4b}

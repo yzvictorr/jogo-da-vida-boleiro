@@ -215,10 +215,11 @@ const INTER = [
   { k: "fare", n: "Jogo de despedida", d: "Você organiza um jogo beneficente. Todos os outros pagam o ingresso para você e a sua idolatria sobe." },
   { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
 ];
-if (false) module.exports = { CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
+const RIVAL = 25; // legado extra para quem termina a carreira na frente do próprio rival
+if (false) module.exports = { RIVAL, CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
 
 /* ===== Jogo da Vida do Boleiro: regras (roda no servidor) ===== */
-const DEF = { tTurn: 25, pens: 5, inter: 1 };
+const DEF = { tTurn: 25, pens: 5, inter: 1, rival: 1 };
 const MAX_PLAYERS = 16;
 const COLORS = ["#f7c948", "#3fa9f5", "#ff4d61", "#19c37d", "#a98bff", "#ff8a3d", "#2fe0c0", "#ff9ecb", "#ffffff", "#8d99ae", "#1e6bd6", "#9be15d", "#e056fd", "#ffd6a5", "#b5651d", "#00bbf9"];
 const HOP = 300, SPIN = 1900;
@@ -245,7 +246,7 @@ function makeTypes() {
 function segOf(p) { return SEGS[nd(p.pos).seg] || SEGS.A; }
 function conqBonus(p) { return (p.conq || []).reduce((s, k) => s + (CONQ[k] ? CONQ[k].b : 0), 0); }
 function titPts(p) { return p.tits && p.tits.length ? p.tits.reduce((s, x) => s + x.w * 5, 0) + Math.max(0, (p.tit || 0) - p.tits.length) * 10 : (p.tit || 0) * 10; }
-function legado(p) { return Math.round(p.money / 40 + p.fama + titPts(p) + p.idol + conqBonus(p)); }
+function legado(p) { return Math.round(p.money / 40 + p.fama + titPts(p) + p.idol + conqBonus(p) + (p.rivW ? RIVAL : 0)); }
 // qual taça está em jogo: depende da fase da carreira e de onde o jogador joga (peso 1 = estadual ... 5 = Champions/Mundial)
 const T_EST = ["Campeonato Estadual", 1], T_CB = ["Copa do Brasil", 2], T_BR = ["Brasileirão", 3], T_LIB = ["Libertadores", 4], T_MUN = ["Mundial de Clubes", 5], T_UCL = ["Champions League", 5];
 function artDe(n) { return /^(Brasileir|Campeonato|Mundial|Hall|campeonato)/.test(n) ? "do" : "da"; }
@@ -282,7 +283,7 @@ function addPlayer(S, pid, name) {
   return true;
 }
 function resetPlayer(p) {
-  Object.assign(p, { pos: 0, money: 20, fama: 5, tit: 0, tits: [], idol: 0, cards: [], par: 0, fil: 0, copa: 0, conq: [], skip: 0, skipPay: 0, ret: 0, spons: 0, plan: false, lane: {}, hist: [], club: "Escolinha do bairro", cid: 0, tp: 2, tr: { fin: 0, fis: 0, men: 0 } });
+  Object.assign(p, { pos: 0, money: 20, fama: 5, tit: 0, tits: [], idol: 0, cards: [], par: 0, fil: 0, copa: 0, conq: [], skip: 0, skipPay: 0, ret: 0, spons: 0, plan: false, lane: {}, hist: [], rival: null, rivW: 0, club: "Escolinha do bairro", cid: 0, tp: 2, tr: { fin: 0, fis: 0, men: 0 } });
 }
 /* ---------- treino: cada pagamento dá 1 ponto; subir para o nível N custa 2N pontos (não dá para maximizar os três) ---------- */
 const TRMAX = 3, TRK = ["fin", "fis", "men"], FISP = 0.25;
@@ -580,7 +581,16 @@ function retire(S, p, t) {
   needRoll(S, p, { kind: "ret", ic: "🏖️", n: `Aposentado! ${p.ret}º a pendurar as chuteiras`, txt: `Jogo de despedida com estádio lotado: R$ ${bonus} mil${p.plan ? " + R$ 300 mil do plano B (diploma)" : ""}. Agora gire a Roleta da Aposentadoria${mult > 1 ? `: quem para primeiro ganha prêmio maior (×${String(mult).replace(".", ",")})` : ""}.`, need: 0, mult, d0: d }, t);
 }
 function endAct(S, t) { S.g.pend = null; if (alive(S).length === 0) return finish(S, t); nextTurn(S, t); }
+// rival de carreira: sorteio em círculo, então todo mundo persegue alguém e é perseguido por alguém
+function drawRivals(S, t) {
+  const c = shuffle(S.players.map(x => x.pid));
+  c.forEach((pid, i) => { const p = P(S, pid); p.rival = c[(i + 1) % c.length]; addLog(S, `Rival de carreira: ${p.name} precisa terminar na frente de ${P(S, p.rival).name}`, t); });
+  fx(S, { k: "rival", pid: c[0] }, t); // um aviso só: cada aparelho mostra o próprio rival
+}
 function finish(S, t, reason) {
+  // compara o legado sem o bônus de ninguém; empate não vale
+  const won = S.players.filter(p => { const r = p.rival && P(S, p.rival); return r && legado(p) > legado(r); });
+  won.forEach(p => { p.rivW = 1; addLog(S, `${p.name} terminou na frente do rival ${P(S, p.rival).name} (+${RIVAL} de legado)`, t); });
   if (S.g) tlSnap(S, S.g, legado);
   S.phase = "final";
   const rank = S.players.map(p => ({ pid: p.pid, leg: legado(p), money: p.money, fama: p.fama, tit: p.tit, tits: p.tits || [], idol: p.idol, ret: p.ret, club: p.club, cid: p.cid, hist: p.hist })).sort((a, b) => b.leg - a.leg);
@@ -603,13 +613,14 @@ function applyAction(S, a, pid, t) {
     if (a.t === "rename") { const n = cleanTxt(a.name, 16); if (!n) return false; p.name = n; return true; }
     if (a.t === "kick") { if (!host || a.pid === pid) return false; S.players = S.players.filter(x => x.pid !== a.pid); return true; }
     if (a.t === "heart") { const i = +a.v; if (!(i >= 0 && i < CLUBS_BR.length) || S.players.some(x => x.pid !== pid && x.heart === i)) return false; p.heart = i; return true; }
-    if (a.t === "set") { if (!host) return false; const opts = { tTurn: [15, 25, 40], pens: [3, 5], inter: [0, 1] }; const v = +a.v; if (!opts[a.k] || !opts[a.k].includes(v)) return false; S.settings[a.k] = v; return true; }
+    if (a.t === "set") { if (!host) return false; const opts = { tTurn: [15, 25, 40], pens: [3, 5], inter: [0, 1], rival: [0, 1] }; const v = +a.v; if (!opts[a.k] || !opts[a.k].includes(v)) return false; S.settings[a.k] = v; return true; }
     if (a.t === "start") {
       if (!host || S.players.length < 2) return false;
       S.players.forEach(resetPlayer); S.log = []; S.win = null; S.phase = "game"; S.startT = t;
       const order = shuffle(S.players.map(x => x.pid));
       S.g = { order, turn: order[order.length - 1], round: 0, step: "spin", pend: null, mv: null, dl: 0, ty: makeTypes() };
       addLog(S, "Começou a carreira! Todo mundo com 12 anos na escolinha.", t);
+      if (S.settings.rival !== 0) drawRivals(S, t);
       nextTurn(S, t); S.g.round = 1; return true;
     }
     return false;

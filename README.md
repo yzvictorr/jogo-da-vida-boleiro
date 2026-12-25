@@ -33,6 +33,9 @@ Um baralho com 40 eventos de carreira, metade sorte e metade azar: convocação 
 - **Final**: você gira a roleta e precisa tirar o número mínimo da fase para levantar a taça.
 - **Seleção**: gire a roleta para ser convocado (quanto mais fama, mais fácil). Convocado no auge da carreira, gira de novo na **Copa do Mundo**: com 6 ou mais, é campeão do mundo.
 
+## Rival de carreira ⚔️
+No começo da partida o jogo sorteia um rival para cada jogador. Quem terminar com mais legado que o próprio rival ganha +25 de legado. Dá para desligar na sala.
+
 ## Cartas de interação 🤝
 Disputa de pênaltis (cada um escolhe o canto ou o pulo em segredo), Cavadinha (uma cobrança com o dobro em jogo), Clássico, Treta nas redes, Convocação disputada, Peneira rival, Troca de camisa, Dupla de ataque, Briga no vestiário, Padrinho, Roubou a vaga, Empresário em comum, Contrato de imagem, Jogo de despedida e Leilão relâmpago (lance secreto por um patrocínio).
 
@@ -46,4 +49,4 @@ Quem chega ao fim ganha o jogo de despedida (R$ 600 mil para o 1º, 400 para o 2
 Quando todo mundo se aposentar, vence o maior **legado**: dinheiro ÷ 40 mil + fama + 10 por título + idolatria.
 
 ## Opções da sala
-Tempo por jogada (15, 25 ou 40 s), pênaltis com 3 ou 5 cobranças e cartas de interação ligadas ou desligadas.
+Tempo por jogada (15, 25 ou 40 s), pênaltis com 3 ou 5 cobranças e cartas de interação e rival de carreira ligados ou desligados.

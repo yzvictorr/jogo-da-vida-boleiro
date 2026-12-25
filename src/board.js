@@ -207,4 +207,5 @@ const INTER = [
   { k: "fare", n: "Jogo de despedida", d: "Você organiza um jogo beneficente. Todos os outros pagam o ingresso para você e a sua idolatria sobe." },
   { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
 ];
-if (typeof module !== "undefined") module.exports = { CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
+const RIVAL = 25; // legado extra para quem termina a carreira na frente do próprio rival
+if (typeof module !== "undefined") module.exports = { RIVAL, CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
