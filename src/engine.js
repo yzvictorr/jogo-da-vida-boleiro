@@ -30,8 +30,9 @@ function legado(p) { return Math.round(p.money / 40 + p.fama + titPts(p) + p.ido
 // qual taça está em jogo: depende da fase da carreira e de onde o jogador joga (peso 1 = estadual ... 5 = Champions/Mundial)
 const T_EST = ["Campeonato Estadual", 1], T_CB = ["Copa do Brasil", 2], T_BR = ["Brasileirão", 3], T_LIB = ["Libertadores", 4], T_MUN = ["Mundial de Clubes", 5], T_UCL = ["Champions League", 5];
 function artDe(n) { return /^(Brasileir|Campeonato|Mundial|Hall|campeonato)/.test(n) ? "do" : "da"; }
+const isEU = cid => cid === 244 || cid === 3 || CLUBS_EU.some(c => c[1] === cid); // com os rivais que só aparecem em proposta (Marselha e Colônia)
 function titleFor(p) {
-  const seg = nd(p.pos).seg, eu = CLUBS_EU.some(c => c[1] === p.cid), pt = CLUBS_PT.some(c => c[1] === p.cid), us = CLUBS_US.some(c => c[1] === p.cid), cn = CLUBS_CN.some(c => c[1] === p.cid), ar = CLUBS_AR.some(c => c[1] === p.cid);
+  const seg = nd(p.pos).seg, eu = isEU(p.cid), pt = CLUBS_PT.some(c => c[1] === p.cid), us = [51828, 623].includes(p.cid) || CLUBS_US.some(c => c[1] === p.cid), cn = CLUBS_CN.some(c => c[1] === p.cid), ar = [8023, 7732].includes(p.cid) || CLUBS_AR.some(c => c[1] === p.cid);
   const w = L => { const tot = L.reduce((s, x) => s + x[2], 0); let r = Math.random() * tot; for (const x of L) { r -= x[2]; if (r <= 0) return x; } return L[0]; };
   let L;
   if (["A", "B1", "B2"].includes(seg)) L = [["Copinha (Copa São Paulo)", 1, 3], ["Brasileiro Sub-17", 1, 3], ["Copa do Brasil Sub-20", 1, 2]];
@@ -45,8 +46,8 @@ function titleFor(p) {
   else if (["D1", "D2", "E"].includes(seg)) L = [[...T_EST, 3], [...T_CB, 3], [...T_BR, 3], [...T_LIB, 2]];
   else L = [[...T_EST, 2], [...T_CB, 2], [...T_BR, 3], [...T_LIB, 3], [...T_MUN, 1]];
   const x = w(L); let n = x[0];
-  if (n === "campeonato nacional") n = ({ 418: "La Liga", 131: "La Liga", 281: "Premier League", 31: "Premier League", 11: "Premier League", 631: "Premier League", 985: "Premier League", 583: "Ligue 1", 27: "Bundesliga", 16: "Bundesliga", 15: "Bundesliga", 148: "Premier League", 13: "La Liga", 6195: "Serie A", 506: "Serie A", 5: "Serie A", 46: "Serie A", 12: "Serie A" })[p.cid] || "campeonato nacional";
-  if (n === "copa nacional") n = ({ 418: "Copa do Rei", 131: "Copa do Rei", 281: "FA Cup", 31: "FA Cup", 11: "FA Cup", 631: "FA Cup", 985: "FA Cup", 583: "Copa da França", 27: "Copa da Alemanha", 16: "Copa da Alemanha", 15: "Copa da Alemanha", 148: "FA Cup", 13: "Copa do Rei", 6195: "Copa da Itália", 506: "Copa da Itália", 5: "Copa da Itália", 46: "Copa da Itália", 12: "Copa da Itália" })[p.cid] || "copa nacional";
+  if (n === "campeonato nacional") n = ({ 418: "La Liga", 131: "La Liga", 281: "Premier League", 31: "Premier League", 11: "Premier League", 631: "Premier League", 985: "Premier League", 583: "Ligue 1", 244: "Ligue 1", 3: "Bundesliga", 27: "Bundesliga", 16: "Bundesliga", 15: "Bundesliga", 148: "Premier League", 13: "La Liga", 6195: "Serie A", 506: "Serie A", 5: "Serie A", 46: "Serie A", 12: "Serie A" })[p.cid] || "campeonato nacional";
+  if (n === "copa nacional") n = ({ 418: "Copa do Rei", 131: "Copa do Rei", 281: "FA Cup", 31: "FA Cup", 11: "FA Cup", 631: "FA Cup", 985: "FA Cup", 583: "Copa da França", 244: "Copa da França", 3: "Copa da Alemanha", 27: "Copa da Alemanha", 16: "Copa da Alemanha", 15: "Copa da Alemanha", 148: "FA Cup", 13: "Copa do Rei", 6195: "Copa da Itália", 506: "Copa da Itália", 5: "Copa da Itália", 46: "Copa da Itália", 12: "Copa da Itália" })[p.cid] || "copa nacional";
   return { n, w: x[1] };
 }
 function ageOf(p) { const n = nd(p.pos), s = SEGS[n.seg] || SEGS.A, L = BOARD.N.filter(x => x.seg === n.seg && x.t !== "F"); const k = Math.max(0, L.findIndex(x => x.id === n.id)); return n.t === "E" ? 38 : n.t === "S" ? 12 : Math.round(s.age[0] + (s.age[1] - s.age[0]) * k / Math.max(1, L.length)); }
@@ -110,7 +111,8 @@ function moveClub(p, to, S) {
   const H = CLUBS_BR[p.heart], cur = p.cid, notCur = L => L.filter(c => c[0] !== p.club && (!c[1] || c[1] !== cur));
   let C = null;
   if (to === "heart") C = H;
-  else if (to === "rival") C = CLUBS_BR.find(c => c[0] === H[4]);
+  else if (to === "rival") C = rivalClub(p); // rival do clube em que ele joga hoje, no Brasil ou fora
+  else if (to === "pais") C = pick(notCur(sameCountry(p)));
   else if (to === "br") C = pick(notCur(CLUBS_BR.slice(0, 12)));
   else if (to === "ne") C = pick(notCur(CLUBS_BR.filter(c => NE_CLUBS.includes(c[0]))));
   else if (to === "loan") C = pick(notCur(CLUBS_BR.slice(10)));
@@ -296,7 +298,7 @@ function land(S, t) {
       return needRoll(S, p, { kind: "s", ic: "🇧🇷", n: "Lista da seleção", txt: `O técnico vai anunciar os convocados. Gire a roleta: precisa de ${need} ou mais (quanto mais fama, mais fácil).`, need, tr: base > need ? ["men", base - need] : null, copa: ["G", "H2", "F2", "F1"].includes(n.seg) }, t);
     }
     case "q": { const Q = quiz(S); G.pend = { k: "quiz", pid: p.pid, q: Q.q, opts: Q.opts, ans: Q.ans, pick: null }; G.step = "act"; G.dl = dl(S, t, 15); return; }
-    case "z": { const Z = CARDS_Z[deal(S, "z", CARDS_Z.length, i => !CARDS_Z[i][3] || CARDS_Z[i][3](p))], emp = p.cards.includes("emp"); G.pend = { k: "choice", pid: p.pid, n: Z[0], txt: Z[1], emp, opts: Z[2].map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
+    case "z": { const Z = CARDS_Z[deal(S, "z", CARDS_Z.length, i => !CARDS_Z[i][3] || CARDS_Z[i][3](p))], emp = p.cards.includes("emp"); G.pend = { k: "choice", pid: p.pid, n: Z[0], txt: typeof Z[1] === "function" ? Z[1](p) : Z[1], emp, opts: Z[2].map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
     case "x": return inter(S, p, t);
     default: return endAct(S, t);
   }
@@ -346,7 +348,7 @@ function resolveTarget(S, tgtPid, t) {
   if (I.k === "both") { const d = [apply(S, p, I.a, t), apply(S, q, I.b, t)]; return card(S, p, { ic: "🤝", deck: "x", n: I.n, txt: I.d, d }, t); }
   if (I.k === "swap") {
     const a = [p.club, p.cid, p.kit], b = [q.club, q.cid, q.kit]; [p.club, p.cid, p.kit] = b; [q.club, q.cid, q.kit] = a;
-    const big = (CLUBS_EU.some(c => c[1] === p.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === p.cid) ? 1 : 0) >= (CLUBS_EU.some(c => c[1] === q.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === q.cid) ? 1 : 0);
+    const big = (isEU(p.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === p.cid) ? 1 : 0) >= (isEU(q.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === q.cid) ? 1 : 0);
     const d = [apply(S, p, big ? { f: 5 } : { m: 15 }, t), apply(S, q, big ? { m: 15 } : { f: 5 }, t)]; d[0].to = p.club; d[1].to = q.club;
     fx(S, { k: "transf", pid: p.pid, club: p.club, from: q.club }, t); fx(S, { k: "transf", pid: q.pid, club: q.club, from: p.club }, t);
     return card(S, p, { ic: "🔁", deck: "x", n: I.n, txt: `${p.name} foi para o ${p.club} e ${q.name} para o ${q.club}.`, d }, t);
@@ -571,4 +573,4 @@ function view(S, pid) {
   if (V.win && V.win.fv && !V.win.fv.res) { const v = V.win.fv.v; V.win.fv.n = Object.keys(v).length; V.win.fv.v = v[pid] ? { [pid]: v[pid] } : {}; } // voto secreto até fechar
   return V;
 }
-if (typeof module !== "undefined") module.exports = { DEF, newGame, applyAction, gameTick, view, P, legado, BOARD };
+if (typeof module !== "undefined") module.exports = { titleFor, DEF, newGame, applyAction, gameTick, view, P, legado, BOARD };

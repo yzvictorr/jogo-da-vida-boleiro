@@ -1920,14 +1920,14 @@ const CARDS_Z = [
   ["Proposta da China", "Um clube chinês oferece um caminhão de dinheiro por um ano.", [["Aceitar", { m: 60, f: -8, i: -6, to: "cn" }], ["Recusar", { i: 6, f: 2 }]]],
   ["Patrocínio de casa de aposta", "Dinheiro alto, mas a imagem pode sujar.", [["Assinar", { m: 40, f: -3 }], ["Recusar", { i: 4, f: 2 }]]],
   ["Empréstimo para jogar mais", "Um time menor quer você como titular.", [["Ir", { f: 6, m: -5, to: "loan" }], ["Ficar e brigar", { i: 4, m: 5 }]]],
-  ["Clube rico do mesmo país", "Oferecem o dobro do salário.", [["Trocar de clube", { m: 45, i: -8, to: "br" }], ["Ficar", { i: 8 }]]],
+  ["Clube rico do mesmo país", "Oferecem o dobro do salário.", [["Trocar de clube", { m: 45, i: -8, to: "pais" }], ["Ficar", { i: 8 }]]],
   ["Reality show", "Querem você confinado num programa de TV nas férias.", [["Participar", { f: 10, m: 15, i: -4 }], ["Descansar", { skip: 0, i: 2 }]]],
   ["Renovar ou testar o mercado", "O contrato está acabando.", [["Renovar já", { m: 20, i: 5 }], ["Esperar propostas", { m: 50, i: -6, f: 3 }]]],
   ["Convite para a MLS", "Os EUA querem você para promover a liga.", [["Ir para os EUA", { m: 50, f: 4, i: -5, to: "us" }], ["Ficar", { i: 5 }]]],
   ["Gigante europeu bateu na porta", "Um dos maiores clubes do mundo fez uma proposta oficial.", [["Assinar", { m: 40, f: 8, i: -6, to: "eu" }], ["Ficar onde está", { i: 6 }]]],
   ["Portugal como vitrine", "Um grande de Portugal quer você para depois te vender para a Europa.", [["Ir para Portugal", { m: 25, f: 6, i: -3, to: "pt" }], ["Recusar", { i: 3 }]]],
   ["Volta para casa", "O clube do coração quer você de volta. A torcida já está fazendo campanha.", [["Voltar", { i: 12, m: -10, to: "heart" }], ["Seguir a carreira", { m: 15, i: -2 }]], p => p.cid && p.cid !== CLUBS_BR[p.heart][1]],
-  ["O rival quer você", "O maior rival do seu clube do coração ofereceu um contrato gordo.", [["Trocar de lado", { m: 50, i: -12, f: 4, to: "rival" }], ["Jamais", { i: 8 }]], p => p.cid !== (CLUBS_BR.find(c => c[0] === CLUBS_BR[p.heart][4]) || [])[1]],
+  ["O rival quer você", p => `O ${rivalClub(p)[0]}, maior rival do ${clubNow(p)[0]}, ofereceu um contrato gordo.`, [["Trocar de lado", { m: 50, i: -12, f: 4, to: "rival" }], ["Jamais", { i: 8 }]], p => { const r = rivalClub(p); return !!r && r[1] !== p.cid && (r[1] !== CLUBS_BR[p.heart][1]); }],
   ["Clube do Nordeste", "Um clube nordestino em ascensão te quer como estrela do time.", [["Ser a estrela", { m: 20, f: 3, i: 4, to: "ne" }], ["Recusar", { m: 5 }]]],
   ["Janela de transferências", "Seu empresário trouxe três sondagens de clubes brasileiros.", [["Trocar de clube", { m: 25, f: 3, to: "br" }], ["Ficar", { i: 5 }]]]
 ];
@@ -1935,6 +1935,17 @@ const CARDS_Z = [
 const CLUBS_PT = [["Benfica", 294], ["Porto", 720], ["Sporting", 336]];
 const CLUBS_US = [["Inter Miami", 69261, "#f5b6cd", "#231f20"], ["LA Galaxy", 1061, "#00245d", "#f1aa00"], ["New York City", 40058, "#6aacdf", "#00285e"], ["Orlando City", 45604, "#633492", "#fde192"]];
 const CLUBS_CN = [["Shanghai Port", 27190, "#ba2c22", "#ffffff"], ["Shandong Taishan", 3182, "#ff6600", "#ffffff"], ["Beijing Guoan", 3176, "#008f4c", "#fff200"], ["Shanghai Shenhua", 3183, "#0058ab", "#ffffff"]];
+// maior rival de cada clube de fora do Brasil (os que não estão nas listas acima entram com o id do escudo)
+const RIVAL_OUT = { "Real Madrid": "Barcelona", "Barcelona": "Real Madrid", "Atlético de Madrid": "Real Madrid", "Manchester City": "Manchester United", "Manchester United": "Liverpool", "Liverpool": "Manchester United", "Arsenal": "Tottenham", "Tottenham": "Arsenal", "Chelsea": "Tottenham", "Paris Saint-Germain": ["Olympique de Marselha", 244], "Bayern de Munique": "Borussia Dortmund", "Borussia Dortmund": "Bayern de Munique", "Bayer Leverkusen": ["Colônia", 3], "Juventus": "Inter de Milão", "Inter de Milão": "Milan", "Milan": "Inter de Milão", "Napoli": "Juventus", "Benfica": "Sporting", "Sporting": "Benfica", "Porto": "Benfica",
+  "Olympique de Marselha": "Paris Saint-Germain", "Colônia": "Bayer Leverkusen", "Al-Hilal": "Al-Nassr", "Al-Nassr": "Al-Hilal", "Al-Ahli": ["Al-Ittihad", 8023], "Al-Ittihad": "Al-Ahli", "Al-Qadsiah": ["Al-Ettifaq", 7732], "Al-Ettifaq": "Al-Qadsiah",
+  "Inter Miami": "Orlando City", "Orlando City": "Inter Miami", "LA Galaxy": ["Los Angeles FC", 51828, "#151515", "#c4a465"], "Los Angeles FC": "LA Galaxy", "New York City": ["New York Red Bulls", 623, "#ed1e36", "#ffffff"], "New York Red Bulls": "New York City", "Shanghai Port": "Shanghai Shenhua", "Shanghai Shenhua": "Shanghai Port", "Shandong Taishan": "Beijing Guoan", "Beijing Guoan": "Shanghai Shenhua" };
+const PAISES = [["Real Madrid", "Barcelona", "Atlético de Madrid"], ["Manchester City", "Liverpool", "Arsenal", "Chelsea", "Manchester United", "Tottenham"], ["Juventus", "Inter de Milão", "Milan", "Napoli"], ["Bayern de Munique", "Borussia Dortmund", "Bayer Leverkusen", "Colônia"], ["Paris Saint-Germain", "Olympique de Marselha"], ["Benfica", "Porto", "Sporting"], ["Al-Hilal", "Al-Nassr", "Al-Ahli", "Al-Qadsiah", "Al-Ittihad", "Al-Ettifaq"], CLUBS_US.map(c => c[0]).concat("Los Angeles FC", "New York Red Bulls"), CLUBS_CN.map(c => c[0])];
+const clubOut = n => CLUBS_EU.concat(CLUBS_PT, CLUBS_AR, CLUBS_US, CLUBS_CN).find(c => c[0] === n) || Object.values(RIVAL_OUT).find(r => Array.isArray(r) && r[0] === n) || null;
+// clube atual do jogador; na base ou sem clube vale o clube do coração
+const clubNow = p => CLUBS_BR.find(c => c[1] === p.cid) || CLUBS_EU.concat(CLUBS_PT, CLUBS_AR, CLUBS_US, CLUBS_CN, Object.values(RIVAL_OUT).filter(Array.isArray)).find(c => c[1] === p.cid) || CLUBS_BR[p.heart];
+function rivalClub(p) { const c = clubNow(p), r = RIVAL_OUT[c[0]]; return r ? (Array.isArray(r) ? r : clubOut(r)) : CLUBS_BR.find(x => x[0] === c[4]) || null; }
+// clubes do mesmo país do clube atual
+function sameCountry(p) { const c = clubNow(p), L = PAISES.find(x => x.includes(c[0])); return L ? L.map(clubOut).filter(Boolean) : CLUBS_BR.slice(0, 12); }
 const NE_CLUBS = ["Bahia", "Fortaleza", "Sport", "Ceará", "Vitória"];
 // vida pessoal: decisões que mudam de acordo com a fase da vida (par: 0 solteiro, 1 namorando, 2 casado)
 const CARDS_V = [
@@ -1972,7 +1983,7 @@ const INTER = [
   { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
 ];
 const RIVAL = 25; // legado extra para quem termina a carreira na frente do próprio rival
-if (false) module.exports = { RIVAL, CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
+if (false) module.exports = { RIVAL, RIVAL_OUT, clubNow, rivalClub, sameCountry, CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
 
 
 /* ---------- ícones desenhados (traço único, 24×24) no lugar dos emojis ---------- */

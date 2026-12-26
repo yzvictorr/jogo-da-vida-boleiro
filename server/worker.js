@@ -164,14 +164,14 @@ const CARDS_Z = [
   ["Proposta da China", "Um clube chinês oferece um caminhão de dinheiro por um ano.", [["Aceitar", { m: 60, f: -8, i: -6, to: "cn" }], ["Recusar", { i: 6, f: 2 }]]],
   ["Patrocínio de casa de aposta", "Dinheiro alto, mas a imagem pode sujar.", [["Assinar", { m: 40, f: -3 }], ["Recusar", { i: 4, f: 2 }]]],
   ["Empréstimo para jogar mais", "Um time menor quer você como titular.", [["Ir", { f: 6, m: -5, to: "loan" }], ["Ficar e brigar", { i: 4, m: 5 }]]],
-  ["Clube rico do mesmo país", "Oferecem o dobro do salário.", [["Trocar de clube", { m: 45, i: -8, to: "br" }], ["Ficar", { i: 8 }]]],
+  ["Clube rico do mesmo país", "Oferecem o dobro do salário.", [["Trocar de clube", { m: 45, i: -8, to: "pais" }], ["Ficar", { i: 8 }]]],
   ["Reality show", "Querem você confinado num programa de TV nas férias.", [["Participar", { f: 10, m: 15, i: -4 }], ["Descansar", { skip: 0, i: 2 }]]],
   ["Renovar ou testar o mercado", "O contrato está acabando.", [["Renovar já", { m: 20, i: 5 }], ["Esperar propostas", { m: 50, i: -6, f: 3 }]]],
   ["Convite para a MLS", "Os EUA querem você para promover a liga.", [["Ir para os EUA", { m: 50, f: 4, i: -5, to: "us" }], ["Ficar", { i: 5 }]]],
   ["Gigante europeu bateu na porta", "Um dos maiores clubes do mundo fez uma proposta oficial.", [["Assinar", { m: 40, f: 8, i: -6, to: "eu" }], ["Ficar onde está", { i: 6 }]]],
   ["Portugal como vitrine", "Um grande de Portugal quer você para depois te vender para a Europa.", [["Ir para Portugal", { m: 25, f: 6, i: -3, to: "pt" }], ["Recusar", { i: 3 }]]],
   ["Volta para casa", "O clube do coração quer você de volta. A torcida já está fazendo campanha.", [["Voltar", { i: 12, m: -10, to: "heart" }], ["Seguir a carreira", { m: 15, i: -2 }]], p => p.cid && p.cid !== CLUBS_BR[p.heart][1]],
-  ["O rival quer você", "O maior rival do seu clube do coração ofereceu um contrato gordo.", [["Trocar de lado", { m: 50, i: -12, f: 4, to: "rival" }], ["Jamais", { i: 8 }]], p => p.cid !== (CLUBS_BR.find(c => c[0] === CLUBS_BR[p.heart][4]) || [])[1]],
+  ["O rival quer você", p => `O ${rivalClub(p)[0]}, maior rival do ${clubNow(p)[0]}, ofereceu um contrato gordo.`, [["Trocar de lado", { m: 50, i: -12, f: 4, to: "rival" }], ["Jamais", { i: 8 }]], p => { const r = rivalClub(p); return !!r && r[1] !== p.cid && (r[1] !== CLUBS_BR[p.heart][1]); }],
   ["Clube do Nordeste", "Um clube nordestino em ascensão te quer como estrela do time.", [["Ser a estrela", { m: 20, f: 3, i: 4, to: "ne" }], ["Recusar", { m: 5 }]]],
   ["Janela de transferências", "Seu empresário trouxe três sondagens de clubes brasileiros.", [["Trocar de clube", { m: 25, f: 3, to: "br" }], ["Ficar", { i: 5 }]]]
 ];
@@ -179,6 +179,17 @@ const CARDS_Z = [
 const CLUBS_PT = [["Benfica", 294], ["Porto", 720], ["Sporting", 336]];
 const CLUBS_US = [["Inter Miami", 69261, "#f5b6cd", "#231f20"], ["LA Galaxy", 1061, "#00245d", "#f1aa00"], ["New York City", 40058, "#6aacdf", "#00285e"], ["Orlando City", 45604, "#633492", "#fde192"]];
 const CLUBS_CN = [["Shanghai Port", 27190, "#ba2c22", "#ffffff"], ["Shandong Taishan", 3182, "#ff6600", "#ffffff"], ["Beijing Guoan", 3176, "#008f4c", "#fff200"], ["Shanghai Shenhua", 3183, "#0058ab", "#ffffff"]];
+// maior rival de cada clube de fora do Brasil (os que não estão nas listas acima entram com o id do escudo)
+const RIVAL_OUT = { "Real Madrid": "Barcelona", "Barcelona": "Real Madrid", "Atlético de Madrid": "Real Madrid", "Manchester City": "Manchester United", "Manchester United": "Liverpool", "Liverpool": "Manchester United", "Arsenal": "Tottenham", "Tottenham": "Arsenal", "Chelsea": "Tottenham", "Paris Saint-Germain": ["Olympique de Marselha", 244], "Bayern de Munique": "Borussia Dortmund", "Borussia Dortmund": "Bayern de Munique", "Bayer Leverkusen": ["Colônia", 3], "Juventus": "Inter de Milão", "Inter de Milão": "Milan", "Milan": "Inter de Milão", "Napoli": "Juventus", "Benfica": "Sporting", "Sporting": "Benfica", "Porto": "Benfica",
+  "Olympique de Marselha": "Paris Saint-Germain", "Colônia": "Bayer Leverkusen", "Al-Hilal": "Al-Nassr", "Al-Nassr": "Al-Hilal", "Al-Ahli": ["Al-Ittihad", 8023], "Al-Ittihad": "Al-Ahli", "Al-Qadsiah": ["Al-Ettifaq", 7732], "Al-Ettifaq": "Al-Qadsiah",
+  "Inter Miami": "Orlando City", "Orlando City": "Inter Miami", "LA Galaxy": ["Los Angeles FC", 51828, "#151515", "#c4a465"], "Los Angeles FC": "LA Galaxy", "New York City": ["New York Red Bulls", 623, "#ed1e36", "#ffffff"], "New York Red Bulls": "New York City", "Shanghai Port": "Shanghai Shenhua", "Shanghai Shenhua": "Shanghai Port", "Shandong Taishan": "Beijing Guoan", "Beijing Guoan": "Shanghai Shenhua" };
+const PAISES = [["Real Madrid", "Barcelona", "Atlético de Madrid"], ["Manchester City", "Liverpool", "Arsenal", "Chelsea", "Manchester United", "Tottenham"], ["Juventus", "Inter de Milão", "Milan", "Napoli"], ["Bayern de Munique", "Borussia Dortmund", "Bayer Leverkusen", "Colônia"], ["Paris Saint-Germain", "Olympique de Marselha"], ["Benfica", "Porto", "Sporting"], ["Al-Hilal", "Al-Nassr", "Al-Ahli", "Al-Qadsiah", "Al-Ittihad", "Al-Ettifaq"], CLUBS_US.map(c => c[0]).concat("Los Angeles FC", "New York Red Bulls"), CLUBS_CN.map(c => c[0])];
+const clubOut = n => CLUBS_EU.concat(CLUBS_PT, CLUBS_AR, CLUBS_US, CLUBS_CN).find(c => c[0] === n) || Object.values(RIVAL_OUT).find(r => Array.isArray(r) && r[0] === n) || null;
+// clube atual do jogador; na base ou sem clube vale o clube do coração
+const clubNow = p => CLUBS_BR.find(c => c[1] === p.cid) || CLUBS_EU.concat(CLUBS_PT, CLUBS_AR, CLUBS_US, CLUBS_CN, Object.values(RIVAL_OUT).filter(Array.isArray)).find(c => c[1] === p.cid) || CLUBS_BR[p.heart];
+function rivalClub(p) { const c = clubNow(p), r = RIVAL_OUT[c[0]]; return r ? (Array.isArray(r) ? r : clubOut(r)) : CLUBS_BR.find(x => x[0] === c[4]) || null; }
+// clubes do mesmo país do clube atual
+function sameCountry(p) { const c = clubNow(p), L = PAISES.find(x => x.includes(c[0])); return L ? L.map(clubOut).filter(Boolean) : CLUBS_BR.slice(0, 12); }
 const NE_CLUBS = ["Bahia", "Fortaleza", "Sport", "Ceará", "Vitória"];
 // vida pessoal: decisões que mudam de acordo com a fase da vida (par: 0 solteiro, 1 namorando, 2 casado)
 const CARDS_V = [
@@ -216,7 +227,7 @@ const INTER = [
   { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
 ];
 const RIVAL = 25; // legado extra para quem termina a carreira na frente do próprio rival
-if (false) module.exports = { RIVAL, CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
+if (false) module.exports = { RIVAL, RIVAL_OUT, clubNow, rivalClub, sameCountry, CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
 
 /* ===== Jogo da Vida do Boleiro: regras (roda no servidor) ===== */
 const DEF = { tTurn: 25, pens: 5, inter: 1, rival: 1 };
@@ -250,8 +261,9 @@ function legado(p) { return Math.round(p.money / 40 + p.fama + titPts(p) + p.ido
 // qual taça está em jogo: depende da fase da carreira e de onde o jogador joga (peso 1 = estadual ... 5 = Champions/Mundial)
 const T_EST = ["Campeonato Estadual", 1], T_CB = ["Copa do Brasil", 2], T_BR = ["Brasileirão", 3], T_LIB = ["Libertadores", 4], T_MUN = ["Mundial de Clubes", 5], T_UCL = ["Champions League", 5];
 function artDe(n) { return /^(Brasileir|Campeonato|Mundial|Hall|campeonato)/.test(n) ? "do" : "da"; }
+const isEU = cid => cid === 244 || cid === 3 || CLUBS_EU.some(c => c[1] === cid); // com os rivais que só aparecem em proposta (Marselha e Colônia)
 function titleFor(p) {
-  const seg = nd(p.pos).seg, eu = CLUBS_EU.some(c => c[1] === p.cid), pt = CLUBS_PT.some(c => c[1] === p.cid), us = CLUBS_US.some(c => c[1] === p.cid), cn = CLUBS_CN.some(c => c[1] === p.cid), ar = CLUBS_AR.some(c => c[1] === p.cid);
+  const seg = nd(p.pos).seg, eu = isEU(p.cid), pt = CLUBS_PT.some(c => c[1] === p.cid), us = [51828, 623].includes(p.cid) || CLUBS_US.some(c => c[1] === p.cid), cn = CLUBS_CN.some(c => c[1] === p.cid), ar = [8023, 7732].includes(p.cid) || CLUBS_AR.some(c => c[1] === p.cid);
   const w = L => { const tot = L.reduce((s, x) => s + x[2], 0); let r = Math.random() * tot; for (const x of L) { r -= x[2]; if (r <= 0) return x; } return L[0]; };
   let L;
   if (["A", "B1", "B2"].includes(seg)) L = [["Copinha (Copa São Paulo)", 1, 3], ["Brasileiro Sub-17", 1, 3], ["Copa do Brasil Sub-20", 1, 2]];
@@ -265,8 +277,8 @@ function titleFor(p) {
   else if (["D1", "D2", "E"].includes(seg)) L = [[...T_EST, 3], [...T_CB, 3], [...T_BR, 3], [...T_LIB, 2]];
   else L = [[...T_EST, 2], [...T_CB, 2], [...T_BR, 3], [...T_LIB, 3], [...T_MUN, 1]];
   const x = w(L); let n = x[0];
-  if (n === "campeonato nacional") n = ({ 418: "La Liga", 131: "La Liga", 281: "Premier League", 31: "Premier League", 11: "Premier League", 631: "Premier League", 985: "Premier League", 583: "Ligue 1", 27: "Bundesliga", 16: "Bundesliga", 15: "Bundesliga", 148: "Premier League", 13: "La Liga", 6195: "Serie A", 506: "Serie A", 5: "Serie A", 46: "Serie A", 12: "Serie A" })[p.cid] || "campeonato nacional";
-  if (n === "copa nacional") n = ({ 418: "Copa do Rei", 131: "Copa do Rei", 281: "FA Cup", 31: "FA Cup", 11: "FA Cup", 631: "FA Cup", 985: "FA Cup", 583: "Copa da França", 27: "Copa da Alemanha", 16: "Copa da Alemanha", 15: "Copa da Alemanha", 148: "FA Cup", 13: "Copa do Rei", 6195: "Copa da Itália", 506: "Copa da Itália", 5: "Copa da Itália", 46: "Copa da Itália", 12: "Copa da Itália" })[p.cid] || "copa nacional";
+  if (n === "campeonato nacional") n = ({ 418: "La Liga", 131: "La Liga", 281: "Premier League", 31: "Premier League", 11: "Premier League", 631: "Premier League", 985: "Premier League", 583: "Ligue 1", 244: "Ligue 1", 3: "Bundesliga", 27: "Bundesliga", 16: "Bundesliga", 15: "Bundesliga", 148: "Premier League", 13: "La Liga", 6195: "Serie A", 506: "Serie A", 5: "Serie A", 46: "Serie A", 12: "Serie A" })[p.cid] || "campeonato nacional";
+  if (n === "copa nacional") n = ({ 418: "Copa do Rei", 131: "Copa do Rei", 281: "FA Cup", 31: "FA Cup", 11: "FA Cup", 631: "FA Cup", 985: "FA Cup", 583: "Copa da França", 244: "Copa da França", 3: "Copa da Alemanha", 27: "Copa da Alemanha", 16: "Copa da Alemanha", 15: "Copa da Alemanha", 148: "FA Cup", 13: "Copa do Rei", 6195: "Copa da Itália", 506: "Copa da Itália", 5: "Copa da Itália", 46: "Copa da Itália", 12: "Copa da Itália" })[p.cid] || "copa nacional";
   return { n, w: x[1] };
 }
 function ageOf(p) { const n = nd(p.pos), s = SEGS[n.seg] || SEGS.A, L = BOARD.N.filter(x => x.seg === n.seg && x.t !== "F"); const k = Math.max(0, L.findIndex(x => x.id === n.id)); return n.t === "E" ? 38 : n.t === "S" ? 12 : Math.round(s.age[0] + (s.age[1] - s.age[0]) * k / Math.max(1, L.length)); }
@@ -330,7 +342,8 @@ function moveClub(p, to, S) {
   const H = CLUBS_BR[p.heart], cur = p.cid, notCur = L => L.filter(c => c[0] !== p.club && (!c[1] || c[1] !== cur));
   let C = null;
   if (to === "heart") C = H;
-  else if (to === "rival") C = CLUBS_BR.find(c => c[0] === H[4]);
+  else if (to === "rival") C = rivalClub(p); // rival do clube em que ele joga hoje, no Brasil ou fora
+  else if (to === "pais") C = pick(notCur(sameCountry(p)));
   else if (to === "br") C = pick(notCur(CLUBS_BR.slice(0, 12)));
   else if (to === "ne") C = pick(notCur(CLUBS_BR.filter(c => NE_CLUBS.includes(c[0]))));
   else if (to === "loan") C = pick(notCur(CLUBS_BR.slice(10)));
@@ -516,7 +529,7 @@ function land(S, t) {
       return needRoll(S, p, { kind: "s", ic: "🇧🇷", n: "Lista da seleção", txt: `O técnico vai anunciar os convocados. Gire a roleta: precisa de ${need} ou mais (quanto mais fama, mais fácil).`, need, tr: base > need ? ["men", base - need] : null, copa: ["G", "H2", "F2", "F1"].includes(n.seg) }, t);
     }
     case "q": { const Q = quiz(S); G.pend = { k: "quiz", pid: p.pid, q: Q.q, opts: Q.opts, ans: Q.ans, pick: null }; G.step = "act"; G.dl = dl(S, t, 15); return; }
-    case "z": { const Z = CARDS_Z[deal(S, "z", CARDS_Z.length, i => !CARDS_Z[i][3] || CARDS_Z[i][3](p))], emp = p.cards.includes("emp"); G.pend = { k: "choice", pid: p.pid, n: Z[0], txt: Z[1], emp, opts: Z[2].map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
+    case "z": { const Z = CARDS_Z[deal(S, "z", CARDS_Z.length, i => !CARDS_Z[i][3] || CARDS_Z[i][3](p))], emp = p.cards.includes("emp"); G.pend = { k: "choice", pid: p.pid, n: Z[0], txt: typeof Z[1] === "function" ? Z[1](p) : Z[1], emp, opts: Z[2].map(o => ({ n: o[0], e: o[1] })) }; G.step = "act"; G.dl = dl(S, t, S.settings.tTurn); return; }
     case "x": return inter(S, p, t);
     default: return endAct(S, t);
   }
@@ -566,7 +579,7 @@ function resolveTarget(S, tgtPid, t) {
   if (I.k === "both") { const d = [apply(S, p, I.a, t), apply(S, q, I.b, t)]; return card(S, p, { ic: "🤝", deck: "x", n: I.n, txt: I.d, d }, t); }
   if (I.k === "swap") {
     const a = [p.club, p.cid, p.kit], b = [q.club, q.cid, q.kit]; [p.club, p.cid, p.kit] = b; [q.club, q.cid, q.kit] = a;
-    const big = (CLUBS_EU.some(c => c[1] === p.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === p.cid) ? 1 : 0) >= (CLUBS_EU.some(c => c[1] === q.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === q.cid) ? 1 : 0);
+    const big = (isEU(p.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === p.cid) ? 1 : 0) >= (isEU(q.cid) ? 2 : 0) + (CLUBS_BR.slice(0, 8).some(c => c[1] === q.cid) ? 1 : 0);
     const d = [apply(S, p, big ? { f: 5 } : { m: 15 }, t), apply(S, q, big ? { m: 15 } : { f: 5 }, t)]; d[0].to = p.club; d[1].to = q.club;
     fx(S, { k: "transf", pid: p.pid, club: p.club, from: q.club }, t); fx(S, { k: "transf", pid: q.pid, club: q.club, from: p.club }, t);
     return card(S, p, { ic: "🔁", deck: "x", n: I.n, txt: `${p.name} foi para o ${p.club} e ${q.name} para o ${q.club}.`, d }, t);
@@ -791,7 +804,7 @@ function view(S, pid) {
   if (V.win && V.win.fv && !V.win.fv.res) { const v = V.win.fv.v; V.win.fv.n = Object.keys(v).length; V.win.fv.v = v[pid] ? { [pid]: v[pid] } : {}; } // voto secreto até fechar
   return V;
 }
-if (false) module.exports = { DEF, newGame, applyAction, gameTick, view, P, legado, BOARD };
+if (false) module.exports = { titleFor, DEF, newGame, applyAction, gameTick, view, P, legado, BOARD };
 
 /* ===== Jogo da Vida do Boleiro: servidor das salas (Cloudflare Worker + Durable Object) =====
    Cada sala é um "Room": o jogo roda AQUI (dados, cartas, leilões, pênaltis). Os jogadores mandam

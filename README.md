@@ -38,6 +38,9 @@ Um baralho com 40 eventos de carreira, metade sorte e metade azar: convocação 
 - **Final**: você gira a roleta e precisa tirar o número mínimo da fase para levantar a taça.
 - **Seleção**: gire a roleta para ser convocado (quanto mais fama, mais fácil). Convocado no auge da carreira, gira de novo na **Copa do Mundo**: com 6 ou mais, é campeão do mundo.
 
+## Propostas de transferência ✍️
+A carta **O rival quer você** traz o maior rival do clube em que você joga hoje: no Real Madrid quem liga é o Barcelona, no Milan é a Inter, no Al-Hilal é o Al-Nassr. A carta **Clube rico do mesmo país** também respeita o país atual.
+
 ## Rival de carreira ⚔️
 No começo da partida o jogo sorteia um rival para cada jogador. Quem terminar com mais legado que o próprio rival ganha +25 de legado. Dá para desligar na sala.
 
