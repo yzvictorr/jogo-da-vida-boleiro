@@ -4,6 +4,8 @@ A carreira de um jogador de futebol dos 12 aos 38 anos, no estilo Jogo da Vida. 
 
 🌐 **Jogar:** https://jogo-da-vida-boleiro.vercel.app
 
+🧱 **Todos os jogos da turma:** https://central-da-resenha.vercel.app (o botão no topo da página inicial leva até lá)
+
 ## Como funciona
 - Cada jogador escolhe o seu **clube do coração** na sala de espera. É onde ele começa na base.
 - Na sua vez, gire a **roleta (1 a 10)** e ande pelo tabuleiro. Passar por uma casa 💰 já paga o salário da fase.
