@@ -9,7 +9,10 @@ A carreira de um jogador de futebol dos 12 aos 38 anos, no estilo Jogo da Vida. 
 ## Como funciona
 - Cada jogador escolhe o seu **clube do coração** na sala de espera. É onde ele começa na base.
 - Na sua vez, gire a **roleta (1 a 10)** e ande pelo tabuleiro. Passar por uma casa 💰 já paga o salário da fase.
-- O tabuleiro tem 5 fases: Base (12 a 17), Profissional (17 a 22), Consolidação (22 a 28), Auge (28 a 34) e Fim de carreira (34 a 38). Cada fase tem pelo menos 20 casas, com um cenário próprio no fundo.
+- O tabuleiro tem 5 fases: Base (12 a 17), Profissional (17 a 22), Consolidação (22 a 28), Auge (28 a 34) e Fim de carreira (34 a 38). Cada fase tem pelo menos 20 casas, com um clima próprio: várzea, gramado, neve, deserto e praia.
+- O tabuleiro é uma estrada sinuosa com casas em relevo, construções em pé (morro, estádio, castelo, cidade árabe, quiosque) e placas com o nome de cada caminho nas bifurcações. A câmera segue o peão ou mostra o mapa inteiro.
+- O peão é um **carro da cor do jogador**, que muda com o dinheiro no bolso: Fusca, hatch (R$ 60 mil), sedã (R$ 400 mil), SUV (R$ 1,2 mi) e superesportivo (R$ 2,8 mi). Quem casa e tem filhos leva a família na janela.
+- Cada um monta o seu **personagem** (rosto, cabelo, barba e acessórios) e veste a camisa do clube que escolher. É o mesmo editor do Traíra FC.
 - O caminho é sempre o mesmo, mas **o que tem em cada casa muda a cada partida**.
 
 ## As 4 decisões de carreira 🔀

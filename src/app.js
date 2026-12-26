@@ -219,7 +219,7 @@ function kitSVG(k, txt, opt) {
 }
 function kitIdx(av, name) { const m = /^k(\d+)/.exec(av || ""); if (m && AVKITS[+m[1]]) return +m[1]; let h = 0; for (const c of String(name || av || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % AVKITS.length; }
 function kitNum(av) { const m = /\.(\d{1,2})$/.exec(av || ""); return m ? Math.max(1, Math.min(99, +m[1])) : 0; }
-function AV(p) { if (!p) return kitSVG(0, "?"); const n = kitNum(p.av); return kitSVG(kitIdx(p.av, p.name), n ? String(n) : kitIni(p.name)); }
+function AV(p, humor) { return p ? PERS.busto(p, humor) : kitSVG(0, "?"); }
 const KSHORT2 = Object.assign({}, typeof KSHORT !== "undefined" ? KSHORT : {}, { "Chapecoense": "Chape" });
 /* seletor de camisa: armário com a camisa de costas (nome e número) + abas Brasil e Europa */
 function kitPicker(cur, name) {
@@ -322,7 +322,7 @@ function onSrv(m) {
     const prev = S; S = m.S; if (S.now) NET.off = S.now - Date.now();
     NET.queue = NET.queue.filter(it => it.s > (S.seq || 0));
     if (S.phase === "lobby" && !me() && !NET.joined && S.players.length < 16) { NET.joined = true; act({ t: "join", name: UI.name }); }
-    if (me() && store("jv_av") && (me().av || "") !== store("jv_av")) act({ t: "avatar", av: store("jv_av") });
+    if (me() && store("jv_av") && ((me().av || "") !== store("jv_av") || me().lk !== PERS.eu())) act({ t: "avatar", av: store("jv_av"), lk: PERS.eu() });
     if (prev && prev.phase !== S.phase) window.scrollTo(0, 0);
     if (!prev) UI.fxSeen = Math.max(0, ...(S.fxl || []).map(f => f.id));
     rememberRoom(); render(); effects(prev);
@@ -380,14 +380,14 @@ function chatBox() { return `<div class="card chat col"><h3>Resenha</h3><div cla
 /* ---------- início ---------- */
 const PHASES = [["🌱", "12 anos", "Escolinha"], ["📚", "15", "Base: estudo ou só bola?"], ["❤️", "19", "Coração ou rival?"], ["✈️", "25", "Europa ou Brasil?"], ["🐪", "31", "Arábia ou elite?"], ["🏖️", "38", "Aposentadoria"]];
 function inviteView() {
-  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${codeTxt(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
+  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${codeTxt(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Seu personagem${PERS.editor(Object.assign({}, S && me(), { av: store("jv_av"), name: UI.name || "Você" }))}</div><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
 }
 // cartão de criar/entrar na sala, usado pela página inicial
 function playCard() {
   return `<div class="card col play" id="jogar">
     <div class="row"><span class="pi">${ico("grupo")}</span><div><h3>Jogar online</h3><span class="muted small">Crie uma sala e mande o link para os amigos. Cada um joga no próprio celular.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
-    <div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div></div>
+    <div class="f">Seu personagem${PERS.editor(Object.assign({}, S && me(), { av: store("jv_av"), name: UI.name || "Você" }))}</div><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div></div>
     ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="${UI.streamer ? "password" : "text"}" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
     ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${codeTxt(r.code)}</button>`).join("")}</div>` : ""}`
     : `<div class="warn">O servidor das salas ainda não foi configurado nesta versão (arquivo <b>config.js</b>).</div>`}
@@ -423,92 +423,8 @@ function lobbyView() {
 }
 
 /* ---------- tabuleiro ---------- */
-function boardXY(n, tr) { const pad = 0.8, W = BOARD.W - 1 + pad * 2, H = BOARD.H - 0.3 + pad * 2; const x = n.x + pad, y = n.y + pad; return tr ? { x: y / H * 100, y: x / W * 100, W: H, H: W } : { x: x / W * 100, y: y / H * 100, W, H }; }
-/* ---------- cenário de fundo de cada fase da carreira (desenhado no comprimento L e altura T da faixa) ---------- */
-function sceneBand(ri, L, T) {
-  const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233 + ri * 3.1) * 43758.5453; return x - Math.floor(x); };
-  let g = "";
-  if (ri === 0) { // várzea: terrão, casinhas coloridas no morro, pipa e trave de madeira
-    g += `<rect width="${L}" height="${T}" fill="url(#sk0)"/>`;
-    let hx = 0; const cols = ["#e9785a", "#f2c14e", "#7cc6d9", "#e9e1cf", "#9ad17f", "#d97bb3"];
-    for (let i = 0; hx < L; i++) { const w = 6 + rnd(i, 1) * 7, h = 4 + rnd(i, 2) * 6, y = T * 0.42 - h - rnd(i, 3) * 3; g += `<rect x="${hx.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(h + 6).toFixed(1)}" fill="${cols[i % cols.length]}" opacity=".75"/><rect x="${(hx + w * 0.3).toFixed(1)}" y="${(y + 1.6).toFixed(1)}" width="1.4" height="1.6" fill="#3a2a1a" opacity=".6"/>`; hx += w + 0.6; }
-    g += `<rect y="${T * 0.42}" width="${L}" height="${T * 0.58}" fill="url(#gr0)"/>`;
-    g += `<path d="M${L * 0.08} ${T * 0.62} h10 M${L * 0.08} ${T * 0.62} v6 M${L * 0.08 + 10} ${T * 0.62} v6" stroke="#f4e9d0" stroke-width=".8" fill="none" opacity=".8"/><path d="M${L * 0.9} ${T * 0.62} h10 M${L * 0.9} ${T * 0.62} v6 M${L * 0.9 + 10} ${T * 0.62} v6" stroke="#f4e9d0" stroke-width=".8" fill="none" opacity=".8"/>`;
-    g += `<g transform="translate(${L * 0.72} ${T * 0.16}) rotate(20)"><path d="M0 -3 L2.4 0 L0 3 L-2.4 0Z" fill="#ff4d61"/><path d="M0 3 q2 4 -1 8 q3 3 0 6" fill="none" stroke="#fff" stroke-width=".3" opacity=".7"/></g>`;
-  }
-  if (ri === 1) { // estádio brasileiro à noite: arquibancada lotada e refletores
-    g += `<rect width="${L}" height="${T}" fill="url(#sk1)"/>`;
-    for (let r = 0; r < 4; r++) g += `<rect y="${(T * 0.12 + r * 3.4).toFixed(1)}" width="${L}" height="3" fill="${["#24345e", "#1f2d52", "#1a2747", "#16213c"][r]}"/>`;
-    for (let i = 0; i < 420; i++) { const x = rnd(i, 4) * L, y = T * 0.12 + rnd(i, 5) * 13.2; g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".45" fill="${["#ffd23f", "#ffffff", "#19c37d", "#ff4d61", "#3fa9f5"][i % 5]}" opacity=".55"/>`; }
-    [0.12, 0.5, 0.88].forEach(f => g += `<g transform="translate(${L * f} 1.4)"><rect x="-3" y="-.6" width="6" height="2.2" rx=".6" fill="#fff8d6"/><path d="M-3 1.6 L-16 ${T} H16 L3 1.6Z" fill="url(#beam)" opacity=".35"/></g>`);
-    g += `<rect y="${T * 0.58}" width="${L}" height="${T * 0.42}" fill="url(#gr1)"/>`;
-    for (let i = 0; i < L; i += 14) g += `<rect x="${i}" y="${T * 0.58}" width="7" height="${T * 0.42}" fill="rgba(255,255,255,.035)"/>`;
-  }
-  if (ri === 2) { // Europa: céu de chuva, prédios históricos e torre do relógio
-    g += `<rect width="${L}" height="${T}" fill="url(#sk2)"/>`;
-    let x = 0; for (let i = 0; x < L; i++) { const w = 7 + rnd(i, 6) * 9, h = 7 + rnd(i, 7) * 10, y = T * 0.62 - h; const roof = i % 3 === 0 ? `<path d="M${x.toFixed(1)} ${y.toFixed(1)} L${(x + w / 2).toFixed(1)} ${(y - 4).toFixed(1)} L${(x + w).toFixed(1)} ${y.toFixed(1)}Z" fill="#2a2450"/>` : i % 3 === 1 ? `<rect x="${(x + w / 2 - 1).toFixed(1)}" y="${(y - 6).toFixed(1)}" width="2" height="6" fill="#2a2450"/><path d="M${(x + w / 2 - 1.6).toFixed(1)} ${(y - 6).toFixed(1)} L${(x + w / 2).toFixed(1)} ${(y - 9).toFixed(1)} L${(x + w / 2 + 1.6).toFixed(1)} ${(y - 6).toFixed(1)}Z" fill="#2a2450"/>` : "";
-      g += `${roof}<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(h + 2).toFixed(1)}" fill="#2a2450"/>`; for (let k = 0; k < 4; k++) g += `<rect x="${(x + 1.2 + rnd(i, k + 8) * (w - 2.4)).toFixed(1)}" y="${(y + 2 + rnd(i, k + 12) * (h - 4)).toFixed(1)}" width=".9" height="1.3" fill="#ffd98a" opacity=".7"/>`; x += w + 0.8; }
-    g += `<g transform="translate(${L * 0.62} 0)"><rect x="-2.2" y="${T * 0.62 - 21}" width="4.4" height="21" fill="#332c5e"/><circle cy="${T * 0.62 - 17}" r="1.6" fill="#ffe9a8"/><path d="M-2.8 ${T * 0.62 - 21} L0 ${T * 0.62 - 26} L2.8 ${T * 0.62 - 21}Z" fill="#332c5e"/></g>`;
-    g += `<rect y="${T * 0.62}" width="${L}" height="${T * 0.38}" fill="url(#gr2)"/>`;
-    for (let i = 0; i < 70; i++) { const x0 = rnd(i, 20) * L, y0 = rnd(i, 21) * T * 0.6; g += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} l-.8 2.4" stroke="#b9c7ff" stroke-width=".25" opacity=".45"/>`; }
-  }
-  if (ri === 3) { // auge: estádio gigante dourado, holofotes cruzados e confete
-    g += `<rect width="${L}" height="${T}" fill="url(#sk3)"/>`;
-    [0.15, 0.35, 0.65, 0.85].forEach((f, k) => g += `<path d="M${L * f} ${T} L${L * f + (k % 2 ? -14 : 14)} 0 L${L * f + (k % 2 ? -8 : 20)} 0Z" fill="#fff3c2" opacity=".07"/>`);
-    g += `<path d="M0 ${T * 0.55} Q${L / 2} ${T * 0.18} ${L} ${T * 0.55} V${T} H0Z" fill="#3a2c08" opacity=".9"/><path d="M0 ${T * 0.55} Q${L / 2} ${T * 0.18} ${L} ${T * 0.55}" fill="none" stroke="#ffd23f" stroke-width=".8" opacity=".7"/>`;
-    for (let i = 0; i < 260; i++) { const x = rnd(i, 30) * L, y = T * 0.35 + rnd(i, 31) * T * 0.3; if (y < T * 0.55 - Math.sin(Math.PI * x / L) * T * 0.37 + 1) continue; g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".4" fill="#ffe9a8" opacity=".5"/>`; }
-    g += `<rect y="${T * 0.66}" width="${L}" height="${T * 0.34}" fill="url(#gr3)"/>`;
-    for (let i = 0; i < 90; i++) g += `<rect x="${(rnd(i, 40) * L).toFixed(1)}" y="${(rnd(i, 41) * T * 0.6).toFixed(1)}" width="1" height=".5" fill="${["#ffd23f", "#ff4d61", "#3fa9f5", "#19c37d", "#fff"][i % 5]}" transform="rotate(${(rnd(i, 42) * 90).toFixed(0)} ${(rnd(i, 40) * L).toFixed(1)} ${(rnd(i, 41) * T * 0.6).toFixed(1)})" opacity=".8"/>`;
-  }
-  if (ri === 4) { // aposentadoria: pôr do sol na praia, mar e coqueiros
-    g += `<rect width="${L}" height="${T}" fill="url(#sk4)"/><circle cx="${L * 0.7}" cy="${T * 0.46}" r="7" fill="#ffd56b"/><circle cx="${L * 0.7}" cy="${T * 0.46}" r="11" fill="#ffd56b" opacity=".18"/>`;
-    g += `<rect y="${T * 0.5}" width="${L}" height="${T * 0.2}" fill="#2a8aa8"/>`;
-    for (let i = 0; i < L; i += 6) g += `<path d="M${i} ${(T * 0.55 + (i / 6 % 3) * 1.8).toFixed(1)} q1.5 -.8 3 0" fill="none" stroke="#bfefff" stroke-width=".35" opacity=".6"/>`;
-    g += `<path d="M0 ${T * 0.7} Q${L * 0.25} ${T * 0.64} ${L * 0.5} ${T * 0.7} T${L} ${T * 0.68} V${T} H0Z" fill="#e8c98d"/>`;
-    [0.06, 0.18, 0.93].forEach((f, k) => { const x = L * f, h = 15 + k * 2; g += `<g transform="translate(${x} ${T * 0.78})"><path d="M0 0 q-1 ${-h / 2} 1.5 ${-h}" stroke="#4a2e14" stroke-width="1.1" fill="none"/>${[-60, -20, 20, 60, 100].map(a => `<path d="M1.5 ${-h} q${(Math.cos(a * Math.PI / 180) * 4).toFixed(1)} -2 ${(Math.cos(a * Math.PI / 180) * 7).toFixed(1)} ${(Math.sin(a * Math.PI / 180) * 3 + 2).toFixed(1)}" stroke="#1f6b3f" stroke-width="1.2" fill="none" stroke-linecap="round"/>`).join("")}</g>`; });
-    g += `<g transform="translate(${L * 0.4} ${T * 0.86})"><path d="M-4 0 L0 -5 L4 0Z" fill="#ff6b6b"/><path d="M0 -5 V2" stroke="#7a5a3a" stroke-width=".4"/></g>`;
-  }
-  return g;
-}
-const SCN_DEFS = `<linearGradient id="sk0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc7e8"/><stop offset=".45" stop-color="#cfe8f0"/></linearGradient><linearGradient id="gr0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9824f"/><stop offset="1" stop-color="#8a5a33"/></linearGradient>
-  <linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1430"/><stop offset="1" stop-color="#1b2a55"/></linearGradient><linearGradient id="gr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8a4c"/><stop offset="1" stop-color="#14663a"/></linearGradient><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></linearGradient>
-  <linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6a96"/><stop offset="1" stop-color="#8b93b5"/></linearGradient><linearGradient id="gr2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7a5a"/><stop offset="1" stop-color="#2c5a42"/></linearGradient>
-  <linearGradient id="sk3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1206"/><stop offset="1" stop-color="#4a3608"/></linearGradient><linearGradient id="gr3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a9a58"/><stop offset="1" stop-color="#1a6a3c"/></linearGradient>
-  <linearGradient id="sk4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a6b"/><stop offset=".35" stop-color="#e2557a"/><stop offset=".55" stop-color="#ffb347"/></linearGradient>`;
-function boardSVG(tr) {
-  const tyk = S && S.g && S.g.ty ? Object.values(S.g.ty).join("") : "";
-  if (boardSVG.c && boardSVG.c.tr === tr && boardSVG.c.tyk === tyk) return boardSVG.c.s;
-  const U = 10, pad = 0.8, W = BOARD.W - 1 + pad * 2, H = BOARD.H - 0.3 + pad * 2, VW = (tr ? H : W) * U, VH = (tr ? W : H) * U;
-  const P = n => { const x = (n.x + pad) * U, y = (n.y + pad) * U; return tr ? [y, x] : [x, y]; };
-  let road = "", tiles = "", bands = "", labels = "", deco = "";
-  const bandN = ["Base · 12 a 17 anos", "Profissional · 17 a 22", "Consolidação · 22 a 28", "Auge · 28 a 34", "Fim de carreira · 34 a 38"];
-  const SCN = [["⚽", "🥅", "👟"], ["🏟️", "📸", "🎽"], ["✈️", "🏰", "🇪🇺"], ["🏆", "🐪", "💎"], ["🏖️", "🌴", "🎙️"]];
-  [0, 1, 2, 3, 4].forEach(ri => { // um cenário por fase da vida, cobrindo as linhas dela
-    const rs = ROW_SCN.map((v, i) => v === ri ? i : -1).filter(i => i >= 0), r0 = rs[0], r1 = rs[rs.length - 1];
-    const top = (r0 * 3 + 1 + pad - 1.55) * U, hh = ((r1 - r0) * 3 + 3.1) * U, y0 = top + 1.55 * U;
-    const rect = tr ? `x="${top}" y="2" width="${hh}" height="${VH - 4}"` : `x="2" y="${top}" width="${VW - 4}" height="${hh}"`;
-    const L = (tr ? VH : VW) - 4, T = hh, bx = tr ? top : 2, by = tr ? 2 : top;
-    bands += `<clipPath id="bc${ri}"><rect ${rect} rx="${U * 0.9}"/></clipPath><g clip-path="url(#bc${ri})"><g class="scn" transform="${tr ? `translate(${bx} ${by + L}) rotate(-90)` : `translate(${bx} ${by})`}">${sceneBand(ri, L, T)}</g><rect ${rect} class="scnfade"/></g><rect class="band b${ri}" ${rect} rx="${U * 0.9}" fill="none"/>`;
-    labels += `<text class="bandt" ${tr ? `transform="translate(${y0 - 1.25 * U} ${VH - 8}) rotate(-90)"` : `x="${U * 0.5}" y="${y0 - 1.15 * U}"`}>${bandN[ri]}</text>`;
-  });
-  BOARD.N.forEach(n => n.next.forEach(m => { const a = P(n), b = P(BOARD.N[m]); const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; road += `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${(tr ? a[0] : mx).toFixed(1)} ${(tr ? my : a[1]).toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)} T${b[0].toFixed(1)} ${b[1].toFixed(1)} `; }));
-  BOARD.N.forEach(n => {
-    const [x, y] = P(n), T = SQ[n.t], big = n.t === "F" || n.t === "S" || n.t === "E", r = big ? 4.4 : 3.4;
-    tiles += `<g class="sq t-${n.t}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" style="--c:${T.col}"><title>${esc(T.n)}${n.seg && SEGS[n.seg] ? " · " + SEGS[n.seg].n : ""}</title>
-      ${big ? `<circle r="${r + 1.8}" class="halo"/>` : ""}<ellipse class="cs" cy="${r * 0.55 + 1.6}" rx="${r * 1.02}" ry="${r * 0.62}"/><circle class="ce" cy="1.25" r="${r}"/><circle class="ct" r="${r}"/><circle class="cn" r="${r - 0.55}" stroke-dasharray="${(r * 0.42).toFixed(2)} ${(r * 0.42).toFixed(2)}"/><circle class="ci" r="${r * 0.7}"/><path class="cg" d="M${-r * 0.78} ${-r * 0.18} A${r * 0.8} ${r * 0.8} 0 0 1 ${r * 0.78} ${-r * 0.18}"/><g class="ti" transform="translate(${big ? -3.3 : -2.55} ${big ? -3.3 : -2.55}) scale(${big ? 0.275 : 0.2125})" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${ICO[T.i] || ""}</g>
-      ${n.t === "F" ? `<text class="fkn" y="${-r - 2.2}">DECISÃO</text>` : n.t === "S" ? `<text class="fkn" y="${-r - 2.2}">INÍCIO</text>` : n.t === "E" ? `<text class="fkn" y="${-r - 2.2}">FIM</text>` : ""}</g>`;
-  });
-  const G1 = [["#1d6b3f", "#0f3d25"], ["#1a3466", "#0e1d3d"], ["#3b2a6b", "#1d1540"], ["#6b5212", "#3a2c08"], ["#1f6a80", "#c9a76a"]];
-  const defs = `<defs>${SCN_DEFS}${G1.map((g, i) => `<linearGradient id="bg${i}" x1="0" y1="0" x2="${tr ? 1 : 0}" y2="${tr ? 0 : 1}"><stop offset="0" stop-color="${g[0]}" stop-opacity=".55"/><stop offset="1" stop-color="${g[1]}" stop-opacity=".55"/></linearGradient>`).join("")}
-    <pattern id="pt0" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="12" fill="rgba(255,255,255,.035)"/></pattern>
-    <pattern id="pt1" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".6" fill="rgba(255,255,255,.12)"/></pattern>
-    <pattern id="pt2" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 L10 0" stroke="rgba(255,255,255,.05)" stroke-width=".6"/></pattern>
-    <pattern id="pt3" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M4.5 1 L5.3 3.8 L8 4.5 L5.3 5.2 L4.5 8 L3.7 5.2 L1 4.5 L3.7 3.8Z" fill="rgba(255,225,127,.08)"/></pattern>
-    <pattern id="pt4" width="14" height="6" patternUnits="userSpaceOnUse"><path d="M0 3 Q3.5 0 7 3 T14 3" fill="none" stroke="rgba(255,255,255,.07)" stroke-width=".6"/></pattern>
-    <filter id="tsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy=".8" stdDeviation=".8" flood-opacity=".55"/></filter></defs>`;
-  const s = `<svg class="bsvg" viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}" preserveAspectRatio="xMidYMid meet">${defs}${bands}${deco}<path d="${road}" class="roade"/><path d="${road}" class="road"/><path d="${road}" class="roadc"/>${labels}${tiles}</svg>`;
-  boardSVG.c = { tr, s, tyk }; return s;
-}
+// o desenho do tabuleiro (posição das casas, mapa e construções) fica em cenario.js
+function boardXY(n) { return TAB.pos(n); }
 function tokPos(p) {
   const G = S.g; if (G && G.mv && G.mv.pid === p.pid && G.step === "move") {
     const el = now() - G.mv.t - SPIN; if (el < 0) return G.mv.from != null ? G.mv.from : p.pos;
@@ -523,50 +439,81 @@ function mountTokens() {
   placeTokens();
 }
 function placeTokens() {
-  if (!UI.tokL || !S || !S.g) return; const tr = false; // tabuleiro em pé (retrato) no celular e no PC
+  if (!UI.tokL || !S || !S.g) return; 
   const groups = {}; S.players.forEach(p => { if (p.pos == null) return; const pos = tokPos(p); (groups[pos] = groups[pos] || []).push(p); });
   const seen = new Set();
   Object.entries(groups).forEach(([pos, L]) => L.forEach((p, k) => {
     seen.add(p.pid); let el = UI.tokL.querySelector(`[data-p="${p.pid}"]`);
     if (!el) { el = document.createElement("div"); el.className = "tok"; el.dataset.p = p.pid; UI.tokL.appendChild(el); }
-    const c = boardXY(BOARD.N[+pos], tr), n = L.length, cols = Math.min(n, 4), rows = Math.ceil(n / 4), col = k % 4, row = Math.floor(k / 4);
+    const c = boardXY(BOARD.N[+pos]), n = L.length, cols = Math.min(n, 4), rows = Math.ceil(n / 4), col = k % 4, row = Math.floor(k / 4);
     const off = n > 1 ? (col - (Math.min(n - row * 4, 4) - 1) / 2) * (n > 4 ? 0.95 : 1.1) : 0, offY = n > 4 ? (row - (rows - 1) / 2) * 1.5 : 0;
     el.style.left = (c.x + off) + "%"; el.style.top = (c.y + offY) + "%";
     el.classList.toggle("crowd", n > 4 && n <= 8); el.classList.toggle("crowd2", n > 8);
     el.style.setProperty("--c", p.color); el.classList.toggle("turn", S.g.turn === p.pid); el.classList.toggle("ret", !!p.ret);
-    const inner = `<i class="tk"><span>${AV(p)}</span></i>`; if (el.innerHTML !== inner) el.innerHTML = inner;
+    const inner = `<i class="tk"><span>${AV(p)}</span>${carro(p)}</i>`; if (el.innerHTML !== inner) el.innerHTML = inner;
     const G = S.g; el.classList.toggle("hop", !!(G.mv && G.mv.pid === p.pid && G.step === "move" && now() - G.mv.t > SPIN && now() - G.mv.t < SPIN + G.mv.path.length * HOP));
   }));
   UI.tokL.querySelectorAll(".tok").forEach(el => { if (!seen.has(el.dataset.p)) el.remove(); });
-  camera(tr);
+  camera();
+}
+/* o peão é um carro que melhora com o dinheiro da carreira: do fusca ao superesportivo; quem casa e tem filhos leva a família na janela */
+const CARROS = [[0, "Fusca"], [60, "Hatch"], [400, "Sedã"], [1200, "SUV"], [2800, "Superesportivo"]];
+function carroN(p) { let n = 0; CARROS.forEach((c, i) => { if ((p.money || 0) >= c[0]) n = i; }); return n; }
+function carro(p, nv) {
+  const n = nv == null ? carroN(p) : nv, T = "#0b1426";
+  // carroceria, vidro, x das rodas, raio da roda, y do vidro onde ficam as cabeças
+  const [corpo, vidro, ra, rb, rr, hy] = [
+    ["M2 14.500C1 10.500 3.500 8.300 7 7.800C8.500 3.800 12 2 16.500 2C21.500 2 24.300 4.300 25.500 7.800C29.500 8 32.600 10 32.300 14.500Z", "M9.600 7.900C10.800 5.200 13 4 16.300 4C20 4 22 5.400 23.200 7.900Z", 8, 26, 3.400, 6.300],
+    ["M2 14.500V8.500L5.500 3Q6 2 7.500 2H18.500Q20 2 21 3L25 7.300L30.500 8.500Q32.500 9 32.500 11V14.500Z", "M6 7.800L8 4H18.300L22 7.800Z", 8, 26, 3.200, 6.200],
+    ["M1.500 14.500V9.500Q1.500 8 3.500 7.800L7 7.300L11 3.200Q12 2.300 13.500 2.300H19.500Q21 2.300 22 3.200L26 7.300L31 8.500Q32.800 9 32.800 11V14.500Z", "M9.800 7.600L12.600 4.200H20L23.400 7.600Z", 8, 26, 3.200, 6.200],
+    ["M1.500 14.500V4Q1.500 1.500 4 1.500H20.500Q22 1.500 23 2.800L26 6.700L31 7.500Q33 8 33 10V14.500Z", "M4.200 7.200V3.800H20.300L23 7.200Z", 8, 26, 3.900, 5.700],
+    ["M1 14.500V9L4 8.300L10 7.300Q14 4 18.500 4Q22 4 25 7.300L31 9.700Q33.300 10.600 33.300 13V14.500Z", "M12.300 7.700Q15.300 5.500 18.300 5.500Q21 5.500 23 7.700Z", 7.500, 26, 3.600, 6.900]][n];
+  const extra = [
+    `<path d="M3.200 11.200C8 9.800 26 9.800 31.500 11.200" stroke="#fff" stroke-width="1" fill="none"/><path d="M3 13.600Q3 10.600 8 10.600Q12 10.600 12.300 13.600M21.700 13.600Q22 10.600 26 10.600Q31 10.600 31.300 13.600" fill="none" stroke="${T}" stroke-width=".9"/><circle cx="30.300" cy="10.400" r="1.500" fill="#fff3b0" stroke="${T}" stroke-width=".6"/>`,
+    `<path d="M14 4V13.500" stroke="${T}" stroke-width=".9"/><path d="M29 9.400h3v1.800h-3z" fill="#fff3b0"/><path d="M2 9.200h1.800v2.400H2z" fill="#ff5468"/>`,
+    `<path d="M16.300 4.200V13.500" stroke="${T}" stroke-width=".9"/><path d="M2 10.400H32.500" stroke="#e9eef7" stroke-width="1.100"/><path d="M29 8.900l3.300.8v1.500H29z" fill="#fff3b0"/><path d="M1.800 8.900h2.200v1.700H1.800z" fill="#ff5468"/>`,
+    `<path d="M3.500.6H19" stroke="${T}" stroke-width="1.200"/><path d="M9.800 3.800V13.500M16.300 3.800V13.500" stroke="${T}" stroke-width=".9"/><path d="M1.500 12.300H33V14.500H1.500z" fill="#2a3446"/><path d="M29.600 8.300h3v2h-3z" fill="#fff3b0"/>`,
+    `<path d="M0 5.200H6.500L6 7H.6zM3 7v2" fill="${T}" stroke="${T}" stroke-width=".8"/><path d="M2 11.800L31.500 11.300" stroke="#f7c948" stroke-width="1.300"/><path d="M27.500 9.300l4 1.600h-3.500z" fill="#fff3b0"/><path d="M12 9.200h4l-1.300 1.800h-3.500z" fill="${T}"/>`][n];
+  const gente = (p.par ? [["#ff7fb6", 1.700]] : []).concat(Array.from({ length: Math.min(3, p.fil || 0) }, (_, i) => [["#ffd23f", "#6fd3ff", "#8ff0b0"][i], 1.250]));
+  const fam = gente.map(([c, r], i) => { const x = 20 - i * 3.300, y = hy - (r - 1.250) * .6; return `<path d="M${x - r * 1.100} 8.200Q${x} ${y} ${x + r * 1.100} 8.200z" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffdcb8" stroke="${T}" stroke-width=".4"/>`; }).join("");
+  const roda = x => `<circle cx="${x}" cy="14.200" r="${rr}" fill="${T}"/><circle cx="${x}" cy="14.200" r="${rr * .48}" fill="${n === 4 ? "#f7c948" : "#dfe6f2"}"/>`;
+  return `<svg class="car" viewBox="0 0 34 18" aria-hidden="true"><path d="${corpo}" fill="#fff" stroke="#fff" stroke-width="3.400" stroke-linejoin="round"/><path d="${corpo}" fill="var(--c)" stroke="${T}" stroke-width="1" stroke-linejoin="round"/><path d="${vidro}" fill="#cfe8fb" stroke="${T}" stroke-width=".8" stroke-linejoin="round"/>${fam}${extra}${roda(ra)}${roda(rb)}</svg>`;
+}
+/* avisa quando alguém troca de carro (só na primeira vez que chega em cada um) */
+function trocaCarro(prev) {
+  UI.carN = UI.carN || {};
+  S.players.forEach(p => {
+    const k = S.code + p.pid, n = carroN(p), q = prev && prev.players && prev.players.find(x => x.pid === p.pid); if (UI.carN[k] == null) UI.carN[k] = q ? carroN(q) : n;
+    if (n > UI.carN[k]) { UI.carN[k] = n; setTimeout(() => { SFX.coin(); banner(`<i class="car-n" style="--c:${p.color}">${carro(p, n)}</i><span>${esc(p.name)} agora anda de ${CARROS[n][1].toLowerCase()}</span>`, "gold carb"); }, 900); }
+  });
 }
 /* câmera: segue o peão da vez (ou mostra o tabuleiro todo) */
-function camera(tr) {
-  const pl3 = document.querySelector(".boardbox .plane"); if (!pl3 || !S || !S.g) return;
-  const follow = (UI.cam || store("jv_cam") || "seguir") === "seguir", p = S.players.find(x => x.pid === S.g.turn) || S.players[0];
-  if (!follow || !p || p.pos == null) { pl3.style.setProperty("--dx", "0%"); pl3.style.setProperty("--dy", "0%"); pl3.style.setProperty("--z", "1"); return; }
-  // em vez de ampliar a imagem (fica borrada), o tabuleiro é desenhado maior e desliza até o peão
-  const c = boardXY(BOARD.N[tokPos(p)], tr), z = isMobile() ? 2.1 : 1.8; // tabuleiro maior: a câmera chega mais perto
-  const lim = v => Math.max(100 / z - 100, Math.min(0, v));
-  pl3.style.setProperty("--dx", lim(50 / z - c.x).toFixed(2) + "%"); pl3.style.setProperty("--dy", lim(50 / z - c.y).toFixed(2) + "%"); pl3.style.setProperty("--z", z);
+function camera() {
+  const st = document.querySelector(".stage3d"), pl = st && st.querySelector(".plane"); if (!pl || !S || !S.g) return;
+  const follow = (UI.cam || store("jv_cam") || "seguir") === "seguir", p = S.players.find(x => x.pid === S.g.turn) || S.players[0], w = st.clientWidth, h = st.clientHeight, mob = isMobile(), P = 1500, R = (TAB.H / TAB.W); if (!w || !h) return;
+  let tilt, pw, x, y, cx = w / 2, cy = h / 2;
+  if (follow && p && p.pos != null) {
+    // o tabuleiro é desenhado grande (não ampliado, para não borrar) e desliza até o peão, sem sair da mesa
+    tilt = mob ? 36 : 42; pw = w * (mob ? 2.5 : 2); const c = boardXY(BOARD.N[tokPos(p)]), cos = Math.cos(tilt * Math.PI / 180), ph = pw * R, lim = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
+    x = lim(c.x / 100 * pw, w * .47, pw - w * .47); y = lim(c.y / 100 * ph, h * .5 / cos, ph - h * .36 / cos); cy = h * .56;
+  } else {
+    // inteiro na tela: procura o maior tamanho que cabe com a perspectiva
+    tilt = mob ? 16 : 26; const a = tilt * Math.PI / 180, sin = Math.sin(a), cos = Math.cos(a); pw = w * .94;
+    for (; pw > 80; pw -= 4) { const v = pw * R / 2, sb = P / (P - v * sin), stp = P / (P + v * sin); if (pw / 2 * sb <= w * .485 && v * cos * (sb + stp) <= h - 22) { cy = 14 + v * cos * stp; break; } }
+    x = pw / 2; y = pw * R / 2;
+  }
+  st.style.setProperty("--tilt", tilt + "deg"); st.style.perspectiveOrigin = `${cx}px ${cy}px`; pl.style.width = pw + "px";
+  st.style.setProperty("--tk", follow ? (mob ? .86 : 1) : Math.max(.42, Math.min(.8, pw / 700)).toFixed(2));
+  pl.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) rotateX(${tilt}deg) translate(${(-x).toFixed(1)}px,${(-y).toFixed(1)}px)`;
 }
-function sceneHTML(tr) {
-  const pad = 0.8, W = BOARD.W - 1 + pad * 2, H = BOARD.H - 0.3 + pad * 2; let h = "";
-  CENA.forEach((row, ri) => row.forEach(([k, along, side]) => {
-    const rs = ROW_SCN.map((v, i) => v === ri ? i : -1).filter(i => i >= 0), rr = rs[0]; // peças ficam na linha sem bifurcação da fase, sem cobrir casas
-    const yy = (rr * 3 + 1 + pad + side * 1.18) / H * 100, xx = along * 100;
-    const [l, t] = tr ? [yy, xx] : [xx, yy];
-    h += `<i class="prop" style="left:${l.toFixed(2)}%;top:${t.toFixed(2)}%">${propSVG(k)}</i>`;
-  }));
-  return `<div class="props">${h}</div>`;
-}
+window.addEventListener("resize", () => { if (S && S.g) camera(); });
 setInterval(() => { if (S && S.g && S.g.step === "move") placeTokens(); }, 80);
 
 /* ---------- jogo ---------- */
 function gameView() {
   const G = S.g, mob = isMobile();
   const follow = (UI.cam || store("jv_cam") || "seguir") === "seguir";
-  const board = `<div class="card boardcard"><div class="camrow"><span class="small muted">Câmera</span><button class="btn sm ${follow ? "gold" : ""}" data-a="cam" data-k="seguir">Seguir o peão</button><button class="btn sm ${follow ? "" : "gold"}" data-a="cam" data-k="todo">Tabuleiro todo</button></div><div class="stage3d ${mob ? "tr" : ""} ${follow ? "" : "todo"}"><div class="boardbox b3d ${mob ? "tr" : ""}"><div class="plane">${boardSVG(false)}${sceneHTML(false)}</div></div></div><div class="legend">${["c", "a", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `<span><i style="--c:${SQ[k].col}">${ico(SQ[k].i)}</i>${SQ[k].n}</span>`).join("")}</div></div>`;
+  const board = `<div class="card boardcard"><div class="camrow"><span class="small muted">Câmera</span><button class="btn sm ${follow ? "gold" : ""}" data-a="cam" data-k="seguir">Seguir o peão</button><button class="btn sm ${follow ? "" : "gold"}" data-a="cam" data-k="todo">Tabuleiro todo</button></div><div class="stage3d ${mob ? "tr" : ""} ${follow ? "" : "todo"}"><div class="boardbox b3d ${mob ? "tr" : ""}"><div class="plane">${TAB.chao()}${TAB.pecas()}</div></div></div><div class="legend">${["c", "a", "o", "x", "p", "t", "s", "q", "z", "l", "k"].map(k => `<span><i style="--c:${SQ[k].col}">${ico(SQ[k].i)}</i>${SQ[k].n}</span>`).join("")}</div></div>`;
   const panel = actionPanel();
   const players = `<div class="pcards">${G.order.map(pid => playerCard(P2(pid))).join("")}</div>`;
   const host = isHost() ? `<div class="row"><button class="btn sm ghost" data-a="endgame">${UI.endAsk ? "Encerrar mesmo?" : "Encerrar partida"}</button></div>` : "";
@@ -750,6 +697,7 @@ function effects(prev) {
   if (!S || !prev) return;
   if (S.phase === "final" && prev.phase !== "final") { (S.fxl || []).forEach(f => { UI.fxSeen = Math.max(UI.fxSeen, f.id); }); momTitulo({ kick: "A maior carreira da mesa" }); return; }
   const G = S.g, PG = prev.g; if (!G || !PG) return;
+  trocaCarro(prev);
   if (G.step === "move" && PG.step !== "move" && G.mv) { const t0 = G.mv.t; for (let i = 0; i < 12; i++) setTimeout(SFX.tick, Math.max(0, t0 + i * 140 - now())); G.mv.path.forEach((_, i) => setTimeout(SFX.hop, Math.max(0, t0 + SPIN + i * HOP - now()))); }
   if (G.turn === MYPID && G.step === "spin" && (PG.turn !== MYPID || PG.step !== "spin")) { SFX.turn(); if (isMobile()) UI.tab = "mesa", render(); }
   (S.fxl || []).filter(f => f.id > UI.fxSeen).forEach(f => {
@@ -790,7 +738,8 @@ document.addEventListener("click", e => {
     case "tab": UI.tab = k; window.scrollTo({ top: 0 }); return r();
     case "chatsheet": if (el.classList.contains("csheet") && e.target !== el) return; UI.cs = !UI.cs; return r();
     case "noinv": UI.invite = ""; UI.err = ""; history.replaceState(null, "", location.pathname); return render();
-    case "av": store("jv_av", k); if (S && me()) act({ t: "avatar", av: k }); return r();
+    case "pers": if (PERS.toque(k) && S && me()) act({ t: "avatar", av: store("jv_av"), lk: PERS.eu() }); return void render();
+    case "av": store("jv_av", k); if (S && me()) act({ t: "avatar", av: k, lk: PERS.eu() }); return r();
     case "create": case "join": case "rejoin": {
       const n = ($("#nm") && $("#nm").value.trim()) || UI.name; if (!n) { UI.err = "Coloque seu nome."; return r(); }
       UI.name = n.slice(0, 16); store("jv_name", UI.name); UI.err = "";
