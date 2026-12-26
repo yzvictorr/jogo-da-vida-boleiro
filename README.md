@@ -60,3 +60,6 @@ Ganhar a **Copa do Mundo** e fechar a partida com a **maior carreira** param a t
 
 ## Opções da sala
 Tempo por jogada (15, 25 ou 40 s), pênaltis com 3 ou 5 cobranças e cartas de interação e rival de carreira ligados ou desligados.
+
+## Logo
+A roleta e o caminho da carreira, com as mesmas cores da roleta do jogo. O desenho fica em `src/app.js` (`MARCA` e `LOGO`) e os ícones em `src/icons/` e `docs/`.
