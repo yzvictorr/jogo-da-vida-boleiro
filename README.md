@@ -28,8 +28,23 @@ Cada pagamento dá 1 ponto de treino, gasto quando quiser no próprio card (nív
 - 💪 **Físico**: 25% por nível de chance de escapar de lesão.
 - 🧠 **Mental**: −1 por nível no número da seleção e da Copa, +1 por nível nos duelos.
 
+## Clubes: cada um para um lado 🌍
+São 20 clubes do Brasil, 48 da Europa, 4 de Portugal, 7 da Arábia, 10 dos Estados Unidos e 4 da China. Quando alguém troca de clube, o sorteio procura um time em que ninguém da mesa está e que ainda não apareceu na partida. De vez em quando (10%) forma uma dupla de companheiros, no máximo uma por vez. Na decisão do rival, se o maior rival já tiver alguém da mesa, o jogador vai para o segundo rival. Times só se repetem mais quando há mais gente do que clubes (16 pessoas na Arábia, por exemplo).
+
+## Patrocínio 👟
+No primeiro contrato profissional, e nas casas 👟, três marcas fazem proposta. São 15, em três níveis de fama: Penalty, Topper, Olympikus, Kappa, Lotto, Joma e Diadora (desde o começo), New Balance, Under Armour, Umbro, Mizuno e Fila (25 de fama), Nike, Adidas e Puma (50 de fama).
+- Cada marca paga **luvas** na assinatura, uma **renda** em todo salário e tem uma **meta**: ganhar título, ser convocado, vencer duelo, subir a fama ou a idolatria.
+- Bateu a meta: bônus em dinheiro e fama, e a renda da marca sobe 50%. Duas metas na carreira dão a conquista **Rei do marketing**.
+- Dá para trocar de marca ou renovar. A carta de azar "Contrato de imagem cancelado" tira o patrocínio.
+- Cada marca tem a sua chuteira, desenhada em `src/marcas.js` no formato de um modelo conhecido: cano de meia, baixa de velocidade ou clássica de couro com língua dobrada, com a marca lateral, as travas e as cores próprias. São ilustrações feitas para o jogo, não fotos nem arte oficial.
+
+## Fim de carreira com taça 🕺
+- **Última dança**: nas fases Arábia, Elite e Fim de carreira, o jogador escolhe uma entre três taças do lugar onde joga. A menor é mais fácil na roleta, a maior vale mais legado. Conta o melhor treino entre finalização e físico.
+- Mais casas de **Final** na Arábia e no Fim de carreira (antes não havia nenhuma) e uma na Europa.
+- **Cartas de veterano**: algumas dão título na hora.
+
 ## As casas
-⚽ Carreira · 🎲 Sorte ou azar · 📱 Fora de campo · 🤝 Interação · 💰 Dia de pagamento · 🏆 Final · 🇧🇷 Seleção · ❓ Quiz relâmpago · ✍️ Proposta (escolha entre duas) · 🩹 Lesão · 🎴 Carta guardada.
+⚽ Carreira · 🎲 Sorte ou azar · 📱 Fora de campo · 🤝 Interação · 💰 Dia de pagamento · 🏆 Final · 🕺 Última dança · 👟 Patrocínio · 🇧🇷 Seleção · ❓ Quiz relâmpago · ✍️ Proposta (escolha entre duas) · 🩹 Lesão · 🎴 Carta guardada.
 
 ## Sorte ou azar 🎲
 Um baralho com 40 eventos de carreira, metade sorte e metade azar: convocação de última hora, dancinha que viralizou, olheiro da Europa na arquibancada (avança casas), lesão no aquecimento, polêmica na balada, briga com o técnico (volta casas) e muito mais. Cada fase tem duas casas 🎲.
@@ -51,7 +66,7 @@ Disputa de pênaltis (cada um escolhe o canto ou o pulo em segredo), Cavadinha (
 🩺 Fisioterapeuta particular (anula uma lesão), 🎙️ Assessoria de imprensa (anula uma perda de fama), 💼 Empresário top (+50% na próxima proposta).
 
 ## Aposentadoria 🏖️
-Quem chega ao fim ganha o jogo de despedida (R$ 600 mil para o 1º, 400 para o 2º, 250 para o 3º...) e gira a **Roleta da Aposentadoria**: homenagem no estádio, estátua na porta do clube, vaga de comentarista, Hall da Fama, documentário ou **Lenda eterna**. Quem pendura as chuteiras primeiro ganha prêmio maior (×1,6 para o 1º, ×1,3 para o 2º e ×1,15 para o 3º).
+Quem chega ao fim ganha o jogo de despedida (R$ 600 mil para o 1º, 400 para o 2º, 250 para o 3º...) e gira a **Roleta da Aposentadoria**: homenagem no estádio, estátua na porta do clube, vaga de comentarista, título como técnico, Hall da Fama, documentário ou **Lenda eterna**. Quem pendura as chuteiras primeiro ganha prêmio maior (×1,6 para o 1º, ×1,3 para o 2º e ×1,15 para o 3º).
 
 ## Como ganhar
 Quando todo mundo se aposentar, vence o maior **legado**: dinheiro ÷ 40 mil + fama + 10 por título + idolatria.

@@ -27,6 +27,8 @@ for (let g = part; g < 200; g += 4) {
       if (X.k === "duel") E.applyAction(S, { t: "droll" }, X.ra == null ? X.a : X.b, t);
       if (X.k === "fork") E.applyAction(S, { t: "fork", i: Math.random() < .5 ? 0 : 1 }, X.pid, t);
       if (X.k === "choice") E.applyAction(S, { t: "choice", i: 0 }, X.pid, t);
+      if (X.k === "brand") { if (new Set(X.opts.map(o => o.id)).size !== 3 || X.opts.some(o => !B.MARCAS[o.id] || !(o.l > 0 && o.r > 0))) throw "marca ruim " + JSON.stringify(X); E.applyAction(S, { t: "brand", i: X.cur && Math.random() < .3 ? -1 : Math.floor(Math.random() * 3) }, X.pid, t); }
+      if (X.k === "cup") E.applyAction(S, { t: "cup", i: Math.floor(Math.random() * 3) }, X.pid, t);
       if (X.k === "quiz") E.applyAction(S, { t: "quiz", i: Math.floor(Math.random() * 4) }, X.pid, t);
       if (X.k === "target") E.applyAction(S, { t: "target", pid: X.opts[0] }, X.pid, t);
       if (X.k === "auc") X.who.forEach(w => E.applyAction(S, { t: "bid", v: [0, 1, 2, 4, 8][Math.floor(Math.random() * 5)] }, w, t));
@@ -51,11 +53,13 @@ for (let g = part; g < 200; g += 4) {
       if (!V.res || V.res.win.join() !== "p1" || V.res.c.p1 !== n - 1) throw "resultado " + JSON.stringify(V); }
   }
   if (S.phase !== "final") throw "nao terminou " + guard + " " + JSON.stringify(S.g.step) + JSON.stringify(S.g.pend);
+  S.players.forEach(p => { if (!Object.keys(S.g.cl).length) throw "clubes"; global.MT = (global.MT || 0) + (p.metas || 0); global.TT = (global.TT || 0) + p.tit; global.NP = (global.NP || 0) + 1; });
   games++; S.players.forEach((p, i) => { const b = (byT[["finalização", "físico", "mental"][i % 3]] = byT[["finalização", "físico", "mental"][i % 3]] || []); b.push(S.win.rank.find(r => r.pid === p.pid).leg); lvT.push(p.tr[["fin", "fis", "men"][i % 3]] + p.tp / 100); }); S.win.rank.forEach(r => { legs.push(r.leg); (r.hist || []).forEach(h => { stats.segs[h] = stats.segs[h] || []; stats.segs[h].push(r.leg); }); });
 }
 const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
 console.log("ok:", games, "partidas, rodadas médias por jogador", Math.round(stats.turns / games / 5), "legado médio", avg(legs));
 console.log(Object.entries(stats.segs).map(([k, v]) => k + ":" + avg(v)).join("  "));
 console.log(stats.kinds); console.log("filmes:", FT, "maior sala salva:", MX);
+console.log("títulos por jogador", (TT / NP).toFixed(1), "| metas de patrocínio por jogador", (MT / NP).toFixed(2));
 console.log("legado por foco de treino:", Object.entries(byT).map(([k, v]) => k + " " + avg(v)).join(" | "), "| pontos que sobram", Math.round(lvT.reduce((a, b) => a + (b % 1) * 100, 0) / lvT.length));
 }

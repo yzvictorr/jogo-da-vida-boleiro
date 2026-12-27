@@ -4,6 +4,7 @@ const SQ = {
   c: { n: "Carreira", i: "chuteira", ic: "⚽", col: "#3fa9f5" }, a: { n: "Sorte ou azar", i: "dado", ic: "🎲", col: "#e9c46a" }, o: { n: "Fora de campo", i: "celular", ic: "📱", col: "#a98bff" }, x: { n: "Interação", i: "dupla", ic: "🤝", col: "#ff8a3d" },
   p: { n: "Dia de pagamento", i: "moeda", ic: "💰", col: "#19c37d" }, l: { n: "Lesão", i: "lesao", ic: "🩹", col: "#ff4d61" }, t: { n: "Final", i: "taca", ic: "🏆", col: "#f7c948" },
   s: { n: "Seleção", i: "estrela", ic: "🇧🇷", col: "#2fe0c0" }, q: { n: "Quiz relâmpago", i: "quiz", ic: "❓", col: "#8b9dff" }, k: { n: "Carta guardada", i: "cartas", ic: "🎴", col: "#ff9ecb" },
+  m: { n: "Patrocínio", i: "etiqueta", ic: "👟", col: "#ff5fa2" }, u: { n: "Última dança", i: "coroa", ic: "🕺", col: "#d9a441" },
   z: { n: "Proposta", i: "contrato", ic: "✍️", col: "#ffb86b" }, F: { n: "Decisão", i: "bifurca", ic: "🔀", col: "#ffffff" }, S: { n: "Início", i: "broto", ic: "🌱", col: "#19c37d" }, E: { n: "Aposentadoria", i: "guardasol", ic: "🏖️", col: "#f7c948" }
 };
 // fases: escala do dinheiro, salário (R$ mil por pagamento) e idade
@@ -18,7 +19,7 @@ const SEGS = {
   H1: { n: "Arábia", sc: 18, sal: 900, age: [31, 34], lane: 1 }, H2: { n: "Elite até o fim", sc: 12, sal: 320, age: [31, 34], lane: 1 },
   I: { n: "Fim de carreira", sc: 6, sal: 120, age: [34, 38] }
 };
-const SEG_SQ = { A: "coaqcocopaxtkopxctkq", B1: "qoqcokoqoaxpaqckqpxo", B2: "cpatlcoxaoptxlcxltpo", C: "xpoctqzpoatqzxocpxqzt", D1: "tctatcocktpcpaxktcox", D2: "zcpalcxctcoctazxolcp", E: "cxaxcpxaoqtskxtqokpsc", F1: "zcpaxcpcslpaoclzposx", F2: "tctapcxctctosapsotxc", G: "xclaqczsapxotpsltcoqz", H1: "pcoaopcopozcozpapocz", H2: "tctatctcxscsqaptpqxc", I: "xcxaxcpcxczoqazqxpoc" }; // cada fase tem pelo menos 20 casas
+const SEG_SQ = { A: "coaqcocopaxtkopxctkq", B1: "qoqcokoqoaxpaqckqpxo", B2: "cpatlcoxaoptxlcxltpo", C: "xpoctmzpoatqzxocpxqzt", D1: "tctatcocktpcpaxktcox", D2: "zcpalcxctcoctazxolcp", E: "mxaxcpxaoqtskxtqokpsc", F1: "zmpaxtpcslpaoclzposx", F2: "tmtapcxctctosapsotxc", G: "xmlaqczsapxotpsltmoqz", H1: "ptoampctpuzcozpapocz", H2: "tutatmtcxscsqaptpqxc", I: "xtxaucpcxtzoqaztxpuc" }; // cada fase tem pelo menos 20 casas
 const FORKS = {
   1: { n: "Escola ou só bola?", a: ["B1", "📚 Faculdade / plano B", "Salário menor, mais quiz e uma reserva garantida na aposentadoria."], b: ["B2", "⚽ Foco total", "Mais finais e mais fama logo cedo. Sem plano B."] },
   2: { n: "Primeiro contrato grande", a: ["D1", "❤️ Clube do coração", "+15 de idolatria. Salário menor, a torcida te adora."], b: ["D2", "💸 Rival que paga mais", "+R$ 150 mil de luvas e o dobro de salário. A torcida antiga te vaia."] },
@@ -57,8 +58,10 @@ const BOARD = buildBoard();
 
 // clubes do coração (Brasil) e rivais; Europa e Arábia
 const CLUBS_BR = [["Flamengo", 614, "#c8102e", "#151515", "Fluminense"], ["Palmeiras", 1023, "#006437", "#ffffff", "Corinthians"], ["Corinthians", 199, "#151515", "#ffffff", "Palmeiras"], ["São Paulo", 585, "#e30613", "#151515", "Corinthians"], ["Santos", 221, "#ffffff", "#151515", "Corinthians"], ["Fluminense", 2462, "#8a1538", "#00613c", "Flamengo"], ["Vasco", 978, "#151515", "#d6001c", "Flamengo"], ["Botafogo", 537, "#151515", "#ffffff", "Flamengo"], ["Grêmio", 210, "#0d80bf", "#151515", "Internacional"], ["Internacional", 6600, "#e30613", "#ffffff", "Grêmio"], ["Atlético-MG", 330, "#151515", "#ffffff", "Cruzeiro"], ["Cruzeiro", 609, "#0033a0", "#ffffff", "Atlético-MG"], ["Bahia", 10010, "#0055a4", "#e30613", "Vitória"], ["Vitória", 2125, "#d6001c", "#151515", "Bahia"], ["Athletico-PR", 679, "#c8102e", "#151515", "Coritiba"], ["Coritiba", 776, "#00543a", "#ffffff", "Athletico-PR"], ["Fortaleza", 10870, "#0b3d91", "#e30613", "Ceará"], ["Ceará", 2029, "#151515", "#ffffff", "Fortaleza"], ["Sport", 8718, "#d71920", "#151515", "Náutico"], ["Náutico", 2646, "#e30613", "#ffffff", "Sport"]];
-const CLUBS_EU = [["Real Madrid", 418], ["Barcelona", 131], ["Manchester City", 281], ["Liverpool", 31], ["Arsenal", 11], ["Chelsea", 631], ["Manchester United", 985], ["Paris Saint-Germain", 583], ["Bayern de Munique", 27], ["Borussia Dortmund", 16], ["Juventus", 506], ["Inter de Milão", 46], ["Milan", 5], ["Atlético de Madrid", 13], ["Napoli", 6195], ["Benfica", 294], ["Porto", 720], ["Sporting", 336], ["Tottenham", 148], ["Bayer Leverkusen", 15]];
-const CLUBS_AR = [["Al-Hilal", 1114], ["Al-Nassr", 18544], ["Al-Ahli", 18487], ["Al-Qadsiah", 26069]];
+const CLUBS_EU = [["Real Madrid", 418], ["Barcelona", 131], ["Manchester City", 281], ["Liverpool", 31], ["Arsenal", 11], ["Chelsea", 631], ["Manchester United", 985], ["Paris Saint-Germain", 583], ["Bayern de Munique", 27], ["Borussia Dortmund", 16], ["Juventus", 506], ["Inter de Milão", 46], ["Milan", 5], ["Atlético de Madrid", 13], ["Napoli", 6195], ["Benfica", 294], ["Porto", 720], ["Sporting", 336], ["Tottenham", 148], ["Bayer Leverkusen", 15],
+  ["Roma", 12], ["Lazio", 398], ["Atalanta", 800], ["Fiorentina", 430], ["Newcastle", 762], ["Aston Villa", 405], ["Everton", 29], ["Nottingham Forest", 703], ["Sevilla", 368], ["Betis", 150], ["Villarreal", 1050], ["Athletic Bilbao", 621], ["Real Sociedad", 681], ["Valencia", 1049], ["RB Leipzig", 23826], ["Eintracht Frankfurt", 24], ["Stuttgart", 79], ["Olympique de Marselha", 244], ["Lyon", 1041], ["Monaco", 162], ["Ajax", 610], ["PSV", 383], ["Feyenoord", 234], ["Galatasaray", 141], ["Fenerbahçe", 36], ["Besiktas", 114], ["Celtic", 371], ["Rangers", 124]];
+const GIGANTES = 20; // os primeiros da lista são os gigantes: aparecem mais e são os da carta "Gigante europeu"
+const CLUBS_AR = [["Al-Hilal", 1114], ["Al-Nassr", 18544], ["Al-Ahli", 18487], ["Al-Qadsiah", 26069], ["Al-Ittihad", 8023], ["Al-Ettifaq", 7732], ["Al-Shabab", 9840]];
 const KEEP = { fisio: { n: "Fisioterapeuta particular", ic: "🩺", d: "Anula a próxima lesão." }, assess: { n: "Assessoria de imprensa", ic: "🎙️", d: "Anula a próxima perda de fama." }, emp: { n: "Empresário top", ic: "💼", d: "A próxima proposta vale 50% a mais." } };
 
 // efeitos: m = dinheiro (× escala da fase, em R$ mil), M = dinheiro fixo, f = fama, t = títulos, i = idolatria, skip = perde a vez, back/fwd = casas
@@ -133,7 +136,7 @@ const CARDS_SA = [
   ["a", "Lesão no aquecimento", "Pisou na bola no aquecimento e torceu o tornozelo.", { skip: 1, inj: 1, m: -4 }],
   ["a", "Polêmica na balada", "Vídeo vazou às 5 da manhã, véspera de jogo.", { f: -5, i: -4, m: -8 }],
   ["a", "VAR anulou seu gol", "Impedimento de um fio de cabelo.", { f: -3 }],
-  ["a", "Contrato de imagem cancelado", "A marca achou outro garoto-propaganda.", { m: -12 }],
+  ["a", "Contrato de imagem cancelado", "Sua marca esportiva achou outro garoto-propaganda.", { m: -12, semmk: 1 }],
   ["a", "Perdeu o voo da delegação", "Chegou atrasado e o técnico te deixou no banco.", { skip: 1, f: -2 }],
   ["a", "Multa por atraso no treino", "O despertador não tocou de novo.", { m: -8, i: -2 }],
   ["a", "Gol contra ao vivo na TV aberta", "O vídeo virou meme em 10 minutos.", { f: -6 }],
@@ -151,6 +154,39 @@ const CARDS_SA = [
   ["a", "Agente sumiu com a comissão", "O empresário desapareceu com o seu dinheiro.", { m: -15, i: 2 }],
   ["a", "Chuteira nova deu bolha", "Trocou de marca na véspera da final. Erro clássico.", { f: -2, m: -4 }]
 ];
+// fim de carreira: nas fases Arábia, Elite e Fim de carreira, metade das casas de carreira puxa este baralho (tt = título do lugar onde ele joga)
+const CARDS_VET = [
+  ["Reserva de luxo", "Entrou aos 40 do segundo tempo e fez o gol do título.", { f: 5, i: 4, m: 6 }, 1],
+  ["O capitão levanta a taça", "Jogou só os dez minutos finais, mas quem ergueu o troféu foi você.", { i: 7, f: 3 }, 1],
+  ["Torneio dos veteranos", "Barriga, categoria e troféu para casa.", { t: 1, tn: "Torneio de Veteranos", tw: 1, i: 3, m: 8 }],
+  ["Professor em campo", "A molecada para o treino para ouvir você falar.", { i: 8, f: 2 }],
+  ["Golaço de veterano", "Sem correr, só no toque. O estádio aplaudiu de pé.", { f: 8, i: 4 }],
+  ["Último grande contrato", "Assinatura gorda para fechar a carreira.", { m: 30 }],
+  ["Fila de autógrafos", "Três gerações da mesma família com a sua camisa.", { i: 6, m: 8 }],
+  ["O joelho pediu arrego", "O corpo cobrou a conta de vinte anos de bola.", { skip: 1, inj: 1, m: -6 }],
+  ["Perdeu o pique", "O garoto de 18 anos passou por você como um raio.", { f: -5 }]
+];
+/* patrocínio de material esportivo. nv = nível (fama mínima em MK_FAMA), renda = por pagamento e luvas = na assinatura (× escala da fase, em R$ mil)
+   meta: tit = títulos, conv = convocações, vit = duelos e pênaltis vencidos, fama e idol = pontos a mais desde a assinatura */
+const MK_FAMA = [0, 0, 25, 50];
+const MARCAS = {
+  nike: { n: "Nike", nv: 3, c: ["#111111", "#ff5a1f", "#ffffff"], p: "corte", renda: 6, luvas: 20, meta: ["tit", 2], s: "Quer campeão na campanha." },
+  adidas: { n: "Adidas", nv: 3, c: ["#0b3bd1", "#ffffff", "#e8ff3a"], p: "faixas", renda: 7, luvas: 14, meta: ["conv", 1], s: "Quer você na seleção." },
+  puma: { n: "Puma", nv: 3, c: ["#ffe100", "#e4002b", "#111111"], p: "onda", renda: 5, luvas: 28, meta: ["fama", 20], s: "Quer o seu nome em todo lugar." },
+  nb: { n: "New Balance", nv: 2, c: ["#c8102e", "#f2f2f2", "#1b2a49"], p: "malha", renda: 4, luvas: 14, meta: ["idol", 15], s: "Gosta de ídolo de arquibancada." },
+  under: { n: "Under Armour", nv: 2, c: ["#20242c", "#e1251b", "#d9dde3"], p: "corte", renda: 5, luvas: 9, meta: ["vit", 2], s: "Paga por quem não foge do duelo." },
+  umbro: { n: "Umbro", nv: 2, c: ["#ffffff", "#0a2a6b", "#d4a72c"], p: "costura", renda: 4, luvas: 12, meta: ["tit", 1], s: "Clássica, atrás de taça." },
+  mizuno: { n: "Mizuno", nv: 2, c: ["#0046ad", "#f4f6fa", "#ffb300"], p: "onda", renda: 5, luvas: 8, meta: ["conv", 1], s: "Aposta em craque de seleção." },
+  fila: { n: "Fila", nv: 2, c: ["#002d72", "#e4002b", "#ffffff"], p: "faixas", renda: 4, luvas: 13, meta: ["fama", 15], s: "Voltou à moda e quer aparecer." },
+  penalty: { n: "Penalty", nv: 1, c: ["#e30613", "#ffffff", "#111111"], p: "corte", renda: 3, luvas: 5, meta: ["vit", 1], s: "Brasileira raiz, gosta de decisão." },
+  topper: { n: "Topper", nv: 1, c: ["#111111", "#ffd400", "#ffffff"], p: "costura", renda: 2.5, luvas: 8, meta: ["idol", 10], s: "Couro, garra e torcida." },
+  olympikus: { n: "Olympikus", nv: 1, c: ["#00a86b", "#ffffff", "#ffe14d"], p: "onda", renda: 3, luvas: 5, meta: ["fama", 10], s: "Quer crescer junto com você." },
+  kappa: { n: "Kappa", nv: 1, c: ["#6a1b9a", "#ffffff", "#f7c948"], p: "faixas", renda: 2.5, luvas: 7, meta: ["fama", 12], s: "Estilo italiano na várzea e na TV." },
+  lotto: { n: "Lotto", nv: 1, c: ["#007a3d", "#f5f5f5", "#e30613"], p: "malha", renda: 2.5, luvas: 8, meta: ["vit", 1], s: "Contrato curto, sem frescura." },
+  joma: { n: "Joma", nv: 1, c: ["#ff7a00", "#0b2a5b", "#ffffff"], p: "malha", renda: 3, luvas: 4, meta: ["tit", 1], s: "Paga bem por uma volta olímpica." },
+  diadora: { n: "Diadora", nv: 1, c: ["#f4f4f4", "#0057b8", "#ffd100"], p: "costura", renda: 2.5, luvas: 7, meta: ["idol", 12], s: "Quer camisa 10 com história." }
+};
+const MK_BONUS = [0, { m: 10, f: 4 }, { m: 15, f: 5 }, { m: 20, f: 6 }]; // prêmio por bater a meta, por nível; a renda também sobe 50%
 // propostas (escolha entre duas)
 const CARDS_Z = [
   ["Proposta da China", "Um clube chinês oferece um caminhão de dinheiro por um ano.", [["Aceitar", { m: 60, f: -8, i: -6, to: "cn" }], ["Recusar", { i: 6, f: 2 }]]],
@@ -160,7 +196,7 @@ const CARDS_Z = [
   ["Reality show", "Querem você confinado num programa de TV nas férias.", [["Participar", { f: 10, m: 15, i: -4 }], ["Descansar", { skip: 0, i: 2 }]]],
   ["Renovar ou testar o mercado", "O contrato está acabando.", [["Renovar já", { m: 20, i: 5 }], ["Esperar propostas", { m: 50, i: -6, f: 3 }]]],
   ["Convite para a MLS", "Os EUA querem você para promover a liga.", [["Ir para os EUA", { m: 50, f: 4, i: -5, to: "us" }], ["Ficar", { i: 5 }]]],
-  ["Gigante europeu bateu na porta", "Um dos maiores clubes do mundo fez uma proposta oficial.", [["Assinar", { m: 40, f: 8, i: -6, to: "eu" }], ["Ficar onde está", { i: 6 }]]],
+  ["Gigante europeu bateu na porta", "Um dos maiores clubes do mundo fez uma proposta oficial.", [["Assinar", { m: 40, f: 8, i: -6, to: "gi" }], ["Ficar onde está", { i: 6 }]]],
   ["Portugal como vitrine", "Um grande de Portugal quer você para depois te vender para a Europa.", [["Ir para Portugal", { m: 25, f: 6, i: -3, to: "pt" }], ["Recusar", { i: 3 }]]],
   ["Volta para casa", "O clube do coração quer você de volta. A torcida já está fazendo campanha.", [["Voltar", { i: 12, m: -10, to: "heart" }], ["Seguir a carreira", { m: 15, i: -2 }]], p => p.cid && p.cid !== CLUBS_BR[p.heart][1]],
   ["O rival quer você", p => `O ${rivalClub(p)[0]}, maior rival do ${clubNow(p)[0]}, ofereceu um contrato gordo.`, [["Trocar de lado", { m: 50, i: -12, f: 4, to: "rival" }], ["Jamais", { i: 8 }]], p => { const r = rivalClub(p); return !!r && r[1] !== p.cid && (r[1] !== CLUBS_BR[p.heart][1]); }],
@@ -168,20 +204,25 @@ const CARDS_Z = [
   ["Janela de transferências", "Seu empresário trouxe três sondagens de clubes brasileiros.", [["Trocar de clube", { m: 25, f: 3, to: "br" }], ["Ficar", { i: 5 }]]]
 ];
 // destinos das transferências (ids do Transfermarkt para os escudos)
-const CLUBS_PT = [["Benfica", 294], ["Porto", 720], ["Sporting", 336]];
-const CLUBS_US = [["Inter Miami", 69261, "#f5b6cd", "#231f20"], ["LA Galaxy", 1061, "#00245d", "#f1aa00"], ["New York City", 40058, "#6aacdf", "#00285e"], ["Orlando City", 45604, "#633492", "#fde192"]];
+const CLUBS_PT = [["Benfica", 294], ["Porto", 720], ["Sporting", 336], ["Braga", 1075]];
+const CLUBS_US = [["Inter Miami", 69261, "#f5b6cd", "#231f20"], ["LA Galaxy", 1061, "#00245d", "#f1aa00"], ["New York City", 40058, "#6aacdf", "#00285e"], ["Orlando City", 45604, "#633492", "#fde192"], ["Los Angeles FC", 51828, "#151515", "#c4a465"], ["New York Red Bulls", 623, "#ed1e36", "#ffffff"], ["Seattle Sounders", 9636, "#5d9741", "#005595"], ["Atlanta United", 51663, "#80000a", "#231f20"], ["Chicago Fire", 432, "#7ccdef", "#ff0000"], ["Philadelphia Union", 25467, "#071b2c", "#b18500"]];
 const CLUBS_CN = [["Shanghai Port", 27190, "#ba2c22", "#ffffff"], ["Shandong Taishan", 3182, "#ff6600", "#ffffff"], ["Beijing Guoan", 3176, "#008f4c", "#fff200"], ["Shanghai Shenhua", 3183, "#0058ab", "#ffffff"]];
 // maior rival de cada clube de fora do Brasil (os que não estão nas listas acima entram com o id do escudo)
-const RIVAL_OUT = { "Real Madrid": "Barcelona", "Barcelona": "Real Madrid", "Atlético de Madrid": "Real Madrid", "Manchester City": "Manchester United", "Manchester United": "Liverpool", "Liverpool": "Manchester United", "Arsenal": "Tottenham", "Tottenham": "Arsenal", "Chelsea": "Tottenham", "Paris Saint-Germain": ["Olympique de Marselha", 244], "Bayern de Munique": "Borussia Dortmund", "Borussia Dortmund": "Bayern de Munique", "Bayer Leverkusen": ["Colônia", 3], "Juventus": "Inter de Milão", "Inter de Milão": "Milan", "Milan": "Inter de Milão", "Napoli": "Juventus", "Benfica": "Sporting", "Sporting": "Benfica", "Porto": "Benfica",
-  "Olympique de Marselha": "Paris Saint-Germain", "Colônia": "Bayer Leverkusen", "Al-Hilal": "Al-Nassr", "Al-Nassr": "Al-Hilal", "Al-Ahli": ["Al-Ittihad", 8023], "Al-Ittihad": "Al-Ahli", "Al-Qadsiah": ["Al-Ettifaq", 7732], "Al-Ettifaq": "Al-Qadsiah",
-  "Inter Miami": "Orlando City", "Orlando City": "Inter Miami", "LA Galaxy": ["Los Angeles FC", 51828, "#151515", "#c4a465"], "Los Angeles FC": "LA Galaxy", "New York City": ["New York Red Bulls", 623, "#ed1e36", "#ffffff"], "New York Red Bulls": "New York City", "Shanghai Port": "Shanghai Shenhua", "Shanghai Shenhua": "Shanghai Port", "Shandong Taishan": "Beijing Guoan", "Beijing Guoan": "Shanghai Shenhua" };
-const LIGA_FORA = [["Real Madrid", "Barcelona", "Atlético de Madrid"], ["Manchester City", "Liverpool", "Arsenal", "Chelsea", "Manchester United", "Tottenham"], ["Juventus", "Inter de Milão", "Milan", "Napoli"], ["Bayern de Munique", "Borussia Dortmund", "Bayer Leverkusen", "Colônia"], ["Paris Saint-Germain", "Olympique de Marselha"], ["Benfica", "Porto", "Sporting"], ["Al-Hilal", "Al-Nassr", "Al-Ahli", "Al-Qadsiah", "Al-Ittihad", "Al-Ettifaq"], CLUBS_US.map(c => c[0]).concat("Los Angeles FC", "New York Red Bulls"), CLUBS_CN.map(c => c[0])];
+const RIVAL_OUT = { "Real Madrid": "Barcelona", "Barcelona": "Real Madrid", "Atlético de Madrid": "Real Madrid", "Manchester City": "Manchester United", "Manchester United": "Liverpool", "Liverpool": "Manchester United", "Arsenal": "Tottenham", "Tottenham": "Arsenal", "Chelsea": "Tottenham", "Paris Saint-Germain": "Olympique de Marselha", "Bayern de Munique": "Borussia Dortmund", "Borussia Dortmund": "Bayern de Munique", "Bayer Leverkusen": ["Colônia", 3], "Juventus": "Inter de Milão", "Inter de Milão": "Milan", "Milan": "Inter de Milão", "Napoli": "Juventus", "Benfica": "Sporting", "Sporting": "Benfica", "Porto": "Benfica",
+  "Olympique de Marselha": "Paris Saint-Germain", "Colônia": "Bayer Leverkusen", "Al-Hilal": "Al-Nassr", "Al-Nassr": "Al-Hilal", "Al-Ahli": "Al-Ittihad", "Al-Ittihad": "Al-Ahli", "Al-Qadsiah": "Al-Ettifaq", "Al-Ettifaq": "Al-Qadsiah", "Al-Shabab": "Al-Nassr",
+  "Inter Miami": "Orlando City", "Orlando City": "Inter Miami", "LA Galaxy": "Los Angeles FC", "Los Angeles FC": "LA Galaxy", "Seattle Sounders": "LA Galaxy", "Atlanta United": "Orlando City", "Chicago Fire": "New York Red Bulls", "Philadelphia Union": "New York Red Bulls", "New York City": "New York Red Bulls", "New York Red Bulls": "New York City", "Roma": "Lazio", "Lazio": "Roma", "Atalanta": "Inter de Milão", "Fiorentina": "Juventus", "Newcastle": "Manchester United", "Aston Villa": "Chelsea", "Everton": "Liverpool", "Nottingham Forest": "Aston Villa", "Sevilla": "Betis", "Betis": "Sevilla", "Villarreal": "Valencia", "Valencia": "Villarreal", "Athletic Bilbao": "Real Sociedad", "Real Sociedad": "Athletic Bilbao", "RB Leipzig": "Borussia Dortmund", "Eintracht Frankfurt": "Bayern de Munique", "Stuttgart": "Bayern de Munique", "Lyon": "Olympique de Marselha", "Monaco": "Paris Saint-Germain", "Ajax": "Feyenoord", "PSV": "Ajax", "Feyenoord": "Ajax", "Galatasaray": "Fenerbahçe", "Fenerbahçe": "Galatasaray", "Besiktas": "Galatasaray", "Celtic": "Rangers", "Rangers": "Celtic", "Braga": "Porto",
+  "Shanghai Port": "Shanghai Shenhua", "Shanghai Shenhua": "Shanghai Port", "Shandong Taishan": "Beijing Guoan", "Beijing Guoan": "Shanghai Shenhua" };
+const LIGA_FORA = [["Real Madrid", "Barcelona", "Atlético de Madrid", "Sevilla", "Betis", "Villarreal", "Athletic Bilbao", "Real Sociedad", "Valencia"], ["Manchester City", "Liverpool", "Arsenal", "Chelsea", "Manchester United", "Tottenham", "Newcastle", "Aston Villa", "Everton", "Nottingham Forest"], ["Juventus", "Inter de Milão", "Milan", "Napoli", "Roma", "Lazio", "Atalanta", "Fiorentina"], ["Bayern de Munique", "Borussia Dortmund", "Bayer Leverkusen", "Colônia", "RB Leipzig", "Eintracht Frankfurt", "Stuttgart"], ["Paris Saint-Germain", "Olympique de Marselha", "Lyon", "Monaco"], ["Ajax", "PSV", "Feyenoord"], ["Galatasaray", "Fenerbahçe", "Besiktas"], ["Celtic", "Rangers"], CLUBS_PT.map(c => c[0]), CLUBS_AR.map(c => c[0]), CLUBS_US.map(c => c[0]), CLUBS_CN.map(c => c[0])];
+// liga e copa de cada país europeu, na mesma ordem de LIGA_FORA
+const TORNEIOS = [["La Liga", "Copa do Rei"], ["Premier League", "FA Cup"], ["Serie A", "Copa da Itália"], ["Bundesliga", "Copa da Alemanha"], ["Ligue 1", "Copa da França"], ["Eredivisie", "Copa da Holanda"], ["Süper Lig", "Copa da Turquia"], ["Premiership Escocesa", "Copa da Escócia"]];
+// segundo rival: usado na bifurcação quando o maior rival já tem alguém da mesa jogando nele
+const RIVAL2 = { "Flamengo": "Vasco", "Fluminense": "Vasco", "Vasco": "Fluminense", "Botafogo": "Fluminense", "Palmeiras": "São Paulo", "São Paulo": "Palmeiras", "Corinthians": "São Paulo", "Santos": "São Paulo" };
 const clubOut = n => CLUBS_EU.concat(CLUBS_PT, CLUBS_AR, CLUBS_US, CLUBS_CN).find(c => c[0] === n) || Object.values(RIVAL_OUT).find(r => Array.isArray(r) && r[0] === n) || null;
 // clube atual do jogador; na base ou sem clube vale o clube do coração
 const clubNow = p => CLUBS_BR.find(c => c[1] === p.cid) || CLUBS_EU.concat(CLUBS_PT, CLUBS_AR, CLUBS_US, CLUBS_CN, Object.values(RIVAL_OUT).filter(Array.isArray)).find(c => c[1] === p.cid) || CLUBS_BR[p.heart];
 function rivalClub(p) { const c = clubNow(p), r = RIVAL_OUT[c[0]]; return r ? (Array.isArray(r) ? r : clubOut(r)) : CLUBS_BR.find(x => x[0] === c[4]) || null; }
 // clubes do mesmo país do clube atual
-function sameCountry(p) { const c = clubNow(p), L = LIGA_FORA.find(x => x.includes(c[0])); return L ? L.map(clubOut).filter(Boolean) : CLUBS_BR.slice(0, 12); }
+function sameCountry(p) { const c = clubNow(p), L = LIGA_FORA.find(x => x.includes(c[0])); return L ? L.map(clubOut).filter(Boolean) : CLUBS_BR; }
 const NE_CLUBS = ["Bahia", "Fortaleza", "Sport", "Ceará", "Vitória"];
 // vida pessoal: decisões que mudam de acordo com a fase da vida (par: 0 solteiro, 1 namorando, 2 casado)
 const CARDS_V = [
@@ -197,6 +238,7 @@ const CONQ = {
   mundo: { n: "Campeão do mundo", ic: "🌎", d: "Venceu a Copa do Mundo", b: 15, ok: p => !!p.copa },
   idolo: { n: "Ídolo eterno", ic: "🗿", d: "60 de idolatria", b: 10, ok: p => p.idol >= 60 },
   rico: { n: "Milionário da bola", ic: "💎", d: "R$ 400 mil na conta", b: 8, ok: p => p.money >= 400 },
+  outd: { n: "Rei do marketing", ic: "👟", d: "Bateu 2 metas de patrocínio", b: 8, ok: p => (p.metas || 0) >= 2 },
   fam: { n: "Família boleira", ic: "👨‍👩‍👧‍👦", d: "Dois filhos", b: 5, ok: p => (p.fil || 0) >= 2 }
 };
 // cartas de interação (escolhe um adversário, ou envolve todos)
@@ -219,4 +261,4 @@ const INTER = [
   { k: "auc", n: "Leilão relâmpago", d: "Um patrocínio master está em jogo! Todos dão um lance em segredo. Quem der o maior lance leva: renda extra em todo pagamento e +5 de fama." }
 ];
 const RIVAL = 25; // legado extra para quem termina a carreira na frente do próprio rival
-if (typeof module !== "undefined") module.exports = { RIVAL, RIVAL_OUT, clubNow, rivalClub, sameCountry, CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
+if (typeof module !== "undefined") module.exports = { GIGANTES, RIVAL2, LIGA_FORA, TORNEIOS, CARDS_VET, MARCAS, MK_FAMA, MK_BONUS, clubOut, RIVAL, RIVAL_OUT, clubNow, rivalClub, sameCountry, CLUBS_PT, CLUBS_US, CLUBS_CN, NE_CLUBS, SQ, SEGS, SEG_SQ, FORKS, ROWS, ROW_SCN, BOARD, CLUBS_BR, CLUBS_EU, CLUBS_AR, KEEP, CARDS_C, CARDS_SA, CARDS_O, CARDS_Z, CARDS_V, CONQ, INTER };
