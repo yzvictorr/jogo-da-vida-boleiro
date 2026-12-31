@@ -309,7 +309,7 @@ function srvConnect(code, create) {
   NET.code = code; store("jv_last", code);
   let ws; try { ws = new WebSocket(srvUrl(code)); } catch (e) { return srvRetry(); }
   NET.ws = ws;
-  ws.onopen = () => { NET.tries = 0; ws.send(JSON.stringify({ t: "hello", pid: MYPID, code, create: create ? { name: UI.name } : undefined })); if (NET.queue.length) srvSend({ t: "in", q: NET.queue }); };
+  ws.onopen = () => { NET.tries = 0; ws.send(JSON.stringify({ t: "hello", pid: MYPID, tok: ctTok() || undefined, code, create: create ? { name: UI.name } : undefined })); if (NET.queue.length) srvSend({ t: "in", q: NET.queue }); };
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onSrv(m); };
   ws.onclose = () => { if (NET.ws === ws) { NET.ws = null; srvRetry(); } };
   clearInterval(NET.hb); NET.hb = setInterval(() => srvSend({ t: "hb" }), 15000);
@@ -354,7 +354,7 @@ function render() {
   const ae = document.activeElement, keep = ae && ae.id ? { id: ae.id, s: ae.selectionStart } : null;
   const key = S ? S.phase : "home"; const changed = key !== render.key, sy = changed ? 0 : window.scrollY; render.key = key;
   const ch = document.querySelector(".chat .msgs"), atBottom = !ch || ch.scrollHeight - ch.scrollTop - ch.clientHeight < 40;
-  setApp(topBar() + `<main class="wrap ${changed ? "enter" : ""}">${window.tipBar ? tipBar() : ""}${S ? room() : homeView()}</main>` + (UI.rules ? rulesModal() : "") + (UI.qr ? qrModal() : "") + (UI.who ? whoModal() : ""));
+  setApp(topBar() + `<main class="wrap ${changed ? "enter" : ""}">${window.tipBar ? tipBar() : ""}${S ? room() : homeView()}</main>` + (UI.qr ? qrModal() : "") + (UI.who ? whoModal() : ""));
   if (UI.qr) drawQR();
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); if (keep.s != null && el.setSelectionRange) try { el.setSelectionRange(keep.s, keep.s); } catch (e) { } } }
   window.scrollTo(0, sy);
@@ -380,7 +380,7 @@ function chatBox() { return `<div class="card chat col"><h3>Resenha</h3><div cla
 /* ---------- início ---------- */
 const PHASES = [["🌱", "12 anos", "Escolinha"], ["📚", "15", "Base: estudo ou só bola?"], ["❤️", "19", "Coração ou rival?"], ["✈️", "25", "Europa ou Brasil?"], ["🐪", "31", "Arábia ou elite?"], ["🏖️", "38", "Aposentadoria"]];
 function inviteView() {
-  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${codeTxt(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Seu personagem${PERS.editor(Object.assign({}, S && me(), { av: store("jv_av"), name: UI.name || "Você" }))}</div><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}"><button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
+  return `<section class="invwrap"><div class="card col play invcard" id="jogar"><span class="kick">Você foi convidado</span><h2>Sala <b class="num">${codeTxt(UI.invite)}</b></h2><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off" enterkeyhint="go"></label><div class="f">Seu personagem${PERS.editor(Object.assign({}, S && me(), { av: store("jv_av"), name: UI.name || "Você" }))}</div><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div><input type="hidden" id="code" value="${esc(UI.invite)}">${contaLinha()}<button class="btn gold big" data-a="join">Entrar na sala</button><div class="err">${esc(UI.err)}</div><button class="btn sm ghost" data-a="noinv">Ver o jogo ou criar outra sala</button></div></section>`;
 }
 // cartão de criar/entrar na sala, usado pela página inicial
 function playCard() {
@@ -388,7 +388,7 @@ function playCard() {
     <div class="row"><span class="pi">${ico("grupo")}</span><div><h3>Jogar online</h3><span class="muted small">Crie uma sala e mande o link para os amigos. Cada um joga no próprio celular.</span></div></div>
     <div class="grid2"><label class="f" for="nm">Seu nome<input type="text" id="nm" maxlength="16" value="${esc(UI.name)}" placeholder="Ex.: Igão" autocomplete="off"></label>
     <div class="f">Seu personagem${PERS.editor(Object.assign({}, S && me(), { av: store("jv_av"), name: UI.name || "Você" }))}</div><div class="f">Sua camisa${kitPicker(store("jv_av"), UI.name)}</div></div>
-    ${window.CG_SERVER ? `<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="${UI.streamer ? "password" : "text"}" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
+    ${window.CG_SERVER ? `${contaLinha()}<div class="row"><button class="btn gold big" data-a="create">Criar sala</button><span class="muted small">ou</span><input type="${UI.streamer ? "password" : "text"}" id="code" maxlength="4" placeholder="Código" value="${esc(UI.invite)}" style="max-width:130px;text-transform:uppercase" autocomplete="off"><button class="btn big" data-a="join">Entrar</button></div>
     ${rooms().length ? `<div class="row"><span class="small muted">Voltar para:</span>${rooms().slice(0, 3).map(r => `<button class="btn sm" data-a="rejoin" data-k="${esc(r.code)}">Sala ${codeTxt(r.code)}</button>`).join("")}</div>` : ""}`
     : `<div class="warn">O servidor das salas ainda não foi configurado nesta versão (arquivo <b>config.js</b>).</div>`}
     <div class="err">${esc(UI.err)}</div></div>`;
@@ -661,7 +661,7 @@ function actionPanel() {
 /* ---------- fim ---------- */
 function finalView() {
   const w = S.win, R = w.rank, W = pl(w.pid);
-  return `<section class="champ2" style="--c:${W.color}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">Maior legado</span><h1>${AV(W)} ${esc(W.name)}</h1><p>${esc(w.reason)}</p></section>${shareTop()}
+  return `<section class="champ2" style="--c:${W.color}"><div class="champtf">${trofeu3d(trofeuDe())}</div><span class="kick">Maior legado</span><h1>${AV(W)} ${esc(W.name)}</h1><p>${esc(w.reason)}</p></section>${contaPontos()}${shareTop()}
   ${filmesView()}
   ${timelineHTML(S.g && S.g.tl, { title: "Legado de cada carreira, rodada a rodada" })}
   <div class="card col"><h3>As carreiras</h3><div class="scroll"><table class="tbl rank2"><tr><th>#</th><th>Jogador</th><th>Último clube</th><th>Caminho</th><th>💰</th><th>⭐</th><th>🏆</th><th>❤️</th><th>Legado</th></tr>
@@ -671,20 +671,6 @@ function finalView() {
 }
 
 /* ---------- regras, QR ---------- */
-function rulesModal() {
-  return `<div class="modal" data-a="rulesclose"><div class="mbox rules" data-stop="1"><button class="btn sm ghost mx" data-a="rulesclose">${ic("x")}</button><span class="kick">Regras</span><h2>Jogo da Vida do Boleiro</h2>
-    <p>Todo mundo começa com 12 anos na escolinha. Na sua vez, gire a roleta (1 a 10) e ande pelo tabuleiro. Cada casa é um momento da carreira. O tabuleiro tem 5 fases (base, profissional, consolidação, auge e fim de carreira), cada uma com pelo menos 20 casas e um cenário próprio.</p>
-    <h4>As casas</h4><p>${["c", "a", "o", "x", "p", "t", "u", "m", "s", "q", "z", "l", "k"].map(k => `${SQ[k].ic} <b>${SQ[k].n}</b>`).join(" · ")}. Passar por um 💰 já paga o salário da fase.</p>
-    <h4>As 4 decisões</h4><p>Nas casas 🔀 você para e escolhe o caminho: faculdade ou foco total, clube do coração ou rival que paga mais, Europa cedo ou ficar no Brasil, Arábia ou elite até o fim. Cada caminho tem salário, casas e riscos diferentes.</p>
-    <h4>Treino</h4><p>Você começa com 2 pontos de treino e ganha mais 1 a cada 💰. Gaste quando quiser no seu card, sem perder a vez: o nível 1 custa 2 pontos, o 2 custa 4 e o 3 custa 6. ⚽ <b>Finalização</b> diminui o número que você precisa tirar nas finais e ajuda nos pênaltis. 💪 <b>Físico</b> dá 25% de chance por nível de escapar de lesão. 🧠 <b>Mental</b> facilita a seleção e a Copa e soma nos duelos. Não dá para subir tudo: escolha o tipo de carreira.</p>
-    <h4>Patrocínio</h4><p>No primeiro contrato profissional, e nas casas 👟, três marcas fazem proposta. Quanto mais fama, maiores as marcas: com 25 entram New Balance, Umbro e outras, com 50 entram Nike, Adidas e Puma. Cada uma paga luvas, uma renda em todo salário e tem uma meta. Bateu a meta: bônus e renda 50% maior. Um azar pode fazer você perder a marca.</p>
-    <h4>Fim de carreira</h4><p>Nas casas 🕺 <b>Última dança</b> você escolhe que taça vai buscar: a menor é mais fácil, a maior vale mais. Treino de finalização ou de físico ajuda, vale o melhor dos dois. Também há mais finais na reta final, cartas de veterano que dão título e, na Roleta da Aposentadoria, Hall da Fama e título como técnico.</p>
-    <h4>Interação</h4><p>Nas casas 🤝 você puxa uma carta contra um adversário: disputa de pênaltis, cavadinha, clássico, treta nas redes, convocação disputada, dupla de ataque, briga no vestiário, padrinho, leilão relâmpago e outras.</p>
-    <h4>Rival de carreira</h4><p>No começo o jogo sorteia um rival para cada um. Quem terminar com mais legado que o próprio rival ganha <b>+${RIVAL} de legado</b>. O seu rival pode estar perseguindo outra pessoa. O anfitrião pode desligar na sala.</p>
-    <h4>Sessão de cinema</h4><p>No fim da partida, a carreira de cada um vira um filme com cartaz, capítulos e a maior polêmica na capa do jornal. Com 3 ou mais jogadores, a mesa vota no melhor filme (não vale votar no próprio). O prêmio é só pela resenha: não muda quem venceu.</p>
-    <h4>Cartas guardadas</h4><p>🩺 Fisioterapeuta anula uma lesão, 🎙️ Assessoria de imprensa anula uma perda de fama, 💼 Empresário top aumenta em 50% a próxima proposta.</p>
-    <h4>Como ganhar</h4><p>Quando todo mundo se aposentar, vence o maior <b>legado</b>: dinheiro ÷ 40 mil + fama + títulos + idolatria. Cada título vale pelo tamanho da taça: estadual 5, Copa do Brasil 10, Brasileirão 15, Libertadores 20, Champions e Mundial de Clubes 25 e Copa do Mundo 40. Taças grandes também são mais difíceis na roleta da final. Quem se aposenta primeiro ganha uma despedida mais gorda.</p></div></div>`;
-}
 function qrModal() { return `<div class="modal" data-a="qrclose"><div class="mbox qrbox" data-stop="1"><button class="btn sm ghost mx" data-a="qrclose">${ic("x")}</button><h3>Aponte a câmera</h3><div id="qrc" class="qrc"><span class="muted">Gerando…</span></div><b class="qrcode num">${codeTxt(S.code)}</b></div></div>`; }
 function whoModal() { return ""; }
 function drawQR() {
@@ -739,7 +725,7 @@ document.addEventListener("click", e => {
   const r = () => render();
   switch (a) {
     case "home": return;
-    case "rules": UI.rules = true; return r(); case "rulesclose": UI.rules = false; return r();
+    case "rules": return gdAbre("regras");
     case "qr": UI.qr = true; return r(); case "qrclose": UI.qr = false; return r();
     case "streamer": UI.streamer = !UI.streamer; store("jv_streamer", UI.streamer ? "1" : null); toast(UI.streamer ? "Modo streamer ligado: o código da sala fica escondido." : "Modo streamer desligado."); render(); break;
     case "mute": UI.mute = !UI.mute; store("jv_mute", UI.mute ? "1" : null); return r();
@@ -786,7 +772,7 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => { if (e.target.id === "nm") UI.name = e.target.value; });
 document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.id === "chatin") { e.preventDefault(); document.querySelector('[data-a="chat"]').click(); }
-  if (e.key === "Escape") { UI.rules = false; UI.qr = false; render(); }
+  if (e.key === "Escape") { UI.qr = false; render(); }
 });
 let rsz = 0; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if (UI.tokL) UI.tokL.innerHTML = ""; render(); }, 150); });
 (function boot() {
