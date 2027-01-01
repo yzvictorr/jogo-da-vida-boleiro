@@ -883,3 +883,26 @@ html body .btn.shwa.shwa.shwa:hover{background:#3be07a!important}
 .sharebox img{max-height:70vh}
 .shhint{margin:0;color:#fff;font-size:15px;text-align:center}
 @media(max-width:480px){.shtop .btn.shwa{font-size:17px;padding:14px 16px}}
+
+/* sala de espera: cada pessoa no lugar dela */
+.espera{margin:16px 0 20px;padding:14px 16px 16px;border-radius:12px;color:#fff6e2;box-shadow:0 12px 26px #0006;min-width:0}
+.espera h3{margin:0 0 10px;font-size:21px;color:inherit;display:flex;align-items:baseline;gap:9px;text-shadow:none}.espera h3 span{font:600 14px/1 system-ui,Arial,sans-serif;opacity:.85;letter-spacing:0}
+.lugares{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,132px));justify-content:center;gap:14px 14px}
+.lugar{margin:0;text-align:center;min-width:0}.lugar>svg{display:block;width:100%;height:auto;overflow:visible}.lugar figcaption{margin-top:5px;display:grid;gap:1px}.lugar b{font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lugar small{font-size:12.5px;line-height:1.25;opacity:.9;display:flex;align-items:center;justify-content:center;gap:4px}.lugar small svg,.lugar small img{width:18px;height:18px;flex:none}
+.lugar.vago{opacity:.5}.lugar.fora>svg{filter:grayscale(.7)}
+.e-guerra h3,.e-guerra b,.e-guerra small{color:#fff6e2!important}
+.respira{animation:respira 2.6s ease-in-out infinite alternate}@keyframes respira{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+.e-guerra{background:repeating-radial-gradient(ellipse at 18% 130%,#0000 0 26px,#ffffff0d 26px 28px),linear-gradient(#566a39,#3d4e29);border:3px solid #a98c55}
+.e-vida{background:linear-gradient(90deg,#efe4ca,#fffaf0 5%,#fffaf0 48%,#e5d8b8 50%,#fffaf0 52%,#fffaf0 95%,#efe4ca);color:#123a7c;border-radius:6px}
+.e-loja{background:linear-gradient(#a9d8ee,#dff1f2);color:#17352a;border:3px solid #1d4b38}
+.e-cabine{background:radial-gradient(ellipse at 50% 120%,#a2308a,#47195c 60%);border:3px solid #ffc861}
+.e-camarote{background:linear-gradient(#0003,#0006),repeating-linear-gradient(0deg,#4a2415 0 90px,#3c1c10 90px 94px);border:3px solid #b98736;border-radius:6px}
+.e-armario{background:repeating-linear-gradient(90deg,#2c6e4b 0 58px,#286545 58px 60px);border:4px solid #6b4020;border-radius:6px}
+.e-quarto{background:linear-gradient(#0000 86%,#3b2013 86% 90%,#0000 90%),repeating-linear-gradient(45deg,#7e1f25 0 14px,#96303a 14px 16px) 0 100%/100% 10% no-repeat,#17563b;border:3px solid #b98a45;border-radius:5px}
+@media(max-width:640px){.espera{padding:10px 10px 12px;margin:12px 0 14px}.lugares{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:10px 8px}.lugar{max-width:118px;justify-self:center;width:100%}.lugar b{font-size:13.5px}.lugar small{font-size:11px}.espera h3{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.respira{animation:none}}
+
+/* a cena é a própria lista de quem está na sala: cada lugar traz os botões daquela pessoa */
+.lugar.eu b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#ffc22e}.lugar .lugbt{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:4px}
+.lugar .lugbt button{font:700 12.5px/1 system-ui,Arial,sans-serif;min-height:30px;padding:0 11px;border-radius:15px;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer;opacity:.85}.lugar .lugbt button:hover,.lugar .lugbt button:focus-visible{opacity:1;background:#0003}
+@media(max-width:640px){.lugar .lugbt button{min-height:34px;padding:0 9px}}

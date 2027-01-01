@@ -497,7 +497,7 @@ html.light .qrcode{color:color-mix(in srgb,var(--acc2) 60%,#000)}
 html.light .hboard,html.light .mapbox,html.light .stage3d{--ink:#f4f1ea}
 /* botão de tema */
 .thm svg{width:18px;height:18px}
-@media (max-width:440px){header.top:has(.chip) [data-a="streamer"]:not(.on){display:none}header.top:has(.chip) [data-a="streamer"].on~.tuto-open{display:none}header.top:has(.chip) .btn.sm.icb{width:36px}}
+@media (max-width:440px){header.top:has(.chip) .tuto-open{display:none}header.top:has(.chip) .btn.sm.icb{width:36px}}
 @media (max-width:359px){header.top:has(.chip) .tuto-open{display:none}}
 html.thm-anim,html.thm-anim *{transition:background-color .35s,color .35s,border-color .35s!important}
 html.light .brand{color:var(--ink)!important}
@@ -886,3 +886,7 @@ html #app .card .fpost .fptx b:not(#z):not(#y){color:var(--fh)!important}html #a
 .dc:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 0 #0b1426}.dc:disabled{cursor:default;opacity:.85}
 .mkr .boot3{padding:3px;border-radius:7px;background:#dfe4ed}
 @media (max-width:420px){.mko{grid-template-columns:112px 1fr}.mko::before{width:126px}}
+/* modo claro: respostas do quiz em papel, taças da última dança continuam no escuro */
+html.light #app .qo:not(#z):not(#y){color:#17181d!important;background:#fffdf5!important}
+html.light #app .qo.ok:not(#z):not(#y){background:#c9f0d8!important}html.light #app .qo.bad:not(#z):not(#y){background:#ffd6da!important}
+html.light #app .dc:not(#z):not(#y) b{color:#fff!important}html.light #app .dc:not(#z):not(#y) small{color:#e6d6ae!important}

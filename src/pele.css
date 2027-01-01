@@ -1,0 +1,42 @@
+/* Vida: álbum de figurinhas */
+html.nova.light{--paper:#1a4aa8;--panel:#fffaf0;--panel2:#f3e9d3;--ink:#123a7c;--muted:#5f6f8c;--edge:#d9c9a2;--hard:#123a7c}
+html.nova body{background:radial-gradient(circle at 12px 12px,#ffffff14 3px,#0000 3.5px) 0 0/48px 48px,linear-gradient(160deg,#2a63cf,#123a8c)!important;background-attachment:fixed!important}
+html.nova body::before,html.nova body::after{display:none!important}
+html.nova .top{border-bottom:5px solid #ffc22e!important;box-shadow:0 6px 16px #06194a80!important}
+html.nova .top::before,html.nova .top::after{display:none!important}
+html.nova .card{border:0!important;border-radius:6px!important;background:linear-gradient(90deg,#efe4ca,#fffaf0 3%,#fffaf0 97%,#efe4ca)!important;box-shadow:0 3px 0 #d8c79c,0 14px 30px #06194a73!important}
+html.nova .card::before,html.nova .card::after{display:none!important}
+html.nova .boardcard{background:#fff!important;padding:12px!important}
+html.nova .stage3d{border-radius:4px!important}
+html.nova .btn{border-radius:8px!important}
+html.nova .wheel{filter:none!important;box-shadow:none!important}html.nova .wbox{background:none!important;box-shadow:none!important}
+html.nova .wbox::before,html.nova .wbox::after{display:none!important}
+html.nova [class*=hero],html.nova [class*=hero] *{--sh:0}
+html.nova .log>div{background:#f3e9d3!important}
+/* figurinhas */
+html.nova .album{position:relative;padding:16px 14px 18px!important}
+html.nova .album h3{display:flex;align-items:baseline;gap:8px;justify-content:space-between;margin:0 0 4px}
+html.nova .album h3 small{font:600 14px Fredoka,sans-serif;color:#5f6f8c}
+html.nova .figs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 9px;margin-top:10px}
+html.nova .fg{position:relative;aspect-ratio:.74;border-radius:5px;background:#fff;padding:4px;display:flex;flex-direction:column;box-shadow:0 1px 0 #cdbf9d,0 4px 8px #06194a40;transform:rotate(var(--r));min-width:0}
+html.nova .fg .ft{flex:1;border-radius:3px;background:var(--b);position:relative;overflow:hidden;min-height:0;display:grid;place-items:end center}
+html.nova .fg .ft::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff6 0 26%,#fff0 26.5% 54%,#fff3 55% 62%,#fff0 62.5%)}
+html.nova .fg .ft svg.kit{width:104%!important;height:96%!important;max-width:none!important;max-height:none!important;display:block;margin:0!important;border:0!important;border-radius:0!important;background:none!important}
+html.nova .fg .ft .crw{position:absolute;left:3px;top:3px;width:26%!important;height:auto!important;aspect-ratio:1;z-index:2;background:#fff;border-radius:50%;padding:2px}
+html.nova .fg .ft .crw img{width:100%;height:100%;object-fit:contain}
+html.nova .fg b{font:400 13px/1 "Luckiest Guy",sans-serif;color:#d6304a;text-align:center;padding-top:5px;white-space:nowrap}
+html.nova .fg small{font:600 10.5px/1.05 Fredoka,sans-serif;color:#123a7c;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.nova .fg.vz{background:#0000;box-shadow:none;border:2px dashed #9fb3d6;transform:none;align-items:center;justify-content:center}
+html.nova .fg.vz b{font-size:21px;color:#8fa9d4;padding:0}html.nova .fg.vz small{color:#6c86b3}
+html.nova .fg.ag{outline:3px solid #ffc22e;outline-offset:1px}
+html.nova .albp{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:18px}
+html.nova .pcard{border-radius:6px!important;box-shadow:0 0 0 4px #fff,0 10px 22px #06194a66!important}
+html.nova .champ2{border:8px solid #ffc22e!important;border-radius:8px!important;background:radial-gradient(ellipse at 50% 30%,#3d7cf0,#123a8c)!important}
+html.nova .tipbar{border:0!important;border-radius:6px!important}
+html.nova .foot,html.nova footer,html.nova .hmf{color:#dbe7ff}
+@media(max-width:600px){html.nova .figs{gap:9px 6px}html.nova .albp{grid-template-columns:1fr}html.nova .fg small{font-size:9px}}
+
+html.nova main>section.hm h1,html.nova .hm h1{color:#fff!important;text-shadow:0 4px 0 #0b2a6b!important}html.nova .hm>p,html.nova .hm p{color:#e6efff!important}
+html.nova .hm .card p,html.nova .hm .card span{color:inherit}
+html.nova .fg .ft{align-items:end}
+html.nova .dica .tx{color:#123a7c!important}

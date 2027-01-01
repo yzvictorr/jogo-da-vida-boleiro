@@ -42,11 +42,12 @@ export class Room {
         this.commit(); this.save(true);
       }
       if (!this.S) return this.send(ws, { t: "nf" });
-      this.welcome(ws); this.awayChk = 0; return;
+      this.welcome(ws); this.awayChk = 0; contaLiga(this, pid, m.tok); return;
     }
     const pid = ws.pid; if (!pid || !this.S) return;
     this.last[pid] = t;
     if (m.t === "hb") return;
+    if (m.t === "conta") { contaLiga(this, pid, m.tok); return; }
     if (m.t === "bye") { this.bye[pid] = true; this.awayChk = 0; return; }
     if (m.t === "in") this.intents(pid, Array.isArray(m.q) ? m.q : [m]);
   }
@@ -70,6 +71,7 @@ export class Room {
     const S = this.S, t = Date.now();
     if (!this.socks.size) { if (t - Math.max(...Object.values(this.closedAt), this.since) > 15000) { clearInterval(this.loop); this.loop = null; this.save(true); } return; }
     if (!S) return;
+    try { contaFim(this); } catch (e) { }
     try { if (gameTick(S, t)) this.commit(); if (t - this.awayChk > 2000) { this.awayChk = t; this.awayCheck(t); } } catch (e) { }
     if (this.dirty && t - this.lastS >= 120) this.sendAll(t);
     if (this.saveDirty && t - this.lastSave > 10000) this.save();
