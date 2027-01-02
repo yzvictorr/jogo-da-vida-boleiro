@@ -1,5 +1,14 @@
 [
  {
+  "d": "2027-01-02",
+  "t": "Tabuleiro mais leve no celular",
+  "i": [
+    "Mexer no <b>personagem</b> não joga mais a tela para o topo: ela fica onde você estava.",
+   "O jogo ficou <b>mais leve no celular</b>: acabaram as engasgadas de quando o relógio andava.",
+   "A entrada na partida ficou mais rápida, com o <b>mesmo tabuleiro</b>."
+  ]
+ },
+ {
   "d": "2027-01-01",
   "t": "Visual de álbum e mais personagens",
   "i": [

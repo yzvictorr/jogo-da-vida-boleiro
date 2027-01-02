@@ -107,3 +107,10 @@ A roleta e o caminho da carreira, com as mesmas cores da roleta do jogo. O desen
 - **Personagem:** montado na página inicial (`src/personagem.js`). Na sala de espera, cada pessoa tem uma figurinha na página da turma (`src/espera.js`).
 - A sala de espera não repete a lista de nomes: coroa, clube e o botão de tirar ficam junto de cada pessoa.
 - **Modo streamer:** além do código da sala, cobre o canto do pênalti e o lance do leilão. Tocar na tampa mostra por 3 segundos. A lista fica em `src/segredos-lista.js` e o resto em `src/segredo.js`, igual nos jogos que usam.
+
+## Leveza no celular 📱
+- `temhas.py` troca, na hora do build, cada regra `:has()` do CSS por uma classe posta por um script pequeno. Com `:has()`, até o relógio andando fazia o celular recalcular a página inteira.
+- A largura da tela fica guardada em `LARG` e só muda no `resize`. Não leia `innerWidth` dentro de timer.
+- Brilhos e barras que se repetem animam com `translate` e `scale`, nunca com `left` ou `width`.
+- No celular o tabuleiro é uma imagem só (`img`, em `src/cenario.js`), em vez de mais de 2 mil desenhos soltos.
+- Mensagens acumuladas da sala viram um desenho só (`chegaS`), e as caixas com rolagem própria ficam onde estavam (`setApp`, em `src/app.js`).

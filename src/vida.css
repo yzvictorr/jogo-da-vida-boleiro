@@ -337,7 +337,7 @@ label.f{font-size:11.5px!important;font-weight:800;letter-spacing:.12em;text-tra
 @keyframes bob{50%{transform:translateY(-10px)}}
 .btn.gold{position:relative;overflow:hidden}
 .btn.gold::after{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.8s 1.2s ease-in-out infinite;pointer-events:none}
-@keyframes shine{0%,62%{left:-60%}100%{left:130%}}
+@keyframes shine{0%,62%{translate:0}100%{translate:475%}}
 .card{transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
 .wrap .card:hover{border-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
 @supports (animation-timeline: view()){

@@ -5,6 +5,7 @@ Uso: python3 build.py
 """
 import os
 D = os.path.dirname(os.path.abspath(__file__))
+from temhas import troca
 src = lambda f: open(os.path.join(D, 'src', f), encoding='utf-8').read()
 def veste(h):  # visual novo (src/pele.css e src/pele.js) por cima do estilo de base
     cedo = '<script>{const h=document.documentElement;h.classList.toggle("nova",h.classList.contains("light"))}</script>'
@@ -20,7 +21,7 @@ for d in ('docs', 'server'):
 site = (src('head.html') + '<style>' + src('style.css') + '\n' + src('vida.css') + '</style></head><body>\n'
         + '<div id="app">' + BOOT + '</div><div id="toast" class="toast" role="status"></div>\n'
         + '<script src="config.js"></script>\n<script>\n' + pal + '\n' + src('icons.js') + '\n' + src('estadio.js') + '\n' + src('cenario.js') + '\n' + src('filme.js') + '\n' + src('personagem.js') + '\n' + src('espera.js') + '\n' + src('segredos-lista.js') + '\n' + src('segredo.js') + '\n' + src('marcas.js') + '\nconst NOVIDADES = ' + src('novidades.json').strip() + ';\n' + src('guia-texto.js') + '\n' + src('guia.js') + '\n' + src('conta.js') + '\n' + src('app.js') + '\n' + src('momento.js') + '\n' + src('volta.js') + '\n</script></body></html>\n')
-open(os.path.join(D, 'docs', 'index.html'), 'w', encoding='utf-8').write(veste(site))
+open(os.path.join(D, 'docs', 'index.html'), 'w', encoding='utf-8').write(troca(veste(site)))
 cfg = os.path.join(D, 'docs', 'config.js')
 if not os.path.exists(cfg):
     open(cfg, 'w', encoding='utf-8').write('// endereço do servidor das salas (Cloudflare). Troque se o endereço do Worker for outro.\nwindow.CG_SERVER = "";\n')

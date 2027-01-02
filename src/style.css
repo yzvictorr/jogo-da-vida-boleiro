@@ -767,7 +767,7 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 /* ícones vivos nos botões principais */
 .btn.big.gold{position:relative;overflow:hidden}
 .btn.big.gold:not(:disabled)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:btnShine 3.2s ease-in-out infinite;pointer-events:none}
-@keyframes btnShine{0%,60%{left:-60%}100%{left:130%}}
+@keyframes btnShine{0%,60%{translate:0}100%{translate:475%}}
 [data-a="roll"] :is(.ic,.ico),[data-a="droll"] :is(.ic,.ico){animation:iDice 1.4s ease-in-out infinite;transform-origin:50% 60%}
 [data-a="spin"] :is(.ic,.ico),[data-a="need"] :is(.ic,.ico){animation:iSpin 2.4s linear infinite}
 .btn.big.gold:not([data-a="roll"]):not([data-a="droll"]):not([data-a="spin"]):not([data-a="need"]) :is(.ic,.ico){animation:iPop 1.8s ease-in-out infinite}
@@ -778,8 +778,8 @@ details.missions>summary::after{content:"▾";margin-left:auto;color:var(--muted
 .people>.pin{animation:pIn .6s cubic-bezier(.2,.9,.3,1.35) both}
 @keyframes pIn{from{transform:translateY(18px) scale(.6) rotate(-6deg);opacity:0}}
 .dica{position:relative;overflow:hidden}.dica .tx.in{animation:dIn .55s cubic-bezier(.2,.8,.2,1) both}
-.dica:after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--acc,#f7c948);animation:dBar 7s linear infinite;opacity:.8}
-@keyframes dIn{from{transform:translateX(40px);opacity:0}}@keyframes dBar{from{width:0}to{width:100%}}
+.dica:after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--acc,#f7c948);width:100%;transform-origin:0 50%;animation:dBar 7s linear infinite;opacity:.8}
+@keyframes dIn{from{transform:translateX(40px);opacity:0}}@keyframes dBar{from{scale:0 1}to{scale:1 1}}
 .cdown{position:fixed;inset:0;z-index:9995;display:grid;place-items:center;background:radial-gradient(circle,rgba(10,14,24,.88),rgba(4,6,12,.97));pointer-events:none}
 .cdown b{font:400 min(42vw,260px)/1 var(--display,Anton,sans-serif);color:#fff;text-shadow:0 0 40px var(--acc,#f7c948);animation:cdN 1s cubic-bezier(.2,.8,.2,1) both}
 .cdown b.go{color:var(--acc,#f7c948);font-size:min(24vw,160px)}

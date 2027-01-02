@@ -271,6 +271,13 @@ function setApp(html, root) {
   };
   if (!walk(root, tmp)) root.innerHTML = html;
 }
+/* as caixinhas com rolagem própria (personagem, camisas) continuam onde estavam quando a tela é refeita */
+setApp = (f => (h, r) => {
+  const S0 = ".pe-vit,.pe-abas,.kits", ab = () => { const a = document.querySelector(".pe-abas .on"); return a ? a.textContent : ""; };
+  const L = [...document.querySelectorAll(S0)].map(e => [e.scrollTop, e.scrollLeft]), a = ab(); f(h, r);
+  if (!L.some(x => x[0] || x[1])) return; const N = document.querySelectorAll(S0); if (N.length !== L.length) return;
+  N.forEach((e, i) => { if (L[i][0] && !(e.classList.contains("pe-vit") && a !== ab())) e.scrollTop = L[i][0]; if (L[i][1]) e.scrollLeft = L[i][1]; });
+})(setApp);
 
 const HOP = 300, SPIN = 1900;
 let S = null;
@@ -284,7 +291,11 @@ function isHost() { return !!S && S.hostPid === MYPID; }
 function now() { return Date.now() + (NET.off || 0); }
 function pl(pid) { return (S && S.players.find(p => p.pid === pid)) || { name: "?", color: "#8d9bb4", av: "" }; }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
-function isMobile() { return window.innerWidth < 900; }
+/* escreve só quando o texto muda: reescrever o mesmo número faz o celular recalcular a tela à toa */
+const poeTx = (e, v) => { v = String(v); if (e.textContent !== v) e.textContent = v; };
+/* largura guardada: ler a largura a toda hora obriga o celular a refazer as contas da tela */
+const LARG = { w: window.innerWidth }; window.addEventListener("resize", () => { LARG.w = window.innerWidth; });
+function isMobile() { return LARG.w < 900; }
 function online(pid) { return !S.on || S.on[pid] !== 0; }
 function tag(pid, extra) { const p = pl(pid); return `<span class="tagw" style="--c:${p.color}"><i class="av">${AV(p)}</i>${esc(p.name)}${extra || ""}</span>`; }
 function dlEl(d) { return d ? `<b class="clock num" data-dl="${d}">–</b>` : ""; }
@@ -310,11 +321,19 @@ function srvConnect(code, create) {
   let ws; try { ws = new WebSocket(srvUrl(code)); } catch (e) { return srvRetry(); }
   NET.ws = ws;
   ws.onopen = () => { NET.tries = 0; ws.send(JSON.stringify({ t: "hello", pid: MYPID, tok: ctTok() || undefined, code, create: create ? { name: UI.name } : undefined })); if (NET.queue.length) srvSend({ t: "in", q: NET.queue }); };
-  ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onSrv(m); };
+  ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } chegaS(m); };
   ws.onclose = () => { if (NET.ws === ws) { NET.ws = null; srvRetry(); } };
   clearInterval(NET.hb); NET.hb = setInterval(() => srvSend({ t: "hb" }), 15000);
 }
 function srvRetry() { if (!NET.code) return; NET.tries++; setTimeout(() => { if (NET.code && !NET.ws) srvConnect(NET.code, false); }, Math.min(8000, 600 * NET.tries)); }
+/* celular lento: se a sala mandou várias situações enquanto a tela era desenhada, só a última vira desenho.
+   Antes cada uma virava um desenho, elas se acumulavam e a tela congelava. */
+const CHEGA = { m: null, t: 0 };
+function chegaS(m) {
+  const vai = () => { clearTimeout(CHEGA.t); CHEGA.t = 0; const x = CHEGA.m; CHEGA.m = null; if (x) onSrv(x); };
+  if (m.t !== "S") { vai(); return onSrv(m); }
+  CHEGA.m = m; if (document.hidden || !S) return vai(); if (!CHEGA.t) CHEGA.t = setTimeout(vai, 0);
+}
 function onSrv(m) {
   if (m.t === "nf") { UI.err = "Sala não encontrada. Confira o código."; leaveRoom(); return; }
   if (m.t === "taken") { UI.err = "Esse código já está em uso. Tente de novo."; leaveRoom(); return; }
@@ -331,7 +350,7 @@ function onSrv(m) {
 function rooms() { try { return JSON.parse(store("jv_rooms") || "[]").filter(r => Date.now() - r.t < 864e5).slice(0, 1); } catch (e) { return []; } }
 // só guarda a sala que ainda está rolando; partida encerrada sai da lista de "voltar"
 function rememberRoom() { if (!S || !me()) return; if (S.phase === "final") { if (rooms().some(r => r.code === S.code)) store("jv_rooms", JSON.stringify(rooms().filter(r => r.code !== S.code))); return; } store("jv_rooms", JSON.stringify([{ code: S.code, t: Date.now() }])); }
-function leaveRoom() { UI.invite = ""; if (NET.ws && S && S.phase === "lobby" && me()) act({ t: "leave" }); if (NET.ws) { srvSend({ t: "bye" }); try { NET.ws.close(); } catch (e) { } } NET.ws = null; NET.code = null; NET.joined = false; NET.queue = []; S = null; store("jv_last", null); history.replaceState(null, "", location.pathname); render(); }
+function leaveRoom() { clearTimeout(CHEGA.t); CHEGA.t = 0; CHEGA.m = null; UI.invite = ""; if (NET.ws && S && S.phase === "lobby" && me()) act({ t: "leave" }); if (NET.ws) { srvSend({ t: "bye" }); try { NET.ws.close(); } catch (e) { } } NET.ws = null; NET.code = null; NET.joined = false; NET.queue = []; S = null; store("jv_last", null); history.replaceState(null, "", location.pathname); render(); }
 function newCode() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ"; let c = ""; for (let i = 0; i < 4; i++) c += A[Math.floor(Math.random() * A.length)]; return c; }
 function roomLink(code) { return location.origin + location.pathname + "?sala=" + code; }
 async function copyLink() { const url = roomLink(S.code); if (navigator.share && isMobile()) { try { await navigator.share({ title: "Jogo da Vida do Boleiro", text: "Bora jogar! Sala " + S.code, url }); return; } catch (e) { } } try { await navigator.clipboard.writeText(url); toast("Link da sala copiado! Manda pros amigos."); } catch (e) { toast(url); } }
@@ -352,7 +371,7 @@ function render() {
   if (holdRender(render)) return;
   syncTy();
   const ae = document.activeElement, keep = ae && ae.id ? { id: ae.id, s: ae.selectionStart } : null;
-  const key = S ? S.phase : "home"; const changed = key !== render.key, sy = changed ? 0 : window.scrollY; render.key = key;
+  const key = S ? S.phase : "home"; const changed = key !== (render.key === undefined ? window.telaAtual : render.key), sy = changed ? 0 : window.scrollY; render.key = window.telaAtual = key;
   const ch = document.querySelector(".chat .msgs"), atBottom = !ch || ch.scrollHeight - ch.scrollTop - ch.clientHeight < 40;
   setApp(topBar() + `<main class="wrap ${changed ? "enter" : ""}">${window.tipBar ? tipBar() : ""}${S ? room() : homeView()}</main>` + (UI.qr ? qrModal() : "") + (UI.who ? whoModal() : ""));
   if (UI.qr) drawQR();
@@ -679,7 +698,7 @@ function drawQR() {
 }
 
 /* ---------- relógios, sons, efeitos ---------- */
-function clocks() { document.querySelectorAll("[data-dl]").forEach(el => { const s = Math.max(0, Math.ceil((+el.dataset.dl - now()) / 1000)); el.textContent = s; el.classList.toggle("hot", s <= 5); }); }
+function clocks() { document.querySelectorAll("[data-dl]").forEach(el => { const s = Math.max(0, Math.ceil((+el.dataset.dl - now()) / 1000)); poeTx(el, s); el.classList.toggle("hot", s <= 5); }); }
 setInterval(clocks, 250);
 function tone(f, d, type, vol, when) { try { if (UI.mute) return; const A = UI.ac || (UI.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + (when || 0); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) { } }
 const SFX = { tick: () => tone(1200, 0.03, "square", 0.04), hop: () => tone(700, 0.06, "triangle", 0.06), coin: () => { tone(988, 0.08, "square", 0.06); tone(1319, 0.2, "square", 0.06, 0.07); }, win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, "triangle", 0.12, i * 0.09)), bad: () => { tone(220, 0.3, "sawtooth", 0.08); tone(150, 0.4, "sawtooth", 0.08, 0.12); }, whistle: () => { tone(2200, 0.2, "sine", 0.1); tone(2400, 0.35, "sine", 0.1, 0.22); }, turn: () => { tone(660, 0.12, "sine", 0.09); tone(990, 0.2, "sine", 0.09, 0.1); } };
@@ -922,7 +941,7 @@ function suspense(ms) {
 /* ---- "vez de fulano": no celular, quando não é a sua vez, mostra ao vivo o que o outro está fazendo ---- */
 function vezLoop() {
   let el = document.getElementById("vezbar"), v = null;
-  try { if (typeof vezTxt === "function" && typeof S !== "undefined" && S && window.innerWidth < 900) v = vezTxt(); } catch (e) { v = null; }
+  try { if (typeof vezTxt === "function" && typeof S !== "undefined" && S && LARG.w < 900) v = vezTxt(); } catch (e) { v = null; }
   if (!v) { if (el) el.classList.remove("on"); return; }
   if (!el) { el = document.createElement("div"); el.id = "vezbar"; document.body.appendChild(el); }
   const k = v.who + "|" + v.txt + "|" + (v.av || "");
@@ -930,7 +949,7 @@ function vezLoop() {
     el.dataset.k = k; el.style.setProperty("--c", v.c || "var(--acc)");
     el.innerHTML = `${v.av ? `<i class="vz-av">${v.av}</i>` : ""}<span class="vz-t"><small>agora</small><span><b>${esc(v.who)}</b> ${esc(v.txt)}<em class="vz-dots"><i></i><i></i><i></i></em></span></span>${v.dl ? `<b class="vz-dl num" data-vzdl="${v.dl}"></b>` : ""}`;
   }
-  const d = el.querySelector("[data-vzdl]"); if (d) { const s = Math.max(0, Math.ceil((+d.dataset.vzdl - (typeof now === "function" ? now() : Date.now())) / 1000)); d.textContent = s ? s + "s" : ""; }
+  const d = el.querySelector("[data-vzdl]"); if (d) { const s = Math.max(0, Math.ceil((+d.dataset.vzdl - (typeof now === "function" ? now() : Date.now())) / 1000)); poeTx(d, s ? s + "s" : ""); }
   el.classList.add("on");
 }
 setInterval(vezLoop, 300);
@@ -1024,11 +1043,11 @@ function timelineHTML(tl, o) {
 
 // ajusta a altura da tela cheia ao espaço real entre o topo e as abas
 function fitFS() {
-  const el = document.querySelector(".fsm"); if (!el || window.innerWidth >= 900) return;
+  const el = document.querySelector(".fsm"); if (!el || LARG.w >= 900) return;
   const nav = document.querySelector(".bnav"), nh = nav ? nav.getBoundingClientRect().height : 0, top = el.getBoundingClientRect().top + window.scrollY;
   const h = Math.max(440, Math.round(window.innerHeight - top - nh - 6)); if (el.style.height !== h + "px") el.style.height = h + "px";
 }
-setInterval(fitFS, 400); window.addEventListener("resize", fitFS);
+setInterval(fitFS, 1000); window.addEventListener("resize", fitFS);
 
 /* ---- fim de jogo: revanche com um toque + imagem do resultado para compartilhar ---- */
 /* prêmios de fim de jogo: além do campeão, quem marcou a partida */

@@ -152,6 +152,8 @@ const TAB = (() => {
     return `<svg class="bsvg" viewBox="0 0 ${W} ${H + 7}" preserveAspectRatio="xMidYMin meet"><defs>${simb}<clipPath id="tbB"><rect width="${W}" height="${H}" rx="9"/></clipPath></defs><rect y="7" width="${W}" height="${H}" rx="9" fill="#7a4a1f"/><rect y="3" width="${W}" height="${H}" rx="9" fill="#a8692f"/><g clip-path="url(#tbB)">${chao()}</g><rect x=".7" y=".7" width="${W - 1.4}" height="${H - 1.4}" rx="8.400" fill="none" stroke="#fff" stroke-width="1.400" opacity=".85"/>
       <g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${via}" transform="translate(1 3.4)" stroke="#0a1a10" stroke-width="14" opacity=".28"/><path d="${via}" transform="translate(0 1.900)" stroke="#8d99ac" stroke-width="13.600"/><path d="${via}" stroke="#fdfaf1" stroke-width="13.600"/></g>${fundo}${topo}</svg>`;
   }
-  let baseC = "";
-  return { W, H: H + 7, POS, pos: n => ({ x: POS[n.id].x / W * 100, y: POS[n.id].y / (H + 7) * 100 }), chao: () => baseC || (baseC = base()), pecas, PECA, mx };
+  let baseC = "", baseI = "";
+  // no celular o tabuleiro vira uma imagem só: são mais de 2 mil desenhos a menos para o aparelho refazer a cada lance
+  const img = () => baseI || (baseI = `<img class="bsvg" alt="" draggable="false" src="${URL.createObjectURL(new Blob([(baseC || (baseC = base())).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${W * 6}" height="${(H + 7) * 6}" `)], { type: "image/svg+xml" }))}">`);
+  return { W, H: H + 7, POS, pos: n => ({ x: POS[n.id].x / W * 100, y: POS[n.id].y / (H + 7) * 100 }), chao: () => isMobile() ? img() : baseC || (baseC = base()), pecas, PECA, mx };
 })();
